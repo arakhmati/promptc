@@ -1,0 +1,21 @@
+Test: src/ecs.native.py
+  Behavior:
+    Translate the ECS examples on standard input to commands for the native
+    test executable named by the first argument. Limit each call to ten seconds.
+    For create_ecdb read one next ID. For add_entity send the starting ID,
+    defaulting to zero, and prefix integer and text components with i and s.
+    Read the allocated and next IDs as entity.unique_id and ecdb.next_id.
+    For create_systems and add_system assign consecutive numeric tokens to
+    distinct system names in encounter order. Send the old groups followed by
+    the addition as priority-token pairs. Decode each output line as one
+    priority and its sequence of system names. Compare each expected field.
+    Fail on unsupported examples. Finally invoke the client with no arguments
+    for its independent engine tests, then report how many examples passed.
+  Examples:
+    Given:
+      groups: [[10,["courier","echo"]]]
+      priority: 10
+      system: "courier"
+    Expect:
+      arguments: ["add_system","10","0","10","1","10","0"]
+      groups: [[10,["courier","echo"]]]

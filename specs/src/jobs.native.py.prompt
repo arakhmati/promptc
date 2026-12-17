@@ -1,0 +1,15 @@
+Test: src/jobs.native.py
+  Behavior:
+    For every schedule example in the JSON prompt on standard input, flatten
+    each priority and name into two consecutive command-line arguments.
+    Run the executable supplied in the first argument with a ten-second limit.
+    Keep spaces in a job name inside one argument. Compare standard output
+    character for character with the expected names in order, each ending in
+    a newline. An empty job list must produce no text. Include the arguments,
+    expected and actual output in failures. Print the number of passing cases.
+  Examples:
+    Given:
+      jobs: [[2,"send email"],[1,"save"],[2,"print"]]
+    Expect:
+      arguments: ["2","send email","1","save","2","print"]
+      stdout: "save\nsend email\nprint\n"

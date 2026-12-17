@@ -7,12 +7,15 @@ import sys
 import tomllib
 
 TARGETS = {"python": "Python", "rust": "Rust", "cpp": "C++", "c++": "C++"}
-SLUG = {"Python": "python", "Rust": "rust", "C++": "cpp"}
+PORTABLE = {"Python": "python", "Rust": "rust", "C++": "cpp"}
+OBJECTS = {"C": "c", "Assembly": "assembly", "CUDA": "cuda"}
+SLUG = PORTABLE | OBJECTS
+TARGETS.update({slug: name for name, slug in OBJECTS.items()})
 
 
 def language(name):
     if not isinstance(name, str) or name.lower() not in TARGETS:
-        raise ValueError(f"No backend for {name!r}. Available targets: python, rust, cpp")
+        raise ValueError(f"No backend for {name!r}. Available targets: python, rust, cpp, c, assembly, cuda")
     return TARGETS[name.lower()]
 
 
@@ -21,7 +24,7 @@ def legacy_targets(source):
     if not first.startswith("Language:"):
         return []
     names = [s.strip() for s in first.partition(":")[2].split(",")]
-    if len(set(names)) != len(names) or any(t not in SLUG for t in names):
+    if len(set(names)) != len(names) or any(t not in PORTABLE for t in names):
         raise ValueError("List each language once, choosing Python, Rust or C++")
     return names
 
@@ -33,6 +36,8 @@ class Project:
     name: str = ""
     instance: str = ""
     instance_hash: str = ""
+    module: str = ""
+    private: bool = False
 
     @classmethod
     def find(cls, source):
@@ -44,10 +49,12 @@ class Project:
                 if "workspace" not in config:
                     return cls(parent, config)
                 owners = [name for name, item in config.get("projects", {}).items()
-                          if source.stem in item["modules"]]
+                          if source.stem in item["modules"] + item.get("private", [])]
                 if len(owners) != 1 or not re.fullmatch(r"[\w-]+", owners[0]):
                     raise ValueError(f"List {source.stem} in exactly one project in {manifest}")
-                return cls(parent, config, owners[0])
+                name = owners[0]
+                return cls(parent, config, name, module=source.stem,
+                           private=source.stem in config["projects"][name].get("private", []))
         return cls(source.resolve().parent, None)
 
     def select_instance(self, name):
@@ -60,80 +67,140 @@ class Project:
             raise ValueError(f"Unknown instance {self.name}/{name}. Expected {path}")
         data = path.read_bytes()
         config = tomllib.loads(data.decode("utf-8"))
-        host = language(config.get("instance", {}).get("target"))
-        bindings = config.get("bindings", {})
-        if not isinstance(bindings, dict):
-            raise ValueError("Expected a bindings table")
-        for dep, spec in bindings.items():
-            if (host != "Python" or not isinstance(spec, dict)
-                    or spec.get("target") != "cpp" or spec.get("via") != "pybind11"):
-                raise ValueError("Supported binding: Python host to C++ library via pybind11")
-            if not isinstance(spec.get("prompt"), str) or not spec["prompt"].endswith(".prompt"):
-                raise ValueError(f"Specify a binding prompt for {dep}")
-        helpers = config.get("native", {})
-        if not isinstance(helpers, dict):
-            raise ValueError("Expected a native table keyed by C++ module")
-        if helpers:
-            from promptc_native_sources import validate
-            used = set()
-            for dep, spec in helpers.items():
-                if dep not in bindings or dep not in self.config["projects"][self.name]["modules"]:
-                    raise ValueError(f"Native sources require a bound C++ module in this project: {dep}")
-                if config.get("targets", {}).get("cpp", {}).get("layout", "split") != "split":
-                    raise ValueError("Native helpers require the split C++ layout")
-                names = validate(spec)
-                if not names or used.intersection(names):
-                    raise ValueError("Give each native module its own source files")
-                used.update(names)
-        return replace(self, config=config, instance=name,
-                       instance_hash=hashlib.sha256(data).hexdigest())
+        selected = replace(self, config=config, instance=name,
+                           instance_hash=hashlib.sha256(data).hexdigest())
+        selected._validate_graph(self.config["projects"][self.name])
+        return selected
+
+    def _validate_graph(self, project):
+        """Each edge is owned by the immediate caller. A host need only import its direct API."""
+        config = self.config
+        settings = config.get("instance", {})
+        modules = config.get("modules", {})
+        edges = config.get("bindings", {})
+        targets = config.get("targets", {})
+        if not all(isinstance(t, dict) for t in (settings, modules, edges, targets)):
+            raise ValueError("Expected instance, modules, targets and bindings tables")
+        if "native" in config:
+            raise ValueError("Use modules and caller-scoped bindings for native languages")
+        if not modules:
+            if edges or language(settings.get("target")) not in PORTABLE:
+                raise ValueError("Use [modules] and an entry module for a mixed instance")
+            return
+        entry = settings.get("entry")
+        if entry not in project["modules"] or entry not in modules:
+            raise ValueError("Choose a declared entry module for this instance")
+        if "target" in settings:
+            raise ValueError("An entry module already specifies the host language")
+        private = set(project.get("private", []))
+        if not set(project["modules"]) <= modules.keys() <= set(project["modules"]) | private:
+            raise ValueError("Module names must match the workspace project")
+        if not edges.keys() <= modules.keys():
+            raise ValueError("Unknown binding caller")
+        for module, slug in modules.items():
+            lang = language(slug)
+            if (module in private) != (lang in OBJECTS):
+                raise ValueError(f"Declare C, assembly and CUDA modules as private: {module}")
+            if lang in OBJECTS:
+                self.options(lang, {})
+        from collections import Counter
+        incoming = Counter()
+        for caller, group in edges.items():
+            if not isinstance(group, dict):
+                raise ValueError(f"Expected bindings for {caller}")
+            for dep, link in group.items():
+                if dep not in modules or not isinstance(link, dict):
+                    raise ValueError(f"Unknown or invalid binding {caller} -> {dep}")
+                src, dest = language(modules[caller]), language(modules[dep])
+                if (src, dest) == ("Python", "C++") and link.get("via") == "pybind11":
+                    if set(link) != {"via", "prompt"} or not isinstance(link["prompt"], str) or not link["prompt"].endswith(".prompt"):
+                        raise ValueError(f"Specify a binding prompt for {dep}")
+                elif src == "C++" and dest in OBJECTS and link.get("via") == "c-abi":
+                    if set(link) != {"via", "symbol"} or not re.fullmatch(r"[A-Za-z_]\w*", str(link["symbol"])):
+                        raise ValueError(f"Specify a C ABI symbol for {dep}")
+                    if targets.get("cpp", {}).get("layout", "split") != "split":
+                        raise ValueError("A C ABI caller requires split C++ files")
+                else:
+                    raise ValueError(f"Unsupported binding {caller} ({src}) -> {dep} ({dest})")
+                incoming[dep] += 1
+        for module in modules.keys() & private:
+            if incoming[module] != 1:
+                raise ValueError(f"Expected one C++ caller for {module}")
+        for name in modules:
+            if name != entry and language(modules[name]) != language(modules[entry]) and not incoming[name]:
+                raise ValueError(f"No binding for {name}")
 
     def instances(self, requested, target, legacy):
-        """Named instances may use the same host but different implementations."""
+        """Select by instance name or resolve a private module's language directly."""
         if not self.name:
-            if requested:
-                raise ValueError("--instance requires a workspace in promptc.toml")
+            if requested or (target and target != "all" and language(target) in OBJECTS):
+                raise ValueError("Native module targets and --instance require a workspace")
             return [(self, lang) for lang in self.selection(target, legacy)]
-        if requested == "all" or target == "all":
+        if requested == "all" or target == "all" or (self.private and not requested):
             paths = sorted((self.root / "generated" / self.name).glob("*/instance.toml"))
             names = [p.parent.name for p in paths]
+        elif not requested and target and language(target) in OBJECTS:
+            raise ValueError(f"No {target} implementation for {self.module}")
         else:
             default = self.config["workspace"].get("default", "python")
             names = [requested or (SLUG[language(target)] if target else default)]
         result = []
         for name in names:
             selected = self.select_instance(name)
-            host = language(selected.config["instance"]["target"])
-            if target and selected.config.get("bindings"):
+            config = selected.config
+            if self.private and self.module not in config.get("modules", {}):
+                continue
+            settings = config["instance"]
+            host = selected.target_for(settings.get("entry"), settings.get("target"))
+            if not self.private and target and config.get("modules"):
                 if target == "all":
                     continue
                 raise ValueError(f"Choose the mixed instance with --instance {name}")
-            if target and target != "all" and host != language(target):
-                raise ValueError(f"{name} does not target {target}")
+            if target and target != "all" and selected.target_for(self.module, host) != language(target):
+                continue
             result.append((selected, host))
         if not result:
-            raise ValueError(f"No matching instances for {self.name}")
+            raise ValueError(f"No matching instances for {self.name}/{self.module}")
+        if len(result) > 1 and requested != "all" and target != "all":
+            raise ValueError("Multiple matching instances. Select one with --instance")
         return result
 
     def target_for(self, module, host):
-        spec = (self.config or {}).get("bindings", {}).get(module)
-        return language(spec["target"]) if spec else host
+        slug = (self.config or {}).get("modules", {}).get(module, host)
+        return language(slug)
+
+    def edges(self, caller):
+        return (self.config or {}).get("bindings", {}).get(caller, {})
 
     def bindings(self, module, tree):
-        configured = (self.config or {}).get("bindings", {})
-        if module in configured:
-            return {}
-        for name in configured:
-            if name not in tree.get("uses", []):
-                raise ValueError(f"Instance {self.instance} binds {name}, which is missing from Uses")
-        return configured
+        result = {}
+        for name, spec in self.edges(module).items():
+            if spec["via"] == "pybind11":
+                if name not in tree.get("uses", []):
+                    raise ValueError(f"Instance {self.instance} binds {name}, which is missing from Uses")
+                result[name] = spec
+        for name in tree.get("uses", []):
+            if name in (self.config or {}).get("modules", {}):
+                if self.target_for(name, None) != self.target_for(module, None) and name not in result:
+                    raise ValueError(f"No public binding for {module} -> {name}")
+        return result
+
+    def native_targets(self, caller):
+        return {name: self.options(self.target_for(name, None), {})
+                for name, edge in self.edges(caller).items() if edge["via"] == "c-abi"}
+
+    def native_caller(self, name):
+        for owner, edges in self.config.get("bindings", {}).items():
+            if name in edges and edges[name]["via"] == "c-abi":
+                return owner, edges[name]["symbol"]
+        raise ValueError(f"No C ABI binding for {name}")
 
     def folder(self, base, target):
         return self.root / base / self.name / (self.instance or SLUG[target])
 
     def selection(self, requested, legacy):
         build = (self.config or {}).get("build", {})
-        choices = build.get("targets", legacy or list(SLUG))
+        choices = build.get("targets", legacy or list(PORTABLE))
         if not isinstance(choices, list) or not choices:
             raise ValueError("build.targets must be a non-empty list")
         targets = [language(t) for t in choices]
@@ -153,6 +220,13 @@ class Project:
         table = (self.config or {}).get("targets", {}).get(SLUG[target], {})
         if not isinstance(table, dict):
             raise ValueError(f"Expected a configuration table for {target}")
+        if target in OBJECTS:
+            from promptc_native_sources import validate
+            if "language" in table:
+                raise ValueError("Set the implementation language in modules")
+            options = {"language": SLUG[target], **table}
+            validate({"module": options})
+            return options
         key, default = {"C++": ("standard", "c++17"), "Rust": ("edition", "2021"),
                         "Python": ("version", "3.11")}[target]
         standard = str(table.get(key, default))
@@ -187,7 +261,7 @@ class Project:
         return sibling
 
     def paths(self, src, tree, target):
-        suffix = {"Python": ".py", "Rust": ".rs",
+        suffix = {"Python": ".py", "Rust": ".rs", "C": ".c", "Assembly": ".S", "CUDA": ".cu",
                   "C++": ".hpp" if tree.get("module") == "library" else ".cpp"}[target]
         if target == "C++" and self.instance and self.options(target, tree)["layout"] == "split":
             suffix = ".cpp"

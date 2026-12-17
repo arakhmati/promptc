@@ -1,0 +1,16 @@
+Test: src/similarity.native.py
+  Behavior:
+    Read squared_distance examples from the JSON AST on standard input.
+    Serialize left and right as separate comma-delimited decimal arguments
+    for the native executable supplied on the command line. Preserve two
+    empty arguments when both vectors are empty. Allow ten seconds per case.
+    Check that the program writes exactly the expected squared distance
+    followed by one newline. On mismatch show both arguments and the text
+    returned. Otherwise print the number of distance examples passed.
+  Examples:
+    Given:
+      left: [-1,0,2]
+      right: [2,-2,1]
+    Expect:
+      arguments: ["-1,0,2","2,-2,1"]
+      stdout: "14\n"

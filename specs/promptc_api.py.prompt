@@ -1,0 +1,47 @@
+Script: promptc_api.py
+  Behavior:
+    Derive public names from declarations and explicit exports. A class
+    exposes its fields, properties and methods. A variant exposes its
+    case names. Re-export a type and its defaults only when one direct
+    dependency supplies it and it does not collide with a local name.
+
+    Inspect the Python AST for missing public members and variants,
+    inconsistent scalar annotations or literals, missing module values,
+    incorrect initializers and reassigned constants. Recognize fields
+    assigned in constructors and variants represented by classes or
+    aliases. Allow implementation helpers to remain local.
+
+    Track imports, aliases and known receiver types across assignments,
+    annotations, calls and fields. Check ordinary references and literal
+    attribute lookups against each dependency's public interface. Enforce
+    read-only properties and positional-only bindings. Report the file,
+    line and offending name when a use violates the interface.
+
+    Append a guard to staged library code so ordinary imports expose the
+    declared names through dir and __all__. Preserve internal access to
+    helpers. Permit clients to update declared variables and prevent them
+    from deleting declarations or replacing functions and constants.
+  Examples:
+    Given:
+      provider: "tickets"
+      declarations: {"variables":["count"],"constants":["LIMIT"],"functions":["issue"],"classes":["Ticket","Counter"]}
+      helpers: ["clamp","cache"]
+    Expect:
+      published: ["Counter","LIMIT","Ticket","count","issue"]
+      writable: ["count"]
+
+    Given:
+      imports: {"api":"tickets"}
+      expression: "api.Counter().reset()"
+      declared_methods: ["add","read"]
+    Expect:
+      accepted: false
+      diagnostic_contains: "tickets.Counter.reset is private or undeclared"
+
+    Given:
+      binding: "fast.twice"
+      positional_only: true
+      expression: "fast.twice(n=2)"
+    Expect:
+      accepted: false
+      diagnostic_contains: "fast.twice takes positional arguments only"

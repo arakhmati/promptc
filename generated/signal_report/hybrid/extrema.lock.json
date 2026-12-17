@@ -1,0 +1,29 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C",
+  "source": "extrema.prompt",
+  "output": "extrema.c",
+  "source_sha256": "4fb38ddd684a49ecc7f7abeb261dd5db9e2f3fbe83746ca01a6238c707b3a318",
+  "output_sha256": "63dfd07a03beb70e38f08364132a1b7bd16d15568a373fc40d8b8d136ea04e4b",
+  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "settings": {
+    "language": "c",
+    "standard": "c11"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "hybrid",
+  "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
+  "abi_header": "signal_ops.abi.h",
+  "abi_header_sha256": "626ce85cb46666d8f4f2f3775c9acb8987a06d5aa88802f8fd5be40deac5cdd0",
+  "symbol": "signal_extrema",
+  "support_sha256": {
+    "extrema_test.cpp": "83d57e9546e7bd17fb83868e9dd4fcd10d6f4946d7283dfde09f3b64bb606de4"
+  }
+}

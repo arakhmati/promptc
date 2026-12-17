@@ -6,7 +6,7 @@
   "output": "linked_list.rs",
   "source_sha256": "ceac8ceea1e69ff93be8f5dd53363cddfd9751a13bb7515618d13dfc57544ccc",
   "output_sha256": "cd6b9b6e7308679b9422221efccad61fa05c9c9d99db0faa74392f11c7a4ff11",
-  "compiler_sha256": "d4533c2c76bfec3ac98d950f7173bad7cc6bbe3b2c84795ee7be7056cc1667b7",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

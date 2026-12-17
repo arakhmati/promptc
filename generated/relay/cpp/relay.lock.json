@@ -6,7 +6,7 @@
   "output": "relay.cpp",
   "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
   "output_sha256": "2cde31619e36067a61f59b9ffeda9e34be5e6807b2cb13d84c20501071b27d4c",
-  "compiler_sha256": "d4533c2c76bfec3ac98d950f7173bad7cc6bbe3b2c84795ee7be7056cc1667b7",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -28,6 +28,6 @@
     "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
   },
   "dependency_locks_sha256": {
-    "ecs": "8edd40c69b80cc5fc60e80b1eff7e41779a7677a1b6a4fd7622627dcee0bae45"
+    "ecs": "c1786df120e31aa6739a991bc2b1f32d5a19ffaaf49c6a98ebc3d099273e3144"
   }
 }

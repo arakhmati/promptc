@@ -1,0 +1,24 @@
+Header: generated/relay/cpp/relay.hpp
+  Behavior:
+    Declare src/relay.prompt in namespace relay. Use #pragma once and include
+    "ecs.hpp", <string>, <string_view> and <vector>. Room contains string rows
+    and a name defaulting to Practice. Position and Intent store cell numbers.
+    Drive stores the steering sign. Run records amber, blue, moves, gate_open
+    and won.
+
+    Declare std::vector<Room> rooms(), start(const Room&) and step(const Room&,
+    const ecs::EntityComponentDatabase&, char). Both start and step return
+    ecs::EntityComponentDatabase by value. Declare Run replay(const Room&,
+    std::string_view), std::string compile_room(const Room&) and std::string
+    render_game(std::string page). Keep state exploration, JSON encoding and
+    template loading inside relay.cpp.
+  Examples:
+    Given:
+      function: "replay"
+      room: {"rows": ["A...B", ".a.b."]}
+      commands: "URDU"
+    Expect:
+      amber: 6
+      blue: 8
+      moves: 2
+      won: true

@@ -1,4 +1,4 @@
-#include "signal_kernels.h"
+#include "signal_ops.abi.h"
 
 void signal_extrema(const int64_t* samples, size_t count, int64_t* minimum, int64_t* maximum) {
     int64_t low = samples[0];

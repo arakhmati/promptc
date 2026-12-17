@@ -1,0 +1,22 @@
+Test: src/ecs_test.cpp
+  Behavior:
+    Include ecs.hpp. With no arguments, check immutable world updates using
+    std::any components. Keep the latest duplicate Position, preserve the
+    beacon's shared row across edits and allocate a fresh ID after deletion.
+    Project Velocity before Position while filtering by a separate text label.
+    Compare an empty projection with an unrestricted query.
+    Schedule integer systems by priority. Record the observed position during
+    planning and the negative updated position during application. Assert that
+    peers plan from one snapshot. Move ten entities, reset velocities and
+    remove the oldest each turn until none remain.
+    For create_ecdb print the first ID. For add_entity parse a starting ID and
+    i-prefixed integers or s-prefixed strings, then print the assigned and next
+    IDs separated by a space. For create_systems or add_system take pairs of
+    priority and system ID, printing a line per priority with its unique systems
+    in insertion order. Reject an unknown command with a nonzero exit status.
+  Examples:
+    Given:
+      arguments: ["add_system","9","2","1","1","1","3","1","1"]
+    Expect:
+      stdout: "1 1 3\n9 2\n"
+      exit_code: 0

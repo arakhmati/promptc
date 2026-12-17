@@ -1,0 +1,23 @@
+Test: src/relay.native.py
+  Behavior:
+    Read Relay's JSON prompt from standard input and run the supplied native
+    executable for each example. Accept room rows nested under room or listed
+    directly. Join them with slashes and pass --compile for compile_room, or
+    --replay followed by the joined rows and commands for replay.
+    Check each requested JSON field for both type and value within ten seconds.
+    Reject an example for a function without a native adapter.
+    Export a page to a temporary directory with --export and a thirty-second
+    timeout. Decode the JSON array following the first literal "const rooms = "
+    and check that the six par values are 6, 7, 9, 8, 14 and 17. Use check_graph
+    from relay.rules.py to verify every room. Report the example count, total
+    state count and four transitions per state.
+  Examples:
+    Given:
+      function: "replay"
+      room: {"rows":["A+.b","a.=B"]}
+      commands: "RR"
+    Expect:
+      arguments: ["--replay","A+.b/a.=B","RR"]
+      amber: 2
+      blue: 6
+      gate_open: false

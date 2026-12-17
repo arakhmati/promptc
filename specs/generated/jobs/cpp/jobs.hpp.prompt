@@ -1,0 +1,15 @@
+Header: generated/jobs/cpp/jobs.hpp
+  Behavior:
+    Declare the scheduler from src/jobs.prompt. Use #pragma once and include
+    "stl.hpp", <cstdint>, <string>, <utility> and <vector>. Give Scheduler a
+    public pending field of type promptc::BinarySearchTree<std::int64_t,
+    promptc::Queue<std::string>>. Declare schedule with a const reference to
+    a vector of pairs of std::int64_t priorities and string names. Return a
+    std::vector<std::string> by value. Keep the scheduling algorithm and
+    command-line input in jobs.cpp. Lower numbers run first and jobs with
+    equal priorities retain their input order.
+  Examples:
+    Given:
+      jobs: [[2, "send email"], [1, "save"], [3, "archive"], [2, "print"]]
+    Expect:
+      result: ["save", "send email", "print", "archive"]

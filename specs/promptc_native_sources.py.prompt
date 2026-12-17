@@ -1,0 +1,29 @@
+Script: promptc_native_sources.py
+  Behavior:
+    Resolve each native module to a source filename in manifest order.
+    Use .c for C, .S for assembly and .cu for CUDA. Validate module names,
+    language options and text guidance without checking the machine.
+    Check that a shared C symbol has a header declaration, an implementation
+    and a call from C++. Assembly also needs a global directive and a label.
+    Plan a standalone object or combine modules with C++ translation units.
+    Default to C11, x86-64 System V assembly on Linux and CUDA C++17 targeting
+    the local GPU. Use the configured compiler commands and keep objects distinct.
+    Link executables and shared libraries with NVCC when CUDA is present and
+    with the C++ driver otherwise. Use the archiver for static libraries.
+    Keep command planning separate from execution. Run each requested step
+    in order with a 180 second timeout and stop on the first failure.
+  Examples:
+    Given:
+      modules: {"extrema":{"language":"c"},"variation":{"language":"assembly"},"energy":{"language":"cuda","arch":"sm_90"}}
+      output_kind: "shared"
+    Expect:
+      sources: ["extrema.c","variation.S","energy.cu"]
+      cuda_flag: "-arch=sm_90"
+      linker_variable: "NVCC"
+
+    Given:
+      modules: {"extrema":{"language":"c","standard":"c17"}}
+      output_kind: "object"
+    Expect:
+      compile_flag: "-std=c17"
+      object_file: "extrema.o"

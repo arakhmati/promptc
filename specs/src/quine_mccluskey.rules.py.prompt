@@ -1,0 +1,26 @@
+Test: src/quine_mccluskey.rules.py
+  Behavior:
+    Load a candidate Python minimizer from the supplied path. Independently
+    enumerate masks in dash, zero, one order and cache their covered rows by
+    width. Keep masks that cover a required one and no forbidden zeros.
+    A prime has no strict superset among those masks. A prime is essential
+    if a required one belongs exclusively to it. Enumerate prime combinations
+    by increasing size and choose a cover with the fewest literals, breaking
+    any remaining tie by the lexicographic tuple of masks.
+    Compare prime_implicants and the solution's primes, essentials, terms and
+    expression. Test formatting zero, one, mixed masks and variables beyond Z.
+    Interpret table entries 0, 1 and 2 as zeros, ones and don't-cares.
+    Exhaust all tables for widths 1 through 3, then run eight directed cases
+    for width 4 and 512 more using Random(20261216).choices(range(3), k=16).
+    Include constants, parity, a greedy cover trap and a literal-count tie.
+    Expose expected, expression, decode and four_variable_cases to the native
+    adapter. Report the problem and field on failure or the total on success.
+  Examples:
+    Given:
+      width: 3
+      ones: [1,2,3,4,5,6]
+      dont_cares: []
+    Expect:
+      essentials: []
+      terms: ["-01","01-","1-0"]
+      expression: "B'C + A'B + AC'"

@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 
 # Isolated example processes use -I, so add only the trusted driver directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from promptc_project import Project, SLUG, TARGETS, legacy_targets, check_python
+from promptc_project import Project, SLUG, TARGETS, OBJECTS, legacy_targets, check_python
 from promptc_api import check_python_api, interface, public_names, python_public_module
 from promptc_types import BUILTIN_ARITY, validate
 
@@ -40,6 +40,7 @@ global state, or perform user I/O (including input, printing, files or UI).
 Do not consult clocks, the environment or external randomness. This applies to
 helpers too. Local scratch space and constructing new values are fine."""
 
+STAGING_PREFIX = "tmp-promptc-"
 IDENT = r"[A-Za-z_]\w*"
 
 
@@ -201,6 +202,17 @@ def parse(source):
             if not examples:
                 raise error(f"Missing Given and Expect in {name}")
         return examples
+
+    companion = re.fullmatch(r"(Script|Test|Header|Asset): (.+)", lines[0][1])
+    if companion:
+        role, path = companion.groups()
+        if not re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*", path) or ".." in path.split("/"):
+            raise error("Expected a workspace-relative source path")
+        pos = 1
+        item = {"kind": role.lower(), "source": path, "behavior": behavior(path), "examples": examples(path)}
+        if peek() or not item["examples"]:
+            raise error("Expected Behavior followed by Examples")
+        return item
 
     def annotation(value, owner=None, key=None, default=False):
         if owner:
@@ -631,6 +643,9 @@ def generate(args, tree, modules, rules, extras, target, options):
     instruction = INSTRUCTION
     if target not in SLUG:
         instruction = f"Implement one module in {target}. Preserve the declared API. Return raw source only."
+    elif target in OBJECTS:
+        instruction = (f"Implement the {target} module in a single source file. Return raw source only. "
+                       "Match the exact C ABI in the private header. Use the configured symbol.")
     elif target != "Python":
         kind = "library" if tree.get("module") == "library" else "executable"
         if target == "C++" and kind == "library" and options.get("layout") != "split":
@@ -643,17 +658,14 @@ def generate(args, tree, modules, rules, extras, target, options):
             instruction += f" Declare the public API in namespace {Path(args.source).stem}."
         if options.get("layout") == "split":
             module = Path(args.source).stem
-            names = ()
-            if options.get("native"):
-                from promptc_native_sources import validate as native_names
-                names = native_names(options["native"])
-            keys = json.dumps(["hpp", "cpp", *names])
             instruction = instruction.replace("Return raw source.", (
-                f"Return one JSON object with the full source for each of these keys: {keys}. "
-                f"Declare the public API in {module}.hpp and include it from {module}.cpp. "
-                "Keep helpers and any main entry point in the implementation files."))
-            if names:
-                instruction += " Use a private C ABI for the native helpers."
+                'Return one JSON object with two string values, "hpp" and "cpp". '
+                f'Declare the public API in {module}.hpp and include it from {module}.cpp. '
+                'Keep helpers and any main entry point in the implementation.'))
+            if options.get("header_spec"):
+                instruction += " Follow the supplied header specification when writing the hpp file."
+            if options.get("links"):
+                instruction += " Call the listed private modules through their C ABI. They have their own source files."
         for path in [rules, *extras]:
             if path and (path == rules or path.suffix in (".rs", ".cpp")):
                 instruction += (f"\nMatch the interface used by this test client ({path.name}). "
@@ -673,7 +685,7 @@ def generate(args, tree, modules, rules, extras, target, options):
         instruction += "\nVariants hold exactly one named case. Use a tagged union (Rust enum, C++ std::variant)."
         instruction += " In Python use a typed mapping with one tag key and its payload, or None for an empty case."
     if modules:
-        instruction += "\nImport the local modules in uses by name. Their specifications follow.\n"
+        instruction += "\nUse the supplied public interfaces.\n"
         instruction += json.dumps(modules, ensure_ascii=False)
         instruction += "\nImplement only the following module."
     body = {"model": args.model, "stream": False, "options": {"temperature": 0},
@@ -847,10 +859,10 @@ def publish(folder, files, lock, record):
         raise
 
 
-def split_response(data, native_names=()):
-    """Only write the two public files and explicitly listed private sources."""
+def split_response(data):
+    """A split C++ response owns exactly one header and its implementation."""
     files = json.loads(data)
-    keys = ("cpp", "hpp", *native_names)
+    keys = ("cpp", "hpp")
     if (not isinstance(files, dict) or set(files) != set(keys)
             or any(not isinstance(v, str) or not v.strip() for v in files.values())):
         raise ValueError("Expected a JSON object with source strings for " + ", ".join(keys))
@@ -863,11 +875,11 @@ def run():
         return
 
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=["ast", "check", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
+    cli.add_argument("action", choices=["ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
     cli.add_argument("source", nargs="?", help="prompt path, or a type expression for type")
     cli.add_argument("--function", help="print a single function with ast")
     selection = cli.add_mutually_exclusive_group()
-    selection.add_argument("--target", type=str.lower, help="python, rust, cpp or all. Defaults to the project setting")
+    selection.add_argument("--target", type=str.lower, help="python, rust, cpp, c, assembly, cuda or all")
     selection.add_argument("--instance", "--profile", help="named project instance, or all")
     providers = cli.add_mutually_exclusive_group()
     providers.add_argument("--fixture", type=Path, help="replay a saved target-language response")
@@ -888,6 +900,8 @@ def run():
     if args.action == "type":
         if not args.source:
             cli.error("Specify a type, e.g. 'Queue[text]'")
+        if TARGETS.get(args.target) in OBJECTS:
+            cli.error("Private native modules take their exact types from the C ABI header")
         ref = parse_type(args.source)
         for target in ([TARGETS[args.target]] if args.target in TARGETS else SPELLINGS):
             print(target, spell_type(ref, target))
@@ -908,7 +922,7 @@ def run():
         if args.target:
             Project.find(src).instances(None, args.target, legacy_targets(text))
         if args.function:
-            if "binding" in tree or args.function not in tree["functions"]:
+            if args.function not in tree.get("functions", {}):
                 cli.error(f"Unknown function {args.function}")
             tree = {args.function: tree["functions"][args.function]}
         print(json.dumps(tree, indent=2))
@@ -917,6 +931,15 @@ def run():
         cli.error("Choose --model or --fixture")
     if "all" in (args.target, args.instance) and args.fixture:
         cli.error("Replay a fixture for a single target")
+    if re.match(r"^(Script|Test|Header|Asset): ", text.lstrip()):
+        if args.action != "check":
+            cli.error("Use ast or check for file specifications")
+        workspace = next((d for d in src.parents if (d / "promptc.toml").exists()), None)
+        if not workspace:
+            cli.error("A file specification needs a workspace")
+        spec = file_specification(workspace, src)
+        print("Checked", spec["kind"], spec["source"])
+        return
     if text.lstrip().startswith("Binding "):
         if args.action != "check":
             cli.error("Use ast or check for bindings. Select the host prompt to snapshot a binding.")
@@ -932,7 +955,7 @@ def run():
         library = load_module(path)
         if args.instance:
             choices = library.project.instances(args.instance, None, library.legacy)
-            configured = (item.config.get("bindings", {}).get(name, {}) for item, _ in choices)
+            configured = (group.get(name, {}) for item, _ in choices for group in item.config.get("bindings", {}).values())
             if not any((library.project.root / entry.get("prompt", "")).resolve() == src for entry in configured):
                 raise ValueError(f"Instance {args.instance} does not select this binding")
         bridge.render(name, library.api, binding)
@@ -949,13 +972,15 @@ def run():
         path.write_bytes(draft)
         print("Unverified source draft only. No compiler, tests or lock for this backend.", path)
         return
-    if args.action == "check":
-        if args.instance or args.target:
-            for project, host in root.project.instances(args.instance, args.target, root.legacy):
-                project.options(project.target_for(src.stem, host), root.tree)
-                for name, settings in project.bindings(src.stem, root.tree).items():
-                    binding_spec(project, settings, name, root.deps[name].api)
-        print("Checked", src.name, "public names:", ", ".join(sorted(public_names(root.tree))))
+    if args.action in ("check", "bindings"):
+        if args.instance or args.target or args.action == "bindings" or project.private:
+            for selected, host in project.instances(args.instance, args.target, root.legacy):
+                lines = binding_lines(root, selected, host)
+                if args.action == "bindings":
+                    print(f"{selected.name}/{selected.instance}")
+                    print("\n".join(lines) or "No cross-language calls")
+        if args.action == "check":
+            print("Checked", src.name, "public names:", ", ".join(sorted(public_names(root.tree))))
         return
     for selected, host in project.instances(args.instance, args.target, root.legacy):
         build(root, args.action, selected.target_for(src.stem, host), {}, selected, args)
@@ -986,10 +1011,13 @@ def load_module(src, cache=None, parents=()):
     source = src.read_bytes()
     text = source.decode("utf-8")
     tree, legacy = parse(text), legacy_targets(text)
-    if "binding" in tree:
-        raise ValueError("A binding is configured in an instance and cannot be imported with Uses")
+    if "binding" in tree or "kind" in tree:
+        raise ValueError("Only module prompts can be imported with Uses")
     deps = {name: load_module(project.dependency(src, name), cache, (*parents, src.stem))
             for name in tree.get("uses", [])}
+    for name, dep in deps.items():
+        if dep.project.private:
+            raise ValueError(f"{name} is private to an instance. Use the public API of its caller.")
     imports = {name: mod.api for name, mod in deps.items()}
     if not legacy:
         for name in public_names(tree):
@@ -1024,6 +1052,63 @@ def binding_spec(project, settings, name, tree):
     return public, wrapper, digest(source)
 
 
+def file_specification(workspace, path):
+    """A file under specs/ mirrors one source, including its exact extension."""
+    spec = parse(path.read_text(encoding="utf-8"))
+    target = workspace / spec["source"]
+    if path != workspace / "specs" / (spec["source"] + ".prompt"):
+        raise ValueError(f"{path} must mirror the declared source path")
+    if not target.is_file() or not target.resolve().is_relative_to(workspace.resolve()):
+        raise ValueError(f"Missing source for {path}")
+    return spec
+
+
+def binding_lines(mod, project, host):
+    """Report the same directed edges that determine staging and linking."""
+    name = mod.path.stem
+    lang = project.target_for(name, host)
+    project.options(lang, mod.tree)
+    bridges = project.bindings(name, mod.tree)
+    lines = []
+    for dep, edge in project.edges(name).items():
+        dest = project.target_for(dep, host)
+        prefix = f"{name} ({lang}) -> {dep} ({dest})"
+        if dep in bridges:
+            child = mod.deps[dep]
+            public, _, _ = binding_spec(project, edge, dep, child.api)
+            exports = ", ".join(sorted(public_names(public)))
+            lines.append(f"{prefix} via pybind11 [{exports}]  {edge['prompt']} -> {dep}.bind.cpp")
+        else:
+            child = load_module(mod.path.with_name(dep + ".prompt"))
+            if child.tree.get("module") != "library" or set(child.tree["functions"]) != {dep}:
+                raise ValueError(f"Expected a private module with function {dep}")
+            lines.append(f"{prefix} via C ABI [{edge['symbol']}]  {name}.abi.h")
+        lines.extend(binding_lines(child, project, host))
+    return lines
+
+
+def run_object(module, options, candidate, suite, tree, build_only=False):
+    """Compile a single implementation or link it to its own example client."""
+    from promptc_native_sources import build_commands, execute, object_commands
+    folder = candidate.parent
+    spec = {module: options}
+    if build_only:
+        execute(object_commands(spec, folder))
+        return candidate.with_suffix(".o")
+    if not suite.is_file():
+        raise ValueError(f"Expected a C ABI example client at {suite}")
+    client = folder / suite.name
+    shutil.copyfile(suite, client)
+    binary = client.with_suffix("")
+    execute(build_commands(spec, folder, [client], binary, standard="c++20"))
+    for case in tree["functions"][module]["examples"]:
+        args = " ".join(map(str, case["given"]["samples"]))
+        result = subprocess.check_output([str(binary)], input=args, text=True, timeout=60)
+        if json.loads(result) != case["expect"]["result"]:
+            raise ValueError(f"Failed {module} example for {case['given']}")
+    print("Passed", example_count(tree), "examples for", candidate.name)
+
+
 def build(mod, action, target, modules, project, args=None):
     """Verify selected dependencies even when only recording a source snapshot."""
     src, tree = mod.path, mod.tree
@@ -1031,19 +1116,21 @@ def build(mod, action, target, modules, project, args=None):
     if mod.legacy and project.config is None:
         project.selection(target, mod.legacy)
     options = project.options(target, tree)
-    native = (project.config or {}).get("native", {}).get(src.stem)
-    native_names = ()
+    native = project.native_targets(src.stem)
+    is_object = target in OBJECTS
+    deps = dict(mod.deps)
     if native:
-        from promptc_native_sources import validate as validate_sources
-        if target != "C++" or tree.get("module") != "library" or mod.deps:
-            raise ValueError("Native helper files require a bound C++ library without module dependencies")
-        native_names = validate_sources(native)
-        options["native"] = native
+        if target != "C++" or tree.get("module") != "library":
+            raise ValueError("A private C ABI binding requires a C++ library")
+        for name in native:
+            deps[name] = load_module(src.with_name(name + ".prompt"))
+    if is_object and (tree.get("module") != "library" or set(tree["functions"]) != {src.stem} or deps):
+        raise ValueError(f"Expected a standalone private library with function {src.stem}")
     standard = standard_flag(target, options)
     if target == "Python" and action not in ("verify", "snapshot"):
         check_python(options)
     direct = {}
-    for name, dep in mod.deps.items():
+    for name, dep in deps.items():
         dep_target = project.target_for(name, target)
         if name in modules and modules[name].target != dep_target:
             raise ValueError(f"Conflicting language choices for {name}")
@@ -1059,7 +1146,11 @@ def build(mod, action, target, modules, project, args=None):
 
     output, lock, relative = project.paths(src, tree, target)
     split = options.get("layout") == "split"
-    rules, extras, assets = support_files(src, target, tree)
+    if is_object:
+        suite = src.with_name(f"{src.stem}_test.cpp")
+        rules, extras, assets = None, [suite], []
+    else:
+        rules, extras, assets = support_files(src, target, tree)
     pinned = action in ("verify", "build")
     if pinned:
         lock_bytes = lock.read_bytes()
@@ -1089,20 +1180,36 @@ def build(mod, action, target, modules, project, args=None):
 
     header = None
     native_files = ()
+    context = dict(options)
+    if native or is_object:
+        from promptc_native_sources import check_symbol
+        if is_object:
+            owner, symbol = project.native_caller(src.stem)
+            context["symbol"] = symbol
+        else:
+            owner = src.stem
+            context["links"] = project.edges(owner)
+        abi = output.parent / f"{owner}.abi.h"
+        abi_data = abi.read_bytes()
+        native_files = ((abi.name, abi_data),)
+        context["abi_header"] = {abi.name: abi_data.decode("utf-8")}
     if action == "regenerate":
-        code, provider = generate(args, tree, imports, rules, extras, target, options)
         if split:
-            code, header, *parts = split_response(code, native_names)
-            native_files = tuple(zip(native_names, parts, strict=True))
+            header_name = output.with_suffix(".hpp").relative_to(project.root)
+            spec = project.root / "specs" / (str(header_name) + ".prompt")
+            if spec.is_file():
+                context["header_spec"] = file_specification(project.root, spec)
+        code, provider = generate(args, tree, imports, rules, extras, target, context)
+        if split:
+            code, header = split_response(code)
     else:
         code = output.read_bytes()
         if split:
             header = output.with_suffix(".hpp").read_bytes()
-            native_files = tuple((name, (output.parent / name).read_bytes()) for name in native_names)
     record = {
         "format": 4, "validation": level, "target": target, "source": src.name, "output": output.name,
         "source_sha256": digest(mod.source), "output_sha256": digest(code),
-        "compiler_sha256": compiler_hash(target, bool(bindings), bool(native)), "settings": options,
+        "compiler_sha256": compiler_hash(target, bool(bindings), bool(native or is_object)), "settings": options,
         "contract_tests_sha256": digest(rules.read_bytes()) if rules else None,
         "example_count": example_count(tree), "generation": provider,
     }
@@ -1110,8 +1217,12 @@ def build(mod, action, target, modules, project, args=None):
         record.update(project=project.name, instance=project.instance, instance_sha256=project.instance_hash)
     if header is not None:
         record.update(header=output.with_suffix(".hpp").name, header_sha256=digest(header))
-    if native_files:
-        record["native_sources_sha256"] = {name: digest(data) for name, data in native_files}
+    if native or is_object:
+        record.update(abi_header=abi.name, abi_header_sha256=digest(abi_data))
+    if native:
+        record["links"] = project.edges(src.stem)
+    if is_object:
+        record["symbol"] = symbol
     if extras or assets:
         record["support_sha256"] = {p.name: digest(p.read_bytes()) for p in extras + assets}
     if direct:
@@ -1125,20 +1236,25 @@ def build(mod, action, target, modules, project, args=None):
         check(code, tree, output.name, imports)
         if not mod.legacy:
             check_python_api(ast.parse(code), tree, imports, output.name)
+    elif is_object:
+        check_symbol(options["language"], symbol, code, abi_data)
     elif not mod.legacy:
         from promptc_native_api import check_native
         check_native(code, tree, imports, target, output.name, header=header)
+        for name, settings in native.items():
+            edge = project.edges(src.stem)[name]
+            check_symbol(settings["language"], edge["symbol"], direct[name].code, abi_data, code)
     if args is None:
         if target == "Python" and not mod.legacy:
             code = python_public_module(code, tree)
-        return _Dependency(mod.api, relative, code, digest(lock_bytes), target, header, native_files)
+        return _Dependency(mod.api, relative, code, digest(lock_bytes), target, header, native_files if native else ())
     if pinned:
         print(f"Verified {lock} ({level})")
         if action == "verify":
             return
 
     lock.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=lock.parent) as tmp:
+    with tempfile.TemporaryDirectory(dir=lock.parent, prefix=STAGING_PREFIX) as tmp:
         folder = Path(tmp).resolve()
         if action == "snapshot":
             publish(folder, glue, lock, record)
@@ -1158,12 +1274,14 @@ def build(mod, action, target, modules, project, args=None):
             staged.write_bytes(glue[wrapper])
             opts = project.options("C++", direct[name].tree)
             implementation = folder / direct[name].output if direct[name].header is not None else None
-            helpers = project.config.get("native", {}).get(name)
+            helpers = project.native_targets(name)
             extension = bridge.compile_extension(staged, name, opts["standard"], implementation, native=helpers)
             if action != "build":
                 run_tests(imports[name], extension, None, [], "Python", "")
         if action == "build":
-            if native:
+            if is_object:
+                result = run_object(src.stem, options, candidate, suite, tree, build_only=True)
+            elif native:
                 result = native_library(candidate, native, standard)
             elif target == "Python":
                 result = candidate
@@ -1171,7 +1289,10 @@ def build(mod, action, target, modules, project, args=None):
                 result = compile_module(tree, candidate, standard, link)
             print("Built", result)
             return
-        run_tests(tree, candidate, rules, extras, target, standard, link, native)
+        if is_object:
+            run_object(src.stem, options, candidate, suite, tree)
+        else:
+            run_tests(tree, candidate, rules, extras, target, standard, link, native)
         if (candidate.read_bytes() != code or (split and candidate.with_suffix(".hpp").read_bytes() != header)
                 or any((folder / name).read_bytes() != data for name, data in native_files)):
             raise ValueError("The staged source changed during testing")
@@ -1180,7 +1301,6 @@ def build(mod, action, target, modules, project, args=None):
         files = dict(glue)
         if action == "regenerate":
             files[output] = code
-            files.update({output.parent / name: data for name, data in native_files})
             if split:
                 files[output.with_suffix(".hpp")] = header
         publish(folder, files, lock, record)

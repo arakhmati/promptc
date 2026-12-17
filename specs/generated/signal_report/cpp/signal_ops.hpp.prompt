@@ -1,0 +1,26 @@
+Header: generated/signal_report/cpp/signal_ops.hpp
+  Behavior:
+    Expose the public interface from src/signal_ops.prompt in namespace
+    signal_ops. Use #pragma once and include <cstdint> and <vector>. Define
+    Metrics as a class with four public std::int64_t fields in the order
+    minimum, maximum, variation and energy. Declare Metrics analyze(const
+    std::vector<std::int64_t>& samples). The function reads the channel in
+    time order and returns its measurements by value.
+    The CPU implementation lives in signal_ops.cpp. The C++ report can
+    read all four fields without knowing how the measurements are computed.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15
+
+    Given:
+      samples: []
+    Expect:
+      minimum: 0
+      maximum: 0
+      variation: 0
+      energy: 0

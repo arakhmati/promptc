@@ -1,0 +1,26 @@
+Test: src/2048.native.py
+  Behavior:
+    Read the parsed 2048 prompt from standard input. Use the executable
+    named by the first argument to replay every function example.
+    Pass --case, the function name, direction, score, continued as 0 or 1,
+    and 16 cells in row order. Accept a state, a board or direct cells.
+    Default to left, score zero, no continuation and an empty board.
+    Append seed and its value, or script and matched pairs of choice indices
+    and draws. Reject unequal script lengths. Parse JSON within five seconds.
+    Compare type and value for the entire result or each requested dotted path.
+    Merge two 1024 tiles, check the winning score and frozen moves, then
+    enable continuation. A blocked left move must consume no random draws.
+    Send left, up, right, down, continue, restart and quit through --play.
+    Require seven frames, unchanged play on continue, and fresh initial and
+    restarted boards each with two tiles valued 2 or 4 and zero score.
+    Print the example count after all checks pass.
+  Examples:
+    Given:
+      operation: "move"
+      first_row: [1024,1024,0,0]
+      direction: "left"
+      rng: {"choices":[14],"draws":[0.0]}
+    Expect:
+      score: 2048
+      status: "won"
+      continued_status: "playing"

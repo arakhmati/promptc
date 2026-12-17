@@ -1,0 +1,17 @@
+Test: src/vectors.native.py
+  Behavior:
+    Read the vector library AST from standard input. For each function example
+    send the operation name, vector length, all left components and all right
+    components to the supplied native test client as whitespace-separated
+    tokens. Allow ten seconds per invocation. Decode dot as one integer and
+    add as a sequence of integers. Empty addition produces an empty sequence.
+    Compare against expect.result and include function, operands and observed
+    value on failure. Print the number of passed vector examples.
+  Examples:
+    Given:
+      function: "add"
+      left: [-3,2]
+      right: [3,-7]
+    Expect:
+      stdin: "add 2 -3 2 3 -7"
+      result: [0,-5]

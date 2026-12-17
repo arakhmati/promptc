@@ -1,0 +1,26 @@
+Header: generated/signal_report/hybrid/signal_ops.abi.h
+  Behavior:
+    Declare the private C interface used by the hybrid implementation of
+    src/signal_ops.prompt. Use #pragma once and include <stddef.h> and
+    <stdint.h>. Guard extern "C" with __cplusplus so that C and C++ callers
+    agree on linkage. Mark all three declarations with hidden visibility.
+    The C++ caller handles empty input. The three routines read the same
+    const int64_t* samples and size_t count.
+
+    Declare void signal_extrema(const int64_t*, size_t, int64_t*, int64_t*)
+    for src/extrema.prompt. It writes the minimum and maximum in that order.
+    Declare int64_t signal_variation(const int64_t*, size_t) for the System V
+    assembly routine from src/variation.prompt. Declare const char*
+    signal_energy_cuda(const int64_t*, size_t, int64_t*) for src/energy.prompt.
+    A successful call writes energy and returns a null pointer. A failure
+    returns a string owned by the CUDA runtime and preserves the output.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+      count: 4
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15
+      cuda_error: null

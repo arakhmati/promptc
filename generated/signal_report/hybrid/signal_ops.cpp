@@ -1,5 +1,5 @@
 #include "signal_ops.hpp"
-#include "signal_kernels.h"
+#include "signal_ops.abi.h"
 
 #include <limits>
 #include <stdexcept>

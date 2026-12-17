@@ -1,0 +1,36 @@
+Header: generated/relay/cpp/ecs.hpp
+  Behavior:
+    Expose src/ecs.prompt in namespace ecs. Use #pragma once and include
+    <algorithm>, <any>, <cstddef>, <functional>, <iterator>, <map>, <memory>,
+    <optional>, <typeindex>, <type_traits>, <utility> and <vector>.
+    Entity identifies a row by unique_id. EntityComponentDatabase stores
+    next_id and a shared immutable map of component rows. AddedEntity pairs
+    the resulting database with the new entity. Keep type-erased row and
+    index aliases inside detail.
+
+    Declare create_ecdb(), add_entity with an optional initial row,
+    remove_entity, add_component and query. Let query accept an optional
+    sequence of type indices and an optional row predicate. Define
+    get_component<T> to return a const pointer or null and remove_component<T>
+    to return a new database. Keep non-template definitions in ecs.cpp.
+
+    Define Systems<S> and the templates create_systems, add_system,
+    get_systems_by_priority and process_systems here. Visit priorities
+    in ascending order. Each group plans against one immutable snapshot
+    before applying its actions in registration order.
+  Examples:
+    Given:
+      function: "add_entity"
+      ecdb: {"next_id": 7}
+      components: []
+    Expect:
+      ecdb: {"next_id": 8}
+      entity: {"unique_id": 7}
+
+    Given:
+      function: "add_system"
+      systems: {"groups": [[20, ["move"]]]}
+      system: "plan"
+      priority: 10
+    Expect:
+      groups: [[10, ["plan"]], [20, ["move"]]]

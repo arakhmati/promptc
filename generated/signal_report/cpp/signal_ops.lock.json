@@ -6,7 +6,7 @@
   "output": "signal_ops.cpp",
   "source_sha256": "0b676b8c6da3251f18a961c1e66ece0afabc417a4d7f4a63bbcbf524618e2089",
   "output_sha256": "e6bc52efc392736c2662c9f0dc5eae868584f9b873a3cf4ea0468f77b14ac35b",
-  "compiler_sha256": "d4533c2c76bfec3ac98d950f7173bad7cc6bbe3b2c84795ee7be7056cc1667b7",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

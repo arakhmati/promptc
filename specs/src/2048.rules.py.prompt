@@ -1,0 +1,18 @@
+Test: src/2048.rules.py
+  Behavior:
+    Load a candidate Python module by path without opening a window.
+    Test sliding in all four directions and scoring each merged pair once.
+    Reset with Random(12) and require two occupied cells and score zero.
+    Verify a blocked move preserves the entire state and the random stream.
+    Force the last empty cell and check that draws 0.899 and 0.9 spawn
+    2 and 4 respectively after merging a pair of twos at score five.
+    A full alternating board loses. Merging two 1024 tiles wins and blocks
+    further moves until continuation. Print a success message after all checks.
+  Examples:
+    Given:
+      first_row: [2,2,4,0]
+      direction: "left"
+    Expect:
+      first_row: [4,4,0,0]
+      score_delta: 4
+      changed: true

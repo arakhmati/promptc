@@ -1,0 +1,19 @@
+Test: src/quine_mccluskey.native.py
+  Behavior:
+    Read the minimizer AST from standard input. Send one command per example
+    to the executable in --batch mode. For format_sop append masks in order.
+    For the other functions append width, --ones and required rows, then --dc
+    and optional rows. Accept either nested problem input or direct fields.
+    Within twenty seconds require exactly one JSON line per command and
+    compare each named output or the whole result. Print the example count.
+    Independently check --details for width 3, ones 1 3 7 and don't-care 5.
+    Load the neighboring rules script for all ternary tables of widths 1 to 3
+    and its four-variable cases. Batch all 7,171 cases and compare primes,
+    essentials, terms, term and literal counts, and formatted expressions.
+    Verify names beyond Z and the all-dash term that forces a constant one.
+    Report the offending command and field on a mismatch.
+  Examples:
+    Given:
+      arguments: ["3","--ones","1","3","7","--dc","5","--details"]
+    Expect:
+      lines: ["C","Primes: --1","Essentials: --1","Selected: --1"]

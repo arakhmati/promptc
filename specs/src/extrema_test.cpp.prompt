@@ -1,0 +1,14 @@
+Test: src/extrema_test.cpp
+  Behavior:
+    Link the C implementation of signal_extrema using signal_ops.abi.h.
+    Read signed 64-bit integers from standard input, preserving out-of-range
+    PCM values for the bounds check. Return failure for malformed input,
+    an empty list or more than 2147483647 samples. Pass the array and count
+    along with separate pointers for the low and high values. Emit the two
+    results in that order as one compact JSON array followed by a newline.
+  Examples:
+    Given:
+      stdin: "-7"
+    Expect:
+      stdout: "[-7,-7]\n"
+      exit_code: 0

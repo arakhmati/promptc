@@ -1,0 +1,22 @@
+Test: src/relay.rules.py
+  Behavior:
+    Load the Python candidate and its sibling ECS. Independently explore every
+    reachable pair of courier cells in all six rooms. For each URDL command
+    mirror blue's horizontal step. Block walls, row boundaries and gates unless
+    a courier held a switch at the start of the turn. Reject collisions and
+    swaps. A solved pair stays fixed. Compare every step with the ECS world,
+    preserving its input snapshot and exactly two driven actors with no intents.
+    Expose check_graph for native exports. Verify room name, rows, unique pairs,
+    index zero for the start, all reachable states, gate flags and all four
+    destinations per state. Compute distances backward from the goal, layer
+    by layer. Check par and the first shortest-path hint in URDL order.
+    Require done on a goal and undo at a dead end. Cover delayed gate opening,
+    leaving a closed gate and commands after docking. Report state and edge counts.
+  Examples:
+    Given:
+      rows: ["ABb","a=+"]
+      first_move: "L"
+    Expect:
+      start_hint: "D"
+      next_hint: "undo"
+      par: 2

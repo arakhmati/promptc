@@ -1,0 +1,44 @@
+Test: test_bindings.py
+  Behavior:
+    Parse the vector binding and inspect the generated pybind11 wrapper.
+    Check its documentation, named arguments, explicit exports and GIL
+    release guards. Exercise a positional alias and verify that changing
+    the Python name leaves the original library AST unchanged.
+
+    Require explicit selection of classes used in signatures. Constants
+    can be selected independently. Reject private and malformed names,
+    duplicate exports, unknown directives, mismatched modules and GIL
+    policies referring to unselected functions. Diagnose unsupported
+    types, defaults, generic declarations, methods, properties, variants,
+    mutable variables and re-exports before building an extension.
+
+    With pybind11 and a C++ compiler on Linux or macOS, import temporary
+    extensions built from a split vector library and a header of readings.
+    Replay the vector examples, check errors for unequal lengths and keep
+    helpers hidden. Check class construction, constants, nested optionals
+    and copies across the boundary. A void call returns None.
+  Examples:
+    Given:
+      library: "vectors"
+      selection: ["dot as product"]
+      arguments: "positional"
+    Expect:
+      python_names: ["product"]
+      native_call: "vectors::dot"
+      accepts_keywords: false
+      releases_gil: false
+
+    Given:
+      library: "vectors"
+      selection: ["check_size"]
+    Expect:
+      accepted: false
+      diagnostic_contains: "vectors.check_size"
+
+    Given:
+      function: "vectors.dot"
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: 32
+      left_after_call: [1, 2, 3]

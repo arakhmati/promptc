@@ -1,4 +1,4 @@
-#include "signal_kernels.h"
+#include "signal_ops.abi.h"
 #include <cuda_runtime.h>
 
 namespace {

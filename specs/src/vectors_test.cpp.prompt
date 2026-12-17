@@ -1,0 +1,14 @@
+Test: src/vectors_test.cpp
+  Behavior:
+    Include vectors.hpp. Read a command and a size from standard input, then
+    that many signed 64-bit left components followed by the same number of
+    right components. Call vectors::dot or vectors::add according to the
+    command. Print one integer per line. Adding zero-length vectors produces
+    no lines. Return status one if the command or size is missing or the
+    operation is unknown. Keep stdout free of labels for the Python adapter.
+  Examples:
+    Given:
+      stdin: "dot 3 1 2 3 4 5 6"
+    Expect:
+      stdout: "32\n"
+      exit_code: 0

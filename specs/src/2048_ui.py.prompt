@@ -1,0 +1,20 @@
+Script: src/2048_ui.py
+  Behavior:
+    Open a Tk window with a title, score, four rows of four tiles, a status
+    message, Restart and Continue. Start the executable given as the first
+    argument once with --play and two text pipes. Read its initial JSON line.
+    Translate arrow keys and WASD to lowercase directions. Each action writes
+    one command plus a newline, flushes it and reads the next JSON frame.
+    Display board.cells in row order. Leave zero cells blank and choose a
+    tile color by the power of two, capping the index at the last color.
+    Refresh the score and show movement help, a win message or No moves left.
+    Enable Continue only when the status is won. Let the engine handle each
+    turn and close the pipes on window exit to signal end of input.
+  Examples:
+    Given:
+      key: "W"
+      reply: {"board":{"cells":[[2048,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,2]]},"score":2048,"status":"won"}
+    Expect:
+      write: "up\n"
+      message: "2048! Continue to keep playing."
+      continue_enabled: true

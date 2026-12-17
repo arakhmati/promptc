@@ -1,0 +1,41 @@
+Test: test_types.py
+  Behavior:
+    Validate parsed types without executing an implementation. Check that
+    validation leaves the AST unchanged. Accept named inputs and a single
+    class argument written as its fields. Check default values, required
+    fields, read-only properties, whole results and dotted paths through
+    optional, generic and nested values. Distinguish booleans from integers.
+
+    Resolve an imported declaration's own types in its defining module
+    and supplied type arguments in the caller. Check explicit re-exports.
+    Diagnose ambiguous imports, private and unknown names, wrong generic
+    arity and attempts to apply arguments to a type parameter. Exercise
+    callable signatures, numeric map keys and pair lengths.
+
+    Require exactly one declared tag per variant value. Check payloads
+    in imported variants, recursive trees and concrete method results.
+    For each class example bind every parameter, validate method names,
+    argument counts and types, and require one result per call. Errors
+    should identify the offending field, case, method or nested index.
+  Examples:
+    Given:
+      type: "Lookup[integer]"
+      cases: {"Found":"integer","Missing":"none"}
+      result: {"Missing":null}
+    Expect:
+      accepted: true
+
+    Given:
+      type: "Lookup[integer]"
+      result: {"Found":42,"Missing":null}
+    Expect:
+      accepted: false
+      diagnostic_contains: "exactly one case"
+
+    Given:
+      type: "Ledger[text, List[integer]]"
+      calls: [["put","a",[1]],["get","z"],["items"]]
+      results: [null,null,[["a",[false]]]]
+    Expect:
+      accepted: false
+      diagnostic_contains: "expected integer"

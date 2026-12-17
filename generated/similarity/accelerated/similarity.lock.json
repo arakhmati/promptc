@@ -6,10 +6,10 @@
   "output": "similarity.py",
   "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
   "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
-  "compiler_sha256": "469fe9573f572212b872fff25b637fadca848e85814ea36238c048e4ef21df03",
+  "compiler_sha256": "b76886ec867f56d9a08371ad592efb0b2471fb0f7be5b43ce277c6ee3f447409",
   "settings": {
     "version": "3.12",
-    "guidance": "Use dataclasses, type annotations and the standard library."
+    "guidance": ""
   },
   "contract_tests_sha256": null,
   "example_count": 3,
@@ -19,13 +19,12 @@
   },
   "project": "similarity",
   "instance": "accelerated",
-  "instance_sha256": "cdf6620efcf817b3f721fa079c04166fcdc78e9df1fe86d9da1a688652e5e5b9",
+  "instance_sha256": "961bc673af2a90588a1f7cb769b09f80618137e03908e3ab040ee5e91f1e310f",
   "dependency_locks_sha256": {
-    "vectors": "bfa95471ab5629805365c44112e23ff620ded3254fdd789f6e2bc5791833d037"
+    "vectors": "1af0a8feb27c48a7bf08fb03acf5767e3ecf64cb9537d628061a782799a32fde"
   },
   "bindings": {
     "vectors": {
-      "target": "cpp",
       "via": "pybind11",
       "prompt": "bindings/vectors.prompt",
       "prompt_sha256": "b7199e61aba510ffbd6b3405ff09367d5519f85c43769a6957cc4d15bf5f4d31",

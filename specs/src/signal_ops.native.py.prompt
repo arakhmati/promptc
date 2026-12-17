@@ -1,0 +1,21 @@
+Test: src/signal_ops.native.py
+  Behavior:
+    Read analyze cases from the JSON prompt on standard input. Send each
+    sample list as whitespace-separated integers to the test executable given
+    by the first argument. An empty list sends empty input. Allow thirty seconds
+    per invocation. Require exactly four integer outputs in the order minimum,
+    maximum, variation, energy. Check the requested fields against the example.
+    Separately send 512 repetitions of the negative and positive 16-bit peaks
+    followed by one negative peak. Verify all 1,024 changes have magnitude
+    65,535 and the energy includes 513 negative and 512 positive squares.
+    This case exercises reduction across multiple blocks and 64-bit totals.
+    Report the first failing metric or print the count and extra check.
+  Examples:
+    Given:
+      samples: [-32768,32767,-32768]
+      output: "-32768 32767 131070 3221159937\n"
+    Expect:
+      minimum: -32768
+      maximum: 32767
+      variation: 131070
+      energy: 3221159937

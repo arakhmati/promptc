@@ -1,0 +1,14 @@
+Test: src/variation_test.cpp
+  Behavior:
+    Exercise the assembly implementation directly via signal_ops.abi.h.
+    Read from one to 2147483647 signed PCM samples separated by whitespace.
+    Store each in a signed 64-bit word. Fail for malformed input, an empty
+    channel or samples outside the signed 16-bit range. Pass a contiguous
+    buffer and its element count to signal_variation and print the returned
+    sum of absolute changes as a single JSON integer followed by a newline.
+  Examples:
+    Given:
+      stdin: "-3 1 1 -2"
+    Expect:
+      stdout: "7\n"
+      exit_code: 0

@@ -1,0 +1,44 @@
+Script: promptc_native_api.py
+  Behavior:
+    Inspect Rust and C++ source for direct uses of prompt dependencies.
+    Ignore comments, strings, raw strings and character literals. Expand
+    Rust import groups and aliases, C++ namespace aliases and qualified
+    paths. Map the C++ promptc namespace to the STL facade. Resolve
+    alias chains without looping.
+
+    Require explicit public imports from prompt modules. Check referenced
+    names, class members and variant cases. Allow Rust constructors new
+    and default. Reject private helpers, detail namespaces and wildcard
+    imports from prompt dependencies. Leave unrelated libraries alone.
+
+    Compare public library declarations with top-level definitions or
+    declarations in the target language. Skip implementation bodies and
+    allow explicit re-exports. For split C++, inspect dependencies in both
+    files, require the declared public API in the header and check an
+    executable's main in the implementation. Preserve the input prompt
+    tree. Identify the file and name in each diagnostic. Leave full
+    syntax and type checking to the target compiler.
+  Examples:
+    Given:
+      language: "Rust"
+      exports: {"stl":["Queue"]}
+      reference: "stl::Queue::<i64>::new()"
+    Expect:
+      accepted: true
+
+    Given:
+      language: "C++"
+      filename: "client.cpp"
+      dependency: "geometry"
+      reference: "geometry::detail::compute()"
+    Expect:
+      accepted: false
+      diagnostic_contains: "client.cpp: geometry::detail::compute is private or undeclared"
+
+    Given:
+      language: "C++"
+      declared_functions: ["value","main"]
+      header_functions: ["value"]
+      implementation_functions: ["main","value"]
+    Expect:
+      accepted: true

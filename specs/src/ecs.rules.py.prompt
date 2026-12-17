@@ -1,0 +1,24 @@
+Test: src/ecs.rules.py
+  Behavior:
+    Import the Python ECS candidate by path. Run unittest cases with frozen
+    Position and Velocity components. Require the last duplicate of a type
+    to win, read-only storage at both levels and identity sharing of unchanged
+    rows. Fork a world to move, hide or remove a hero and verify that earlier
+    snapshots remain intact and retired IDs stay retired.
+    Project an iterator of requested types in its own order. Filter using the
+    complete row, including extra labels. An empty projection returns an empty
+    tuple for each entity, including one without components.
+    Schedule walk and dash at priority 1 and finish at 9. Ignore duplicate
+    registrations. Exhaust both planning generators before applying either
+    action, and use the updated world for finish. Check the keyword callbacks.
+    Finally move ten entities by two, clear their velocity and retire the oldest
+    survivor each tick. Verify ordered survivors and positions for ten ticks.
+  Examples:
+    Given:
+      start: 5
+      systems: [[9,"finish"],[1,"walk"],[1,"dash"],[1,"walk"]]
+      increments: {"walk":1,"dash":3,"finish":2}
+    Expect:
+      planned_from: [5,5,8]
+      applied_positions: [6,8,10]
+      original_position: 5

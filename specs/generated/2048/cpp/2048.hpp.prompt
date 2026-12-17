@@ -1,0 +1,24 @@
+Header: generated/2048/cpp/2048.hpp
+  Behavior:
+    Declare the C++ interface for src/2048.prompt. Use #pragma once and
+    include <array>, <cstdint>, <optional>, <random>, <string>, <utility>
+    and <vector>. Give Tile the type std::uint64_t and WIN_TILE the value
+    2048. Board has four rows of four tiles each. Direction holds a string.
+    MoveResult contains the resulting board, a changed flag and score_delta.
+    GameState contains the board, score and continued flag.
+
+    Declare MoveResult slide(const Board&, const Direction&) and
+    std::string status(const GameState&). Declare Board spawn(Board, Random&),
+    GameState reset(Random&) and GameState move(const GameState&,
+    const Direction&, Random&). Random accepts a seed. Its pick operation
+    supplies a position index and a fractional draw from a script or engine.
+    Keep game logic and the program entry point in 2048.cpp.
+  Examples:
+    Given:
+      function: "slide"
+      board: {"cells": [[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]}
+      direction: {"value": "left"}
+    Expect:
+      board: {"cells": [[4, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]}
+      score_delta: 8
+      changed: true

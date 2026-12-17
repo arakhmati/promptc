@@ -1,0 +1,41 @@
+Script: promptc_types.py
+  Behavior:
+    Validate the typed public interface, defaults and examples from a
+    parsed module and its direct dependencies. Preserve the input trees.
+    Resolve built-in types, generic parameters, qualified names and
+    unambiguous public imports. Check type argument counts and require
+    a return type for Callable. Resolve fields and cases in their original
+    module while preserving the caller's concrete type arguments.
+
+    Check JSON literals recursively. Keep booleans distinct from integers,
+    accept integers as real values, and decode numeric and boolean map
+    keys from their JSON spelling. Check both members of a Pair. Require
+    exactly one declared case in a variant and validate its payload.
+    Expand recursive types one level at a time.
+
+    Check class and function inputs against their required names and
+    defaults. Permit shorthand fields for a single class input. Follow
+    dotted expectations through properties, optional values, map keys and
+    variant cases. For class examples, bind the concrete type parameters
+    and check each method call's arguments and corresponding result.
+    Report the declaration and the failing field, index or call.
+  Examples:
+    Given:
+      declared_type: "Map[integer, text]"
+      value: {"1":"one"}
+    Expect:
+      accepted: true
+
+    Given:
+      declared_type: "Lookup[integer]"
+      cases: {"Found":"integer","Missing":"none"}
+      value: {"Found":false}
+    Expect:
+      accepted: false
+      diagnostic_contains: "expected integer"
+
+    Given:
+      declared_type: "Pair[text, Optional[boolean]]"
+      value: ["active",null]
+    Expect:
+      accepted: true

@@ -6,7 +6,7 @@
   "output": "vectors.rs",
   "source_sha256": "f5103510b28090ac7fdbf026ed0f8e848e4ba5ca4bd65c9e260fbf73f42604c1",
   "output_sha256": "4efdaa3ac07d180ccc7252673e03ba9706fc26198d1320ea535c65833af529e5",
-  "compiler_sha256": "d4533c2c76bfec3ac98d950f7173bad7cc6bbe3b2c84795ee7be7056cc1667b7",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
