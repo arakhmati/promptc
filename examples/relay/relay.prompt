@@ -21,7 +21,7 @@ Struct Run:
   gate_open: true while a courier stands on a switch
   won: true when both couriers occupy their own docks at once
 
-Function rooms:
+Pure Function rooms:
   Inputs:
   Returns: tuple of Room
   Behavior:
@@ -37,7 +37,7 @@ Function rooms:
     Switchback     ..a.#b. ..#.##= A#..#B. ..#.#.. +......
     Last crossing  a..#..b ...=... ##.#### ....B.. .A+.#..
 
-Function start:
+Pure Function start:
   Inputs:
     room: Room
   Returns: ecs.EntityComponentDatabase
@@ -46,7 +46,7 @@ Function start:
     Give each a Position at its start and the corresponding Drive.
     The starts are ordinary floor when vacated.
 
-Function step:
+Pure Function step:
   Inputs:
     room: Room
     world: ecs.EntityComponentDatabase
@@ -65,7 +65,7 @@ Function step:
     into a just-vacated square is fine. Clear the intents for the next turn.
     Preserve the input world. Once both are docked the puzzle is complete.
 
-Function replay:
+Pure Function replay:
   Inputs:
     room: Room
     commands: text of successive commands
@@ -146,7 +146,7 @@ Function replay:
       moves: 2
       won: true
 
-Function compile_room:
+Pure Function compile_room:
   Inputs:
     room: Room
   Returns: JSON object describing the playable state graph
@@ -175,7 +175,7 @@ Function compile_room:
     Expect:
       par: 17
 
-Function render_game:
+Pure Function render_game:
   Inputs:
   Returns: self-contained offline HTML as text
   Behavior:

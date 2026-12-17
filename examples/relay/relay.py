@@ -5,6 +5,7 @@ from collections import deque
 from dataclasses import dataclass
 import json
 from pathlib import Path
+from types import MappingProxyType
 import webbrowser
 
 import ecs
@@ -72,7 +73,7 @@ def _status(room, pair, moves=0):
     return Run(a, b, moves, "+" in tiles, tiles == "ab")
 
 
-_DIRECTIONS = {"U": (0, -1), "R": (1, 0), "D": (0, 1), "L": (-1, 0)}
+_DIRECTIONS = MappingProxyType({"U": (0, -1), "R": (1, 0), "D": (0, 1), "L": (-1, 0)})
 
 
 def _schedule():

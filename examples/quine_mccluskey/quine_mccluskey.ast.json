@@ -54,7 +54,8 @@
             ]
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "minimize": {
       "inputs": {
@@ -185,7 +186,8 @@
             "expression": "1"
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "format_sop": {
       "inputs": {
@@ -223,7 +225,8 @@
             "result": "1"
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "main": {
       "inputs": {},

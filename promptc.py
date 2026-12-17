@@ -13,6 +13,7 @@ from random import Random
 import re
 import subprocess
 import sys
+import symtable
 import tempfile
 from urllib.request import Request, urlopen
 
@@ -23,6 +24,11 @@ Examples are illustrative calls, with partial expectations on the result.
 A single record argument may have its fields written directly under given.
 An expected key of result denotes the whole return value. Dotted keys select
 fields. The runner supplies actual RNG objects for random generator inputs.
+For a function marked "pure": true, return a deterministic value based only on
+its arguments and fixed constants. Never modify caller-owned data, access mutable
+global state, or perform user I/O (including input, printing, files or UI).
+Do not consult clocks, the environment or external randomness. This applies to
+helpers too. Local scratch space and constructing new values are fine.
 Avoid side effects on import."""
 
 IDENT = r"[A-Za-z_]\w*"
@@ -80,9 +86,9 @@ def parse(source):
         pos += 1
 
     while peek():
-        head = re.fullmatch(rf"(Struct|Function) ({IDENT}):", peek())
+        head = re.fullmatch(rf"(Struct|Function|Pure Function) ({IDENT}):", peek())
         if not head:
-            raise error("Expected a Struct or Function declaration")
+            raise error("Expected a Struct, Function or Pure Function declaration")
         kind, name = head.groups()
         if name in tree["structs"] or name in tree["functions"]:
             raise error(f"Duplicate declaration {name}")
@@ -122,6 +128,8 @@ def parse(source):
             "inputs": inputs, "returns": returns, "behavior": "\n".join(body),
             "examples": examples,
         }
+        if kind == "Pure Function":
+            tree["functions"][name]["pure"] = True
     return tree
 
 
@@ -179,6 +187,24 @@ def _select(result, path):
     return json.loads(json.dumps(value, default=asdict))
 
 
+class _NoConsole:
+    """Catch indirect console access while a pure example runs in the child."""
+
+    def __getattr__(self, name):
+        raise ValueError(f"Pure Function attempted console I/O ({name})")
+
+
+def _call_example(func, args, pure):
+    if not pure:
+        return func(*args)
+    streams = sys.stdin, sys.stdout, sys.stderr
+    try:
+        sys.stdin = sys.stdout = sys.stderr = _NoConsole()
+        return func(*args)
+    finally:
+        sys.stdin, sys.stdout, sys.stderr = streams
+
+
 def _run_examples(tree, candidate):
     """Run inside a child interpreter. The example data is never evaluated as code."""
     sys.dont_write_bytecode = True
@@ -193,7 +219,7 @@ def _run_examples(tree, candidate):
         for i, case in enumerate(fn["examples"], 1):
             try:
                 args, scripts = _arguments(module, tree["structs"], fn["inputs"], case["given"])
-                result = getattr(module, name)(*args)
+                result = _call_example(getattr(module, name), args, fn.get("pure"))
                 for path, expected in case["expect"].items():
                     actual = _select(result, path)
                     if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
@@ -210,6 +236,130 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+_USER_STATE = {
+    "sys.stdin", "sys.stdout", "sys.stderr", "sys.argv", "os.environ",
+    "sys.__stdin__", "sys.__stdout__", "sys.__stderr__",
+}
+_EFFECTS = {
+    "input", "print", "open", "builtins.input", "builtins.print", "builtins.open",
+    "globals", "builtins.globals", "os.read", "os.write", "os.getenv", "os.putenv", "getpass.getpass",
+    "time.time", "time.monotonic", "datetime.datetime.now", "datetime.date.today",
+}
+_FILE_CALLS = (".open", ".read_text", ".read_bytes", ".write_text", ".write_bytes")
+_EFFECTFUL_METHODS = {
+    "append", "extend", "insert", "remove", "reverse", "sort", "pop", "clear",
+    "update", "setdefault", "popitem", "add", "discard", "difference_update",
+    "intersection_update", "symmetric_difference_update", "__setitem__", "__delitem__",
+    "read", "readline", "readlines", "write", "writelines",
+    "random", "randint", "randrange", "choice", "choices", "sample", "shuffle", "seed",
+}
+
+
+def _imports(body):
+    for node in body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.partition(".")[0]
+                yield alias.asname or root, alias.name if alias.asname else root
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                yield alias.asname or alias.name, f"{node.module}.{alias.name}"
+
+
+def _root(node):
+    while isinstance(node, (ast.Attribute, ast.Subscript)):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _mutable_literals(body):
+    for node in body:
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        if isinstance(node.value, (ast.List, ast.Dict, ast.Set)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            yield from (target.id for target in targets if isinstance(target, ast.Name))
+
+
+def _check_purity(module, symbols, declarations, pure, filename):
+    """Diagnose obvious effects in marked Python functions and their direct local calls."""
+    scopes = {scope.get_name(): scope for scope in symbols.get_children()}
+    imports = dict(_imports(module.body))
+    mutable = set(_mutable_literals(module.body))
+    pending = [((name,), frozenset(fn["inputs"])) for name, fn in pure.items()]
+    seen = set()
+    while pending:
+        path, borrowed = pending.pop()
+        name = path[-1]
+        if (name, borrowed) in seen:
+            continue
+        seen.add((name, borrowed))
+        fn = declarations[name]
+        scope = scopes[name]
+        local = set(scope.get_locals())
+        external = set(symbols.get_identifiers()).difference(local) | set(scope.get_globals())
+        external.update(borrowed)
+        aliases = {key: value for key, value in imports.items() if key not in local}
+        aliases.update(_imports(fn.body))
+
+        def qualified(node):
+            if isinstance(node, ast.Name):
+                return aliases.get(node.id, node.id if node.id not in local else "")
+            if isinstance(node, ast.Attribute):
+                return qualified(node.value) + "." + node.attr
+            return ""
+
+        def protected(node):
+            return _root(node) in external
+
+        def reject(node, effect):
+            raise ValueError(f"{filename}:{node.lineno}: Pure Function {' -> '.join(path)}: {effect}")
+
+        for statement in fn.body:
+            for node in ast.walk(statement):
+                if isinstance(node, ast.Global):
+                    reject(node, "uses global state " + ", ".join(node.names))
+                if isinstance(node, (ast.Name, ast.Attribute)):
+                    ref = qualified(node)
+                    if ref in _USER_STATE or ref in mutable:
+                        reject(node, f"reads or writes external state {ref}")
+                if isinstance(node, (ast.Attribute, ast.Subscript)) and isinstance(node.ctx, (ast.Store, ast.Del)):
+                    if protected(node):
+                        reject(node, f"modifies {_root(node)}")
+                if not isinstance(node, ast.Call):
+                    continue
+                call = qualified(node.func)
+                seeded = call == "random.Random" and node.args and not (
+                    isinstance(node.args[0], ast.Constant) and node.args[0].value is None)
+                if call in _EFFECTS or call.endswith(_FILE_CALLS) or (call.startswith("random.") and not seeded):
+                    reject(node, f"calls {ast.unparse(node.func)}()")
+                if call in ("setattr", "delattr") and node.args and protected(node.args[0]):
+                    reject(node, f"modifies {_root(node.args[0])}")
+                if isinstance(node.func, ast.Attribute) and protected(node.func.value):
+                    if node.func.attr in _EFFECTFUL_METHODS:
+                        reject(node, f"calls {ast.unparse(node.func)}()")
+                helper = declarations.get(call)
+                if isinstance(helper, ast.FunctionDef):
+                    # A helper can mutate private scratch space allocated by its caller.
+                    params = helper.args.posonlyargs + helper.args.args
+                    args = zip((arg.arg for arg in params), node.args)
+                    passed = {key for key, value in args if protected(value)}
+                    passed.update(kw.arg for kw in node.keywords if kw.arg and protected(kw.value))
+                    pending.append((path + (call,), frozenset(passed)))
+
+            # Track simple aliases in straight-line code. Rebinding a parameter to
+            # a fresh list lets a function sort its copy without touching the input.
+            if isinstance(statement, ast.Assign):
+                value = statement.value
+                for target in statement.targets:
+                    if not isinstance(target, ast.Name):
+                        continue
+                    if protected(value):
+                        external.add(target.id)
+                    elif isinstance(value, ast.Call) and qualified(value.func) in ("list", "dict", "set", "sorted"):
+                        external.discard(target.id)
+
+
 def check(code, tree, filename="<generated>"):
     module = ast.parse(code)
     compile(module, filename, "exec")
@@ -224,6 +374,9 @@ def check(code, tree, filename="<generated>"):
         func = declarations.get(name)
         if not isinstance(func, ast.FunctionDef) or [a.arg for a in func.args.args] != list(fn["inputs"]):
             raise ValueError(f"Wrong function signature {name}")
+    pure = {name: fn for name, fn in tree["functions"].items() if fn.get("pure")}
+    if pure:
+        _check_purity(module, symtable.symtable(code, filename, "exec"), declarations, pure, filename)
 
 
 @dataclass(frozen=True)

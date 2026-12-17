@@ -3,9 +3,9 @@
   "target": "Python",
   "source": "quine_mccluskey.prompt",
   "output": "quine_mccluskey.py",
-  "source_sha256": "a4e901ce4afe5f959c31cf5cef805a0c435abaebe08c3baf67d235dfe4da5eca",
+  "source_sha256": "aec4aeefd19cb29cbfef8f440f84afae7f0ad4707b3dfd81d45d950b17a080f6",
   "output_sha256": "98b6ec47ba599cc5c7734e642f559cc544633b79fb766864b95257a0d89c6999",
-  "compiler_sha256": "4f4d807e9dd49bfe3aaecb4f7ed540e8945cc93a6df21b802ea66438478c626c",
+  "compiler_sha256": "4308472adf4b020c0b58a224f9e9749f2f12ec3b87841c1af7d445e53cd2f8b2",
   "contract_tests_sha256": "164e1112c92bbae869832ca7ab144a01652c67b97c2ce1fd413d98c609f90cd4",
   "example_count": 11,
   "generation": {

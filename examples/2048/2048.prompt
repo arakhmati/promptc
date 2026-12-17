@@ -16,7 +16,7 @@ Struct GameState:
   score: integer
   continued: boolean
 
-Function slide:
+Pure Function slide:
   Inputs:
     board: Board
     direction: Direction
@@ -88,7 +88,7 @@ Function reset:
       score: 0
       continued: false
 
-Function status:
+Pure Function status:
   Inputs:
     state: GameState
   Returns: text

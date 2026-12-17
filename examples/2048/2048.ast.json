@@ -221,7 +221,8 @@
             "score_delta": 4
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "spawn": {
       "inputs": {
@@ -541,7 +542,8 @@
             "result": "playing"
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "move": {
       "inputs": {

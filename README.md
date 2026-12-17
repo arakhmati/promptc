@@ -129,7 +129,7 @@ Struct Summary:
   count: integer
   total: integer
 
-Function summarize:
+Pure Function summarize:
   Inputs:
     values: tuple of integers
   Returns: Summary
@@ -163,6 +163,32 @@ For example, the first element of `functions.minimize.examples` is
   "expect": {"expression": "C"}
 }
 ```
+
+### Pure functions
+
+Use `Pure Function` when the same argument values always give the same
+result. The function can read its explicit arguments, create new values and
+modify local scratch space. It leaves its inputs alone. It must avoid mutable
+global state, user input, console output, files, UI, network, clocks and
+external randomness. Helpers share that responsibility.
+
+For example, 2048's `slide` computes a new board. Its `spawn` function advances
+the caller's random generator, so only the former carries the marker.
+Relay's `replay` accepts a command string. The user interface reads keystrokes
+and passes their values into the game.
+
+The parser adds `"pure": true` to marked function nodes. An ordinary `Function`
+makes no promise and its AST stays unchanged. The generator receives the
+marker and its meaning, including in dependency specifications. The source
+hash changes when you add or remove the marker.
+
+Python checks catch common violations such as direct global writes, changes
+to argument fields or collections, standard streams and calls to input, print
+or open. They follow directly named helpers in the same module. The example
+runner also guards the three Python console streams during a marked call.
+These checks are diagnostic. Aliases, dynamic dispatch, other modules and
+unexercised paths can escape detection, and some local names can trigger
+false positives. A passing build does not prove purity.
 
 ### Reading the grammar
 

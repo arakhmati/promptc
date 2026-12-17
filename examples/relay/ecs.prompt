@@ -14,7 +14,7 @@ Struct AddedEntity:
 Struct Systems:
   groups: tuple of pairs of a priority and a tuple of systems, initially empty
 
-Function create_ecdb:
+Pure Function create_ecdb:
   Inputs:
   Returns: EntityComponentDatabase
   Behavior:
@@ -52,7 +52,7 @@ Function add_entity:
       entity.unique_id: 7
       ecdb.next_id: 8
 
-Function remove_entity:
+Pure Function remove_entity:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -60,7 +60,7 @@ Function remove_entity:
   Behavior:
     Retire the entity and all its components. Leave the next ID alone.
 
-Function add_component:
+Pure Function add_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -69,7 +69,7 @@ Function add_component:
   Behavior:
     Give the entity this component. Replacing a value keeps its place in the row.
 
-Function get_component:
+Pure Function get_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -78,7 +78,7 @@ Function get_component:
   Behavior:
     Look up the given type on the entity. Return None if either is absent.
 
-Function remove_component:
+Pure Function remove_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -102,7 +102,7 @@ Function query:
     the request returns all values in insertion order. When a predicate is
     supplied, give it the full read-only row and keep only matches.
 
-Function create_systems:
+Pure Function create_systems:
   Inputs:
   Returns: Systems
   Behavior:

@@ -11,7 +11,7 @@ Struct Solution:
   terms: tuple of prime masks chosen for the minimum sum of products
   expression: text showing the chosen sum of products
 
-Function prime_implicants:
+Pure Function prime_implicants:
   Inputs:
     problem: Problem
   Returns: tuple of masks
@@ -42,7 +42,7 @@ Function prime_implicants:
     Expect:
       result: ["0--"]
 
-Function minimize:
+Pure Function minimize:
   Inputs:
     problem: Problem
   Returns: Solution
@@ -114,7 +114,7 @@ Function minimize:
       literal_count: 0
       expression: "1"
 
-Function format_sop:
+Pure Function format_sop:
   Inputs:
     terms: tuple of masks
   Returns: text

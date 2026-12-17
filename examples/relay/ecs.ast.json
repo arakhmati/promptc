@@ -28,7 +28,8 @@
             "next_id": 0
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "add_entity": {
       "inputs": {
@@ -72,7 +73,8 @@
       },
       "returns": "EntityComponentDatabase",
       "behavior": "Retire the entity and all its components. Leave the next ID alone.",
-      "examples": []
+      "examples": [],
+      "pure": true
     },
     "add_component": {
       "inputs": {
@@ -82,7 +84,8 @@
       },
       "returns": "EntityComponentDatabase",
       "behavior": "Give the entity this component. Replacing a value keeps its place in the row.",
-      "examples": []
+      "examples": [],
+      "pure": true
     },
     "get_component": {
       "inputs": {
@@ -92,7 +95,8 @@
       },
       "returns": "component or None",
       "behavior": "Look up the given type on the entity. Return None if either is absent.",
-      "examples": []
+      "examples": [],
+      "pure": true
     },
     "remove_component": {
       "inputs": {
@@ -102,7 +106,8 @@
       },
       "returns": "EntityComponentDatabase",
       "behavior": "Drop that type from the row. An entity can live on without any components.",
-      "examples": []
+      "examples": [],
+      "pure": true
     },
     "query": {
       "inputs": {
@@ -125,7 +130,8 @@
             "groups": []
           }
         }
-      ]
+      ],
+      "pure": true
     },
     "add_system": {
       "inputs": {
