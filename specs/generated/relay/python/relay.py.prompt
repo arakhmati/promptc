@@ -1,0 +1,18 @@
+Source: generated/relay/python/relay.py
+  Behavior:
+    Implement src/relay.prompt for the python instance. Use the sibling ecs
+    module to plan both moves from the same tick. Traverse reachable
+    position pairs and compute hint distances backward from the solved
+    state. Read relay.template.html and relay.js once on import, inline the
+    script, then substitute compact JSON in memory. Support offline export
+    and opening the page.
+  Examples:
+    Given:
+      declaration: "replay"
+      room: {"rows": ["A...B", ".a.b."]}
+      commands: "R"
+    Expect:
+      amber: 1
+      blue: 3
+      moves: 1
+      won: false

@@ -8,7 +8,7 @@ Script: promptc.py
     Reject duplicate declarations and report syntax errors by line.
 
     Use ast to print JSON for a module, a single function, a binding
-    prompt or a Script, Test, Asset or Header specification. Use type
+    prompt or a Source, Script, Test, Asset or Header specification. Use type
     to display target spellings. Use check to validate a specification
     without running its implementation. Resolve direct imports, reject
     cycles and validate public types and names. For a selected instance,
@@ -38,6 +38,18 @@ Script: promptc.py
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
+    Report version 0.7.0. Resolve package visibility, aliases, types and
+    selected implementation layers. Include the dedicated output prompt
+    and applicable header prompts and performance goals with each
+    generation request. Use
+    plan for read-only invalidation and sync for dependency-first updates.
+    Roll back synced modules together if a downstream check fails.
+    Carry the prior answer and failure diagnostic into a bounded repair
+    attempt. Replay fixtures in order when working offline.
+    Run .test.prompt cases against staged implementations and compare
+    selected instances with the reference. Benchmark verified standalone
+    Python functions. Enumerate configurations with tune and test any
+    chosen --apply candidate before publishing it.
   Examples:
     Given:
       arguments: ["bindings","src/signal_report.prompt","--instance","hybrid"]

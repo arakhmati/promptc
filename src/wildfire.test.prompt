@@ -1,0 +1,29 @@
+Tests: wildfire.forecast
+Seed: 713
+Trials: 24
+Reference: wildfire.reference.py
+
+Example "Flames blow east":
+  Given:
+    heat: [[0,5,0]]
+    wind: 2
+  Expect:
+    result: [[2,6,4]]
+
+Property "Heat is bounded and firebreaks stay put":
+  For any:
+    heat: tensor(-1, 9, H, W)
+    wind: integer(0, 4)
+  Expect:
+    shape(result) == shape(heat)
+    minimum(result) >= -1
+    maximum(result) <= 9
+    mask(result, -1) == mask(heat, -1)
+
+Property "Fire cannot start by itself":
+  For any:
+    heat: tensor(0, 3, H, W)
+    wind: integer(0, 4)
+  Expect:
+    maximum(result) <= maximum(heat)
+    minimum(result) >= 0

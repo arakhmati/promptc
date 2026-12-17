@@ -1,0 +1,13 @@
+Source: generated/lookup/python/lookup.py
+  Behavior:
+    Implement src/lookup.prompt for the python instance. Use Python 3.12
+    generic aliases and private TypedDict alternatives. Return a single
+    Found or Missing key, with null for a missing value. Negative indices
+    are missing. Read comma-separated integers and an index and print JSON.
+  Examples:
+    Given:
+      declaration: "lookup"
+      values: [8, 0, 5]
+      index: 1
+    Expect:
+      result: {"Found": 0}

@@ -1,0 +1,24 @@
+Source: generated/stl/cpp/_stl/binary_search_tree.hpp
+  Behavior:
+    Implement stl/binary_search_tree.prompt as the header-only template
+    promptc::BinarySearchTree<Key, Value>. Store a unique_ptr to each child
+    and keep a node count. Locate the owning link iteratively using
+    less-than comparisons in both directions. Replace an existing value
+    without growing the tree. Return std::optional from get and remove. For
+    two-child removal detach the minimum node of the right subtree and
+    reconnect its right child before installing the successor.
+    Use explicit work lists for in-order items and deep copying. Transfer
+    ownership and reset the donor size on moves. Swap on assignment and
+    destroy iteratively by rotating left children up to avoid recursion on
+    long chains.
+  Examples:
+    Given:
+      type: "BinarySearchTree[integer, text]"
+      calls: [["insert",4,"a"],["insert",2,"b"],["insert",7,"c"],["insert",5,"d"],["insert",6,"e"],["remove",4],["items"],["size"]]
+    Expect:
+      results: [null,null,null,null,null,"a",[[2,"b"],[5,"d"],[6,"e"],[7,"c"]],4]
+
+    Given:
+      calls: [["insert",1,"a"],["insert",1,"b"],["get",1],["size"],["remove",2]]
+    Expect:
+      results: [null,null,"b",1,null]

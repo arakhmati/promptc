@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "aee255a74106a21d8ef296e8f5137be3b2bb6064171e89db9e5e55db4d0ed81a",
+    "behavior": "6dd00d2e01cab395d25e821510972cc5c144e01457e06221df9d064969fee865",
+    "examples": "ddc46693f8a1d29b556da748a096e82c2cc7bc005a48b84d14481ecc00b543e4",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/similarity/python/similarity.py": "1eed5b70a297dff56f663337f16d3790f2ebf052dc5125ad912f1030d84bd773"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "similarity.prompt",
   "output": "similarity.py",
   "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
   "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -21,6 +31,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "vectors": "1c73181b6011de3b4f56562eb947774d2277e7adf5a1bbcdf3f31db40352e45e"
+    "vectors": "489ccdfb2b00e7b8e430bb5d5d07e032c43164e7acd66ea4355710b544ee078f"
   }
 }

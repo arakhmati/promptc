@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7e45209430a6f1e51d322ce34db9667c7244d95a43950a4de34345e20538c250",
+    "behavior": "7445c93e94c11a9d0651819d9a459b4e53246a77d5cc465daed5305d19d400b6",
+    "examples": "a4b3609102be6706c3f17eae393729fb1be60760e459b9423b06eaaf564c7069",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/stl/rust/_stl/binary_search_tree.rs": "b84fd8a357c5368a9224224e36e6318cc2b6810b3662d7e92f85995395448562"
+    },
+    "checks": "e934ae94a1776508d9eed927f2481313c0c2ad74c857300c93da91d2c9db6a67"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "binary_search_tree.prompt",
   "output": "binary_search_tree.rs",
   "source_sha256": "c05fd33cf8f7e888e30c006ec9d16750353faa239b5fa726f10dec3b5d9c87ea",
   "output_sha256": "2f722b7024901c6f7d1093937acaec69c99c0a554792043d21a1d0d371126f97",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

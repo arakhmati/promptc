@@ -1,0 +1,13 @@
+Source: generated/stl/python/stl.py
+  Behavior:
+    Implement stl/stl.prompt for the python instance. Act as the facade of
+    the _stl package. Import LinkedList, Stack, Deque, Queue and
+    BinarySearchTree from their separate modules and expose these five
+    names through __all__. Keep node details local to the collection
+    implementations.
+  Examples:
+    Given:
+      declaration: "exports"
+      module: "stl"
+    Expect:
+      names: ["LinkedList", "Stack", "Deque", "Queue", "BinarySearchTree"]

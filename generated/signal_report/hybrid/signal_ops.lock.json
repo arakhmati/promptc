@@ -1,12 +1,24 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "a1ce456edfafebf9b29e5342ecb23e59742ee77e5ad525597a321ac96417e21d",
+    "behavior": "fc76cb3157c2d9e190b8af96b993a491f219f5910f574ad817d68b8c851600e3",
+    "examples": "9f23afccd3ad22ed5cc8f2fc4a7b7e61fd919f9e0782a1d7ee9e85b97a68234f",
+    "target": "70d647b2659ebd848768f4132e0d867a27488d66415d811e2f2ceb1d4c33c621",
+    "file_prompts": {
+      "generated/signal_report/hybrid/signal_ops.cpp": "36d058ea79dd51291632e237272968b7b2cc2d639ab7a3827b7aae74c4f4ef55",
+      "generated/signal_report/hybrid/signal_ops.hpp": "1aca0c80ed8a30dff514d3ac8bce2f44d2f19ebade84c303ec396e4b31b065e0",
+      "generated/signal_report/hybrid/signal_ops.abi.h": "0507bced7c442eabc4a6408d24af24816145f1b4eca9086b7143487a77d1ff45"
+    },
+    "checks": "639a116d84ef31c3c7bb6e2c7f2a16b1a04c8651ce331896f6c4e6622e08277c"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "signal_ops.prompt",
   "output": "signal_ops.cpp",
-  "source_sha256": "0b676b8c6da3251f18a961c1e66ece0afabc417a4d7f4a63bbcbf524618e2089",
+  "source_sha256": "51e83dcddcb430a82ed8586c45e13e9b0b48338c8e3636d9342011cac486cdaa",
   "output_sha256": "8c1edc841acf0b2f5ed8e8a9b90c0a57bfedad7a518bc74049fa6e05ea2968e6",
-  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -43,8 +55,8 @@
     "signal_ops_test.cpp": "a24c45049836f44a121f987efad97261edbafa28e3114d020ccba1c240123561"
   },
   "dependency_locks_sha256": {
-    "extrema": "e04db4d82f94d19af160f2c3706241848ff04b6d2a6b95fa1e59987332117d9d",
-    "variation": "cb62980cec82013d75396e5d12918b962982d905287731adb202024749d2ee26",
-    "energy": "39fc319ca0518b7f46e344b4f24ad2f05d24fb24128685a7cd6080f83a393949"
+    "extrema": "5649a45f353ee57ae3f490c91335e8ed4bab31dd25c9bf543ad0a7b2cd9bd866",
+    "variation": "9e63ac2eb315c32364e0be31061d10d2f4e517541fc3c2068e124494fcd0b14a",
+    "energy": "17de2e564d45340ba81b9bbbba59328e0726da2acbc5c39ed423f27d506bfba1"
   }
 }

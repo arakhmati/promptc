@@ -1,0 +1,17 @@
+Script: promptc_plan.py
+  Behavior:
+    Plan modules in dependency order without invoking any implementation.
+    Compare source locks with API, behavior, implementation guidance,
+    examples, target options, tests, assets, bindings and provider choices.
+    Check file-level prompts and exact implementation bytes. Regenerate on
+    contract or guidance changes. Reuse clean siblings. Retest changed
+    authored implementations and dependency consumers, propagating a
+    signature change to direct callers. Relink native dependencies.
+    Keep successful candidates when no inputs change.
+  Examples:
+    Given:
+      edited: "src/fire_grid.cuda.prompt"
+      instance: "hybrid"
+    Expect:
+      regenerate: ["fire_grid"]
+      relink: ["wildfire","emberline"]

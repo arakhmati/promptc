@@ -1,0 +1,15 @@
+Test: test_emberline_browser.py
+  Behavior:
+    Export the game into a temporary directory. With Playwright and
+    Chromium available, load the page offline and compare the JavaScript
+    forecast with the same seeded cases and independent reference used
+    by the compiled clients. Play each mission with mouse and touch,
+    verify undo, score and retry, and fail on browser errors. Never
+    build native code. Skip only if browser dependencies are missing.
+  Examples:
+    Given:
+      level: "Pine Hollow"
+      moves: [[1,2],[4,3],[3,2]]
+    Expect:
+      score: 350
+      outcome: "win"

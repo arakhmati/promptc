@@ -1,0 +1,18 @@
+Source: generated/stl/cpp/_stl/deque.hpp
+  Behavior:
+    Implement stl/deque.prompt as a header-only promptc::Deque<Element> with
+    a private std::deque. Move elements into either end. Move a removed
+    value out before erasing its slot. Return std::nullopt for an empty pop
+    or peek. Provide const front, back and size methods. Copy the elements
+    from front to back into a fresh vector for items.
+  Examples:
+    Given:
+      type: "Deque[integer]"
+      calls: [["push_front",4],["push_back",8],["push_front",2],["items"],["pop_back"],["front"],["back"],["size"]]
+    Expect:
+      results: [null,null,null,[2,4,8],8,2,4,2]
+
+    Given:
+      calls: [["pop_front"],["back"]]
+    Expect:
+      results: [null,null]

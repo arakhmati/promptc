@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
+    "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
+    "target": "430e0f557df6fad132d5468130f4cb745f540b8062d5df8551a715c7c3b9b99f",
+    "file_prompts": {
+      "generated/emberline/hybrid/wildfire.cpp": "a1a8f203a33ef0e6f1efc4a2ec680eef5dd0e80fcb939c1159062c38d7d8d0de",
+      "generated/emberline/hybrid/wildfire.hpp": "551902aeb2e9b7d53779d096435c61181c2e643952fba57821fe1d56db2da317",
+      "generated/emberline/hybrid/wildfire.abi.h": "ad95677c850c2cbae6ea875f835a4fbc94b6b9705d7d404f052f8d0bbf12eb3a"
+    },
+    "checks": "2dccd0b36004fb2af4dfc275149b9707e2ae541c2522d11d25eebdb079710a0b"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "wildfire.prompt",
+  "output": "wildfire.cpp",
+  "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
+  "output_sha256": "cfc377c8e3c9ff56b9932902f5b94462e8df5f4c2c733ab5e2f395e03c5683d5",
+  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
+  "settings": {
+    "standard": "c++20",
+    "guidance": "",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "383c1ea5d527270e01b54e64cd6ba5c4427838a6d2f269db808e82bdf596ee48",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "implementation_sha256": {
+    "wildfire.cpp.prompt": "b32ea013fcab508435210dc41e2543d0e07922107ee4f19b1b1ce7f54cc18a90"
+  },
+  "project": "emberline",
+  "instance": "hybrid",
+  "instance_sha256": "49713648a2c987714e0d1be6936eb3bb4ece47c3400f5a375a4b182e63bf83da",
+  "header": "wildfire.hpp",
+  "header_sha256": "923064da703ee10522c478b2e988c5e26e9b91110482c490e76b4737e2b6913c",
+  "abi_header": "wildfire.abi.h",
+  "abi_header_sha256": "0037429eddb393ec1b16c1d7c1c1887d94d853f6451d0b8dc79068454eb2ebeb",
+  "links": {
+    "fire_grid": {
+      "via": "c-abi",
+      "symbol": "ember_forecast"
+    }
+  },
+  "support_sha256": {
+    "wildfire_test.cpp": "b88a12dbf3387afc8a402c080b285925bf4234c996128fdec75992a1891b8bef"
+  },
+  "dependency_locks_sha256": {
+    "fire_grid": "cfabfcd9345818f0e6f3e463c5f02fd976e927e2bde13438b7df989a32767bbf"
+  }
+}

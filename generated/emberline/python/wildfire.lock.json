@@ -1,0 +1,36 @@
+{
+  "inputs": {
+    "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
+    "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
+    "target": "2612a4d77d33befc945d8762817b3244c2b985270105b43b018cbddb170c809b",
+    "file_prompts": {
+      "generated/emberline/python/wildfire.py": "1dcf0b56d5eabbffef3597e321747c8cffdc6368c75b5575edd0ca43010fa4eb"
+    },
+    "checks": "808d294b08c0fa487baf7321d1078ed6995ac32f57fcd3b412c6b7a773498f92"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "wildfire.prompt",
+  "output": "wildfire.py",
+  "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
+  "output_sha256": "201c704b5cdcd9777734cf6e037c8a8f19546957c8b8cb5ccf33996fc68d7be6",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use nested lists for the public API. NumPy is optional for large forecasts."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "implementation_sha256": {
+    "wildfire.python.prompt": "f8cff6a21d092603498000ade05e3f303e8ee7d76eb599760bd3620a6175e94f"
+  },
+  "project": "emberline",
+  "instance": "python",
+  "instance_sha256": "bb21cda33e789c7d6df20749464addef8eccefc81af2208dbe7667b0e62899ab"
+}

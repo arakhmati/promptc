@@ -186,6 +186,7 @@ Pure Function render_game:
   Behavior:
     Compile all rooms with compile_room. The browser follows the resulting
     edges and hints so there is only one implementation of the game rules.
+    Inline relay.js into relay.template.html before inserting the room data.
     Make each courier and dock distinct in both color and shape. Explain
     mirrored steering and introduce switches when they first appear.
     Support arrow keys, WASD, swipes and on-screen controls. Include undo,

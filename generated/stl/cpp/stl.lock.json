@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "439e7de531ec1187ced223c6e3fee3ee95048d5b197eb2601f6d7cf05acea8ab",
+    "behavior": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "examples": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "target": "90576394ad9d0c0bfb48b9282dfb8ecdcc50e838b61bb9d30c2b3b2d9b0eadf7",
+    "file_prompts": {
+      "generated/stl/cpp/stl.hpp": "a1ba98e5b916bd17b16a4cdebb328070394912a3ccaa429038e3b02b27d84e1f"
+    },
+    "checks": "c890f3963525550f40ea2e5db26b8a26dd3f1eaa7541b3c7f04cdc205a0c8880"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "stl.prompt",
   "output": "stl.hpp",
   "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
   "output_sha256": "61828c6f27d4e42a6002f1a7e4895266b0fbf8a0236c6fa995533c51f37fb30f",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -26,10 +36,10 @@
     "stl.rules.py": "8277f9173e46ab9d9d0e459d481249a94f555e9a3ed8fc190dbca56d48ffbe4d"
   },
   "dependency_locks_sha256": {
-    "linked_list": "002b6fb1990d90d7ec0003d9e2d589c08a258f8f1ee3f38fb013575bf9c24291",
-    "stack": "60418b9e563add82eb5f7fa102f6799cae3310d89a1458d5a9b53dc13df57be1",
-    "deque": "4c8d82f8e6e9a365450f1fa03d53093bf0ee4cde6b96e10315e7cf64c253f953",
-    "queue": "b3cac1c1abc20f2e1fc1d0deac07cf20cbf180c079786f8a30414536d3dbc472",
-    "binary_search_tree": "37ac20d452aa771e6f3834ed704e7a36b25a7dc1d910e2f74ed88dc3a249d45c"
+    "linked_list": "d451947d2956403a0ba58dfae1105dd45943ac5f22fde64a240b66399efb90b6",
+    "stack": "6bb4d3e0996826282822fd0ec4206791eb12b4650e22d8c6db5d0e4035527b57",
+    "deque": "cd1a864f7dd59cf400f364752e34a325a2dbac5d03bd21a0677c57c0b1b18704",
+    "queue": "21bae82e3ad2bf9e0cdccaaf03514978c2809b9d2f5cadb1ad190254ec9615e9",
+    "binary_search_tree": "d0a561c2fec1d88c87c9c0cafb8e904b187307bd61d9f1c6d6d0cda17c2d0565"
   }
 }

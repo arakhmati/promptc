@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "c8fac3f158e2d90091ba4cf733c463b0aeb117b56881a2effec61c7c39f388cb",
+    "behavior": "67051a997d778a0131294f9bc8d76eb827d3c94eb27569f79f8297cae67cc615",
+    "examples": "9b15b25e5d83fe1f5a14c7890ae6013587b7be48a21148891fce915791dcc1a4",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/stl/python/_stl/linked_list.py": "0e3a40b484a83c5641602f795c0e29e5459a932d48e3e8d91b5bb4ff1bd4095c"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "linked_list.prompt",
   "output": "linked_list.py",
   "source_sha256": "ceac8ceea1e69ff93be8f5dd53363cddfd9751a13bb7515618d13dfc57544ccc",
   "output_sha256": "6cfd2b2a2a1b9c906929877f597f4b0eed0dca897f5b641a2ccfa7e749846e52",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

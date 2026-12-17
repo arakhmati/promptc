@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "a1ce456edfafebf9b29e5342ecb23e59742ee77e5ad525597a321ac96417e21d",
+    "behavior": "fc76cb3157c2d9e190b8af96b993a491f219f5910f574ad817d68b8c851600e3",
+    "examples": "9f23afccd3ad22ed5cc8f2fc4a7b7e61fd919f9e0782a1d7ee9e85b97a68234f",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/signal_report/cpp/signal_ops.cpp": "fdce28f8686ccd844a10621af8cfce7469a96761e442450a79b6561060179db7",
+      "generated/signal_report/cpp/signal_ops.hpp": "addb5239e1acaffed6c8093e79e5c40bbcc17402c32a569a546927f26ff85cca"
+    },
+    "checks": "639a116d84ef31c3c7bb6e2c7f2a16b1a04c8651ce331896f6c4e6622e08277c"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "signal_ops.prompt",
   "output": "signal_ops.cpp",
-  "source_sha256": "0b676b8c6da3251f18a961c1e66ece0afabc417a4d7f4a63bbcbf524618e2089",
+  "source_sha256": "51e83dcddcb430a82ed8586c45e13e9b0b48338c8e3636d9342011cac486cdaa",
   "output_sha256": "e6bc52efc392736c2662c9f0dc5eae868584f9b873a3cf4ea0468f77b14ac35b",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

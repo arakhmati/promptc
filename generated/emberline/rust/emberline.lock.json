@@ -1,0 +1,41 @@
+{
+  "inputs": {
+    "api": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
+    "behavior": "f7e8ac1b50b8e30a27bc177197f6ee4dbe4313d1be0abbe3653f588a167069eb",
+    "examples": "ed60568e541e16943264cb54e6a385bd919e148200dbf30f3f128ebe4dd10388",
+    "target": "b18ad190a627d17846804556459f29628533d9920afa5deff3c187d9f7ebe082",
+    "file_prompts": {
+      "generated/emberline/rust/emberline.rs": "bc4e1b6c80b350d7976287a66be7360b1791b75ec6f0153ff703cf8545618cb0"
+    },
+    "checks": "78495bc89b5026481a6973b6e401411691b5cdfbcefba1d981ed5383e1581672"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "emberline.prompt",
+  "output": "emberline.rs",
+  "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
+  "output_sha256": "00ed9e09b1c8a652f5b64baa857c1e84815a6b00b3ac25eb21f5c53fd4c1a26c",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "settings": {
+    "edition": "2021",
+    "guidance": ""
+  },
+  "contract_tests_sha256": "9291956f3c7be85b5527fa492779433e5254e4b2f4afd08550700cdc614eeaf2",
+  "example_count": 6,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "emberline",
+  "instance": "rust",
+  "instance_sha256": "e51b7f0934ab5a0c41167c037cd6710f15ec030ed8791df52f850f33ef9d493f",
+  "support_sha256": {
+    "emberline.rules.py": "a23e6c9f4e1011a02a8f318ac45ff39b7ea8a286c8af4999814f8436b7e1306e",
+    "emberline.template.html": "d89a1d0c510ea120513cc7c114753e859f8964d0f9a6a2ccebf5d40f5a404f69",
+    "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
+  },
+  "dependency_locks_sha256": {
+    "wildfire": "15d56588d4198670fde4d9271e88ae3fc5b2ef6db34c3cf9731598248643ec59"
+  }
+}

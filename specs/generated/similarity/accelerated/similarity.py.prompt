@@ -1,0 +1,15 @@
+Source: generated/similarity/accelerated/similarity.py
+  Behavior:
+    Implement src/similarity.prompt for the accelerated instance. Read two
+    comma-separated vectors, including the empty string for an empty
+    vector. Compute squared distance using three calls to the public dot
+    function on vectors. Print the integer in main and leave both arguments
+    untouched. Load the bound extension for the library in this instance
+    through its Python API. Keep the native implementation private.
+  Examples:
+    Given:
+      declaration: "squared_distance"
+      left: [1, 2]
+      right: [4, 6]
+    Expect:
+      result: 25

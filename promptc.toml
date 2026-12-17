@@ -25,3 +25,7 @@ modules = ["lookup"]
 [projects.signal_report]
 modules = ["signal_ops", "signal_report"]
 private = ["extrema", "variation", "energy"]
+
+[projects.emberline]
+modules = ["emberline", "wildfire"]
+private = ["fire_grid"]

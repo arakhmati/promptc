@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7e45209430a6f1e51d322ce34db9667c7244d95a43950a4de34345e20538c250",
+    "behavior": "7445c93e94c11a9d0651819d9a459b4e53246a77d5cc465daed5305d19d400b6",
+    "examples": "a4b3609102be6706c3f17eae393729fb1be60760e459b9423b06eaaf564c7069",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/stl/python/_stl/binary_search_tree.py": "a6c5e795fa77cb0eb1385c95882f61608e0f7019d302ad1cacc6ae9193098b2c"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "binary_search_tree.prompt",
   "output": "binary_search_tree.py",
   "source_sha256": "c05fd33cf8f7e888e30c006ec9d16750353faa239b5fa726f10dec3b5d9c87ea",
   "output_sha256": "fb00154af72eb18cbab7428170fe198e560098e86997288654d83db29cc2f457",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

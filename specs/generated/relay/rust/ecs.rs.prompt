@@ -1,0 +1,47 @@
+Source: generated/relay/rust/ecs.rs
+  Behavior:
+    Implement src/ecs.prompt as a Rust library using std::rc::Rc and
+    std::any::{Any, TypeId}. Give Entity a copyable, ordered unique_id
+    of type usize. A cloneable EntityComponentDatabase exposes next_id
+    and holds an Rc of a BTreeMap from entities to shared component rows.
+    Each row is a Vec<Rc<dyn Any>>. Expose len, is_empty and read-only
+    entities access. Use a private edit method with Rc::make_mut to
+    change the cloned index while sharing unchanged rows.
+
+    Start create_ecdb empty. Have add_entity return AddedEntity with the
+    new database and handle and advance next_id exactly once. Replace
+    repeated concrete component types in place. Remove an entity without
+    reusing its ID. Use generic T: Any for add_component, get_component
+    and remove_component. Clone the changed row for edits. Downcast and
+    borrow the returned component through Option<&T> on reads.
+
+    Return a lazy query iterator in ascending ID order, yielding each
+    entity with an owned projection of shared values. None selects the
+    complete insertion-ordered row, Some of an empty slice selects an
+    empty row and other TypeId requests require every type in request
+    order. Give the optional predicate the full row.
+
+    Represent Systems<S> by a BTreeMap<i32, Vec<S>>. Begin empty with
+    create_systems. Have add_system clone the schedule and append once
+    per priority in registration order. Yield sorted group slices from
+    get_systems_by_priority. In process_systems use two mutable callbacks
+    and a temporary action vector. Collect actions for all systems at
+    one priority against one snapshot, then apply those actions in order
+    before exposing the resulting world to the next group.
+  Examples:
+    Given:
+      operation: "add_entity"
+      next_id: 7
+      components: ["courier",3,4]
+    Expect:
+      entity_id: 7
+      next_id: 8
+      row: ["courier",4]
+
+    Given:
+      operation: "add_system"
+      groups: [[10,["amber","blue"]],[20,["resolve"]]]
+      priority: 10
+      system: "amber"
+    Expect:
+      groups: [[10,["amber","blue"]],[20,["resolve"]]]

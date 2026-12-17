@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7e1ef511ca8c519c88e8f7fe13ef312d609371de9cbf94387562bdb259a52c9b",
+    "behavior": "422fac94140618518341ff52d8956edd9ef29348a56ef0b839fd8ab29d1dc75a",
+    "examples": "676a577c7cd5e79e5c2eeb43a3fcd5de0ece297fcc1f0f1d24d19b5f853e6b54",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/stl/python/_stl/queue.py": "4079f3029185bbc19dcc71aaa8975c59fef21dff28336892a199068a1d2d958b"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "queue.prompt",
   "output": "queue.py",
   "source_sha256": "f6b9a4d8a9dab95ffcc7bcd82f0bd1a73ec80268fe083df843cc28b68ae4dcdf",
   "output_sha256": "196da8da46213c4eeb8a2f7521de45bdae67f8636c74eaa6a231d1131aa6cba2",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

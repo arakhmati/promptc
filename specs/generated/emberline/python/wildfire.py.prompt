@@ -1,0 +1,14 @@
+Source: generated/emberline/python/wildfire.py
+  Behavior:
+    Implement src/wildfire.prompt for the python instance. Keep a read-only
+    rectangular input and return a new list of rows. Use the scalar stencil
+    on small boards and allow NumPy tiles on larger maps. Preserve int32
+    intermediates in the vectorized path and retain exact integer results.
+    Follow the configuration in src/wildfire.python.prompt.
+  Examples:
+    Given:
+      declaration: "forecast"
+      heat: [[0, 0, 0], [0, 6, 0], [0, 0, -1]]
+      wind: 2
+    Expect:
+      result: [[0, 2, 0], [2, 7, 4], [0, 2, -1]]

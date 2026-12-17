@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "e959ab79b90bc9bcde9ba972ca1ae28e115d26cf3373cf1569fdbb330ccb67be",
+    "behavior": "fe518be94e956f38cf9a954b949d6bd15545c91336e1de1f8b5777c30ac0f060",
+    "examples": "ec0356ab605b77d12d58d73a13ba14966bbd3226c68908de5d4cd9b3c136227b",
+    "target": "da92de6cdd842f918880aca6b93b104ddc4645a16732147f4f0548f2e44f2aee",
+    "file_prompts": {
+      "generated/signal_report/hybrid/variation.S": "01976ca1257e37e525d6f32822379cae369e7e4bf2110706b49ecc6ca4f82a29",
+      "generated/signal_report/hybrid/signal_ops.abi.h": "0507bced7c442eabc4a6408d24af24816145f1b4eca9086b7143487a77d1ff45"
+    },
+    "checks": "fe345dcfbb94e648512b5138bfc522717e42432242961f2a24400df5597bae47"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Assembly",
   "source": "variation.prompt",
   "output": "variation.S",
-  "source_sha256": "7c6b9df731d11bccca24c06456e612c8cec8fb3cb39d7e46ec4f9302f889e9f4",
+  "source_sha256": "396443d1bb26da5921914e790bfdeebf9cc60533991e9d8fe13604c5905138c6",
   "output_sha256": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
-  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
   "settings": {
     "language": "assembly",
     "arch": "x86_64",

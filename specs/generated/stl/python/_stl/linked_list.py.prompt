@@ -1,0 +1,13 @@
+Source: generated/stl/python/_stl/linked_list.py
+  Behavior:
+    Implement stl/linked_list.prompt for the python instance. Use private
+    slotted links that hold an element and a next link. Track the head and
+    length explicitly. Change links on insertion and removal without
+    changing stored values. Return a fresh ordered list for an items query.
+  Examples:
+    Given:
+      declaration: "LinkedList"
+      type: "LinkedList[text]"
+      calls: [["push_front", "two"], ["push_front", "one"], ["front"], ["items"], ["pop_front"], ["size"]]
+    Expect:
+      results: [null, null, "one", ["one", "two"], "one", 1]

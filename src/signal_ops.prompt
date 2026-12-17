@@ -1,4 +1,5 @@
 Module: library
+Package: signal_report
 
 Class Metrics:
   Fields:

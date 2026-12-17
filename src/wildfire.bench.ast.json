@@ -1,0 +1,31 @@
+{
+  "kind": "benchmark",
+  "module": "wildfire",
+  "function": "forecast",
+  "seed": 9901,
+  "inputs": {
+    "heat": "tensor(-1, 9, 128, 128)",
+    "wind": "2"
+  },
+  "performance": {
+    "warmup": 3,
+    "repeats": 15,
+    "maximum_median_ms": 10,
+    "minimum_calls_per_second": 100
+  },
+  "accuracy": {
+    "absolute": 0,
+    "relative": 0
+  },
+  "explore": {
+    "_KERNEL": [
+      "scalar",
+      "tiled"
+    ],
+    "_TILE_ROWS": [
+      8,
+      32,
+      128
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "implementation": "fire_grid",
+  "target": "cuda",
+  "functions": {
+    "fire_grid": {
+      "strategy": "Launch a two-dimensional grid of 16 by 16 thread blocks. One thread\nwrites each in-bounds output, reading the original row-major input\nand its four cardinal neighbors without crossing edges. Keep separate\ninput and output buffers. Use ember_forecast from wildfire.abi.h.",
+      "configuration": {
+        "block_width": 16,
+        "block_height": 16
+      },
+      "optimization": "Adjacent lanes access adjacent columns. Use exact integer arithmetic.\nReturn the first CUDA error and release all acquired device memory."
+    }
+  }
+}

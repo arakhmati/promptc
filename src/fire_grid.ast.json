@@ -1,0 +1,121 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "fire_grid": {
+      "inputs": {
+        "heat": "Tensor[int32, H, W]",
+        "wind": "integer"
+      },
+      "returns": "Tensor[int32, H, W]",
+      "behavior": "Compute the wildfire forecast on a rectangular grid in a single\nsimultaneous step. Preserve fireproof cells (-1). Increase heat at\nleast four by one and cool lower values by one down to zero.\nAdd two per orthogonal neighbor initially at five or higher, doubling\nthe contribution directly upwind. Wind 1, 2, 3, 4 blows north, east,\nsouth, west respectively. Zero is calm. Ignore the space outside the\ngrid, cap the result at nine and leave the input untouched.",
+      "examples": [
+        {
+          "given": {
+            "heat": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                6,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ],
+            "wind": 2
+          },
+          "expect": {
+            "result": [
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                2,
+                7,
+                4
+              ],
+              [
+                0,
+                2,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                9,
+                4,
+                3,
+                -1
+              ],
+              [
+                5,
+                0,
+                1,
+                5
+              ]
+            ],
+            "wind": 0
+          },
+          "expect": {
+            "result": [
+              [
+                9,
+                7,
+                2,
+                -1
+              ],
+              [
+                8,
+                2,
+                2,
+                6
+              ]
+            ]
+          }
+        }
+      ],
+      "pure": true,
+      "parameters": [
+        "H",
+        "W"
+      ]
+    }
+  },
+  "module": "library",
+  "package": "emberline",
+  "visibility": {
+    "fire_grid": "internal"
+  },
+  "type_refs": {
+    "Tensor[int32, H, W]": {
+      "name": "Tensor",
+      "arguments": [
+        {
+          "name": "int32",
+          "arguments": []
+        },
+        {
+          "name": "H",
+          "arguments": []
+        },
+        {
+          "name": "W",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

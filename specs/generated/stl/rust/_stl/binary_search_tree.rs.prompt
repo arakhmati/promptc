@@ -1,0 +1,35 @@
+Source: generated/stl/rust/_stl/binary_search_tree.rs
+  Behavior:
+    Implement stl/binary_search_tree.prompt as public Rust
+    BinarySearchTree<K, V> with a private root and usize size. Use a
+    private Child alias for Option<Box<Node<K, V>>>. Each node owns a
+    key, a value and two child links. For K: Ord, provide new(), size(),
+    insert, get, remove and items. Keep this tree unbalanced.
+
+    Use a private iterative slot search that returns a mutable link
+    for the matching key or its insertion point. Insert replaces an
+    existing value or allocates one node and increments the count.
+    Get borrows the key, walks the ordered path and clones the found
+    value when V: Clone. Remove takes the matching node and returns its
+    owned value. Return None for a missing key. Promote a lone child
+    directly. For two children detach the leftmost node of the right
+    branch, move its right child into its former slot and attach both
+    remaining branches to the successor. Decrement the count once.
+
+    With cloneable keys and values, implement items() using an explicit
+    stack for in-order traversal into Vec<(K, V)>. Clone the tree using
+    a work list of source and destination links to preserve its shape.
+    In Drop rotate left children up until each root can be detached and
+    freed without recursively dropping a long chain.
+  Examples:
+    Given:
+      type: "BinarySearchTree<i64, String>"
+      calls: [["insert",2,"b"],["insert",1,"a"],["insert",3,"c"],["remove",2],["items"],["get",2]]
+    Expect:
+      results: [null,null,null,"b",[[1,"a"],[3,"c"]],null]
+
+    Given:
+      type: "BinarySearchTree<String, i64>"
+      calls: [["insert","x",9],["insert","x",0],["size"],["get","x"],["remove","x"],["remove","x"]]
+    Expect:
+      results: [null,null,1,0,0,null]

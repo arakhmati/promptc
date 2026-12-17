@@ -25,7 +25,7 @@ def sha256(path):
 class SignalReportTests(TemporaryDriver):
     def setUp(self):
         super().setUp()
-        for name in ("src", "bindings", "generated/signal_report"):
+        for name in ("src", "bindings", "generated/signal_report", "specs"):
             shutil.copytree(ROOT / name, self.project / name, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / "promptc.toml", self.project)
         self.host = self.project / "src/signal_report.prompt"
@@ -88,7 +88,7 @@ class SignalReportTests(TemporaryDriver):
         self.assertFalse({"links", "abi_header", "header_spec"} & settings.keys())
 
         folder = Path("specs/generated/signal_report/hybrid")
-        (self.project / folder).mkdir(parents=True)
+        (self.project / folder).mkdir(parents=True, exist_ok=True)
         spec = folder / "signal_ops.hpp.prompt"
         shutil.copyfile(ROOT / spec, self.project / spec)
         interfaces, settings = request(self.ops, "C++")

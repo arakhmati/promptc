@@ -7,7 +7,7 @@
         "samples": "List[integer]"
       },
       "returns": "integer",
-      "behavior": "Sum the absolute differences between consecutive samples in time\norder. The C++ caller handles empty channels and supplies at most\n2147483647 signed 16-bit PCM samples stored in signed 64-bit words.\nA single sample has variation zero.\n\nImplement signal_variation from the private header signal_ops.abi.h\nin x86-64 assembly for Linux using the System V AMD64 calling\nconvention. RDI holds the read-only int64_t array, RSI its size_t\ncount and RAX the signed 64-bit result.\n\nKeep the previous sample in a register. Load each next sample once,\nsubtract it from the previous one and use a conditional move to\nselect the nonnegative difference from that value and its negation.\nAdd the difference to the running total, remember the new sample and\nadvance by eight bytes. Stop after the last adjacent pair.",
+      "behavior": "Sum the absolute differences between consecutive samples in time\norder. The C++ caller handles empty channels and supplies at most\n2147483647 signed 16-bit PCM samples stored in signed 64-bit words.\nA single sample has variation zero.",
       "examples": [
         {
           "given": {
@@ -49,6 +49,10 @@
     }
   },
   "module": "library",
+  "package": "signal_report",
+  "visibility": {
+    "variation": "internal"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

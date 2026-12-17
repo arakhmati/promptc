@@ -1,0 +1,32 @@
+Asset: src/emberline.template.html
+  Behavior:
+    Present Emberline as a responsive firefighting game. Include CSS and
+    original vector icons on the page and load emberline.js as a local script
+    after the game controls. Require no remote assets, fonts or libraries.
+    Use a full-window backdrop canvas named vista, a flame and pine emblem,
+    a wordmark, and controls for sound, the field guide and live backend
+    selection. Keep the backend button hidden until discovery succeeds.
+    Give the main focusable board canvas a 1600 by 1184 drawing surface.
+    Describe its keyboard controls and provide a visible focus outline.
+    Place a live status message below the board. Pair it with a dark forest
+    green mission panel showing the mission number, title, picker, objective,
+    active fires, surviving cabins, wind and remaining water. Show water as
+    a segmented tank and a cross-shaped diagram explaining splash strength.
+    Offer undo, restart and hint buttons. Add a footer for the simulation
+    mode and mission best, and one accessible dialog for choices and results.
+    Lay out the board and panel side by side on desktop and short landscape
+    displays. Stack them on portrait phones, keeping the buttons and map
+    within the viewport width. Disable transitions under reduced motion.
+  Examples:
+    Given:
+      width: 1280
+      height: 800
+    Expect:
+      layout: "board left, mission panel right"
+      script: "emberline.js"
+    Given:
+      width: 390
+      height: 844
+    Expect:
+      layout: "board above mission panel"
+      controls: ["Undo","Restart","Hint"]

@@ -1,0 +1,20 @@
+Source: generated/similarity/cpp/similarity.cpp
+  Behavior:
+    Implement squared_distance from src/similarity.prompt against
+    similarity.hpp and vectors.hpp. Call vectors::dot for the left squared
+    norm, right squared norm and cross product. Add the norms and subtract
+    twice the cross product. In main parse each of two comma-separated
+    arguments as a vector of signed 64-bit integers, allowing empty vectors.
+    Print the result on one line. Print usage and return a failure status
+    for the wrong argument count.
+  Examples:
+    Given:
+      arguments: ["1,2","4,6"]
+    Expect:
+      stdout: "25\n"
+
+    Given:
+      left: []
+      right: []
+    Expect:
+      result: 0

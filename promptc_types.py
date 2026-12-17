@@ -4,10 +4,33 @@ import json
 from typing import NamedTuple
 
 
-BUILTIN_ARITY = {
-    "integer": 0, "text": 0, "boolean": 0, "real": 0, "none": 0, "Random": 0, "any": 0, "json": 0,
-    "Optional": 1, "List": 1, "Tuple": 1, "Iterator": 1, "TypeOf": 1, "Pair": 2, "Map": 2,
+INTEGER_RANGES = {}
+for bits in (8, 16, 32, 64):
+    INTEGER_RANGES[f"int{bits}"] = (-(1 << (bits - 1)), (1 << (bits - 1)) - 1)
+    INTEGER_RANGES[f"uint{bits}"] = (0, (1 << bits) - 1)
+FLOAT_MAX = {
+    "float16": 65504.0, "bfloat16": float.fromhex("0x1.fep+127"),
+    "float32": float.fromhex("0x1.fffffep+127"), "float64": float.fromhex("0x1.fffffffffffffp+1023"),
 }
+NUMERIC = {"integer", "real", *INTEGER_RANGES, *FLOAT_MAX}
+# Half-width declarations use wider carriers on standard-library targets.
+FIXED_SCALARS = {
+    "Python": {**dict.fromkeys(INTEGER_RANGES, "int"), **dict.fromkeys(FLOAT_MAX, "float")},
+    "Rust": {**{name: name[0] + name.split("int")[1] for name in INTEGER_RANGES},
+             **dict.fromkeys(FLOAT_MAX, "f32"), "float64": "f64"},
+    "C++": {**{name: f"std::{name}_t" for name in INTEGER_RANGES},
+            **dict.fromkeys(FLOAT_MAX, "float"), "float64": "double"},
+}
+
+BUILTIN_ARITY = {
+    "text": 0, "boolean": 0, "none": 0, "Random": 0, "any": 0, "json": 0,
+    "Optional": 1, "List": 1, "Tuple": 1, "Iterator": 1, "TypeOf": 1, "Pair": 2, "Map": 2,
+    **dict.fromkeys(NUMERIC, 0),
+    "Array": 2, "Set": 1, "Buffer": 1, "MutableView": 1, "Reference": 1,
+}
+# Older modules already declare classes named View and variants named Result.
+# Resolve their arity in the declaring scope, after imports are available.
+_CONTEXTUAL = {"View": 1, "Result": 2}
 _LITERALS = {"text": (str,), "integer": (int,), "boolean": (bool,), "none": (type(None),),
              "real": (int, float), "Random": (dict,)}
 
@@ -21,6 +44,7 @@ class _Type(NamedTuple):
 def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
     """Check a module against its direct dependencies. Leave every input tree unchanged."""
     sources = {"": tree, **dependencies}
+    dimensions = {}
     parameters = {}
     for module, source in sources.items():
         for group in ("classes", "variants"):
@@ -37,9 +61,28 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
         return matches[0]
 
     def resolve(text, where, bindings, owner=""):
+        def dimension(ref):
+            name = ref["name"]
+            if name.isdecimal():
+                return int(name)
+            param = bindings.get(name)
+            if not param or param.name != "any" or not param.args:
+                raise ValueError(f"{where}: expected a positive dimension or a declared dimension parameter, got {name}")
+            return param.args[0]
+
         def visit(ref):
             raw = ref["name"]
-            args = tuple(visit(arg) for arg in ref["arguments"])
+            children = ref["arguments"]
+            if raw in ("Array", "Tensor"):
+                element = visit(children[0])
+                if raw == "Tensor":
+                    if element.name == "any" and element.args:
+                        # A generic element still requires a numeric example.
+                        element = _Type("real")
+                    if element.name not in NUMERIC:
+                        raise ValueError(f"{where}: Tensor requires a numeric element type, got {element.name}")
+                return _Type(raw, (element, *map(dimension, children[1:])))
+            args = tuple(visit(arg) for arg in children)
             module, _, name = raw.rpartition(".")
             if raw in bindings:
                 if args:
@@ -51,6 +94,8 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 return _Type(raw, args)
             if raw in BUILTIN_ARITY:
                 count = BUILTIN_ARITY[raw]
+            elif raw in _CONTEXTUAL and not any((mod, raw) in parameters for mod in (owner, *dependencies)):
+                count = _CONTEXTUAL[raw]
             else:
                 if module:
                     if name.startswith("_") or (module, name) not in parameters:
@@ -82,6 +127,8 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 raw = raw | item["properties"]
         elif ref.name in source.get("variants", {}):
             raw = source["variants"][ref.name]["cases"]
+        elif ref.name == "Result":
+            return dict(zip(("Ok", "Err"), ref.args))
         else:
             return None
         bindings = dict(zip(parameters[ref.module, ref.name], ref.args))
@@ -99,33 +146,71 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
     def map_key(key, ref, where):
         # Numeric and boolean keys use their JSON spelling in an object.
         value = key
-        if ref.name in ("integer", "real", "boolean"):
+        if ref.name in NUMERIC or ref.name == "boolean":
             try:
                 value = json.loads(key)
             except ValueError:
                 pass
         check(value, ref, f"{where} key {key!r}")
 
+    def check_shape(value, ref, where, axis=1):
+        rank = len(ref.args) - 1
+        if axis > rank:
+            if ref.name == "Tensor" and isinstance(value, list):
+                raise ValueError(f"{where}: expected Tensor rank {rank}, got another axis")
+            check(value, ref.args[0], where)
+            return
+        if not isinstance(value, list):
+            raise ValueError(f"{where}: expected {ref.name} rank {rank}, missing axis {axis}")
+        dim = ref.args[axis]
+        size = len(value)
+        if not size:
+            raise ValueError(f"{where}: {ref.name} dimension {dim} must be positive")
+        expected = dim if isinstance(dim, int) else dimensions.setdefault(dim, size)
+        if size != expected:
+            raise ValueError(f"{where}: {ref.name} shape at axis {axis} ({dim}): expected {expected}, got {size}")
+        for i, item in enumerate(value):
+            check_shape(item, ref, f"{where}[{i}]", axis + 1)
+
     def check(value, ref, where):
         name, args, module = ref
         if name in ("any", "json"):
             return
-        if name == "Optional":
-            if value is not None:
+        if name in INTEGER_RANGES:
+            low, high = INTEGER_RANGES[name]
+            if type(value) is not int or not low <= value <= high:
+                raise ValueError(f"{where}: expected {name} in range [{low}, {high}], got {value!r}")
+            return
+        if name in FLOAT_MAX:
+            if type(value) not in (int, float) or not abs(value) <= FLOAT_MAX[name]:
+                raise ValueError(f"{where}: expected finite {name} in range ±{FLOAT_MAX[name]}, got {value!r}")
+            return
+        if name in ("Array", "Tensor"):
+            check_shape(value, ref, where)
+            return
+        if name in ("Optional", "Reference"):
+            if value is not None or name == "Reference":
                 check(value, args[0], where)
             return
-        if name in ("List", "Tuple", "Iterator", "Pair") and isinstance(value, list):
+        if (name in ("List", "Tuple", "Iterator", "Pair", "Buffer", "View", "MutableView", "Set")
+                and isinstance(value, list) and (module, name) not in parameters):
             if name == "Pair" and len(value) != 2:
                 raise ValueError(f"{where}: Pair needs two items")
+            seen = set()
             for i, item in enumerate(value):
                 check(item, args[i if name == "Pair" else 0], f"{where}[{i}]")
+                if name == "Set":
+                    key = json.dumps(item, sort_keys=True) if isinstance(item, (list, dict)) else item
+                    if key in seen:
+                        raise ValueError(f"{where}[{i}]: duplicate Set element {item!r}")
+                    seen.add(key)
             return
         if name == "Map" and isinstance(value, dict):
             for key, item in value.items():
                 map_key(key, args[0], where)
                 check(item, args[1], f"{where}[{key!r}]")
             return
-        if name in sources[module].get("variants", {}):
+        if name in sources[module].get("variants", {}) or (name == "Result" and (module, name) not in parameters):
             if not isinstance(value, dict) or len(value) != 1:
                 raise ValueError(f"{where}: expected exactly one case of {name}, got {value!r}")
             tag, payload = next(iter(value.items()))
@@ -145,7 +230,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
         if path == "result":
             return ref
         for key in path.split("."):
-            while ref.name == "Optional":
+            while ref.name in ("Optional", "Reference"):
                 ref = ref.args[0]
             if ref.name in ("json", "any"):
                 return ref
@@ -168,6 +253,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
 
     def defaults_for(name, declared):
         defaults = tree.get("defaults", {}).get(name, {})
+        dimensions.clear()
         for key, value in defaults.items():
             if key not in declared:
                 raise ValueError(f"{name}: unknown default {key}")
@@ -195,9 +281,10 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 check(arg, kind, f"{path}.{key}")
             check(value, result, f"{path} result")
 
-    # Unbound parameters are abstract until an example supplies a concrete type.
+    # Preserve a symbolic name through substitutions such as Box[H]. It is
+    # unconstrained in type position and bound to a length in dimension position.
     def abstract(names):
-        return dict.fromkeys(names, _Type("any"))
+        return {name: _Type("any", (name,)) for name in names}
 
     for name in tree.get("exports", []):
         imported(name, "Exports")
@@ -214,6 +301,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
         inputs, returns = signature(fn, name, abstract(fn.get("parameters", [])))
         defaults = defaults_for(name, inputs)
         for i, case in enumerate(fn["examples"], 1):
+            dimensions.clear()
             where = f"{name} example {i}"
             given = case["given"]
             if len(inputs) == 1:
@@ -221,7 +309,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 if (key not in given and (given or key not in defaults)
                         and ref.name in sources[ref.module].get("classes", {})):
                     given = {key: given}
-            check_fields(given, inputs, defaults, where)
+            check_fields({**defaults, **given}, inputs, defaults, where)
             for path, value in case["expect"].items():
                 check(value, result_type(returns, path, where), f"{where}.{path}")
     for name, item in tree.get("classes", {}).items():
@@ -231,4 +319,5 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
         for method, fn in item["methods"].items():
             signature(fn, f"{name}.{method}", bindings)
         for i, case in enumerate(item["examples"], 1):
+            dimensions.clear()
             method_example(name, item["methods"], case, f"{name} example {i}")

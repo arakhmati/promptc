@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "353634dc0fc0584d9b6fe4ddb0df2e4f54a2ba6d4be4eca3af500c62fa9ff59d",
+    "behavior": "44830e6aad2440caa6eb4fefc5e0c202baf459d1ce4e688dcbcabe9e7b64980f",
+    "examples": "d08d1025af5857a15e3ccdb60b0d84f20fad01b3c9844cd9403d7070bb48423b",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/signal_report/python/signal_report.py": "6810ce2cdfb80d18bc9bd39f56d104aaeb8d3bc648a53e60079eb6f1b6255c4c"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "signal_report.prompt",
   "output": "signal_report.py",
   "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
   "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -21,6 +31,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "signal_ops": "4310a7be7b7b26683e18fb25c3b31041284a137aaa7c81dce1b15c1bae25483d"
+    "signal_ops": "79a6a39e8a020decc79f03356a2710b37faacfa772b52f15a716ab6c43a72e4c"
   }
 }

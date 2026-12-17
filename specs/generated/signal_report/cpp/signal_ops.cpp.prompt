@@ -1,0 +1,25 @@
+Source: generated/signal_report/cpp/signal_ops.cpp
+  Behavior:
+    Implement signal_ops::analyze from src/signal_ops.prompt with the
+    Metrics type in signal_ops.hpp. Read the channel by const reference.
+    Return zero-initialized metrics immediately for empty input. Limit the
+    number of samples to the maximum signed 32-bit count. Seed both extrema
+    and the previous sample with the first value. In one CPU pass validate
+    the signed 16-bit range, update extrema and accumulate the absolute
+    adjacent differences and squares in signed 64-bit fields.
+  Examples:
+    Given:
+      samples: [-3,1,1,-2]
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15
+
+    Given:
+      samples: []
+    Expect:
+      minimum: 0
+      maximum: 0
+      variation: 0
+      energy: 0

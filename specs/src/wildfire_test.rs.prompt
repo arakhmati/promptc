@@ -1,0 +1,14 @@
+Test: src/wildfire_test.rs
+  Behavior:
+    Import the sibling wildfire module that implements src/wildfire.prompt.
+    Read one whitespace-separated case from standard input. Parse positive
+    height and width as usize, fill a Vec<Vec<i32>> with the row-major
+    heat values and parse the final wind as i64. Pass the borrowed grid
+    and wind to wildfire::forecast. Print the nested integer vector using
+    Rust debug formatting so the output is valid JSON on one line.
+  Examples:
+    Given:
+      stdin: "2 4 9 4 3 -1 5 0 1 5 0"
+    Expect:
+      stdout: "[[9, 7, 2, -1], [8, 2, 2, 6]]\n"
+      exit_code: 0

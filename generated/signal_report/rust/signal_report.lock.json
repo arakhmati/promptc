@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "353634dc0fc0584d9b6fe4ddb0df2e4f54a2ba6d4be4eca3af500c62fa9ff59d",
+    "behavior": "44830e6aad2440caa6eb4fefc5e0c202baf459d1ce4e688dcbcabe9e7b64980f",
+    "examples": "d08d1025af5857a15e3ccdb60b0d84f20fad01b3c9844cd9403d7070bb48423b",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/signal_report/rust/signal_report.rs": "ff0f6f8a38061bc341e24417292e1933fd22caf4481423f8f463656d4a3c255c"
+    },
+    "checks": "8dcb3ffb7cbc75958deb40d2818da0f4c419b9f7ac6697d01e2f29a0a797e087"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "signal_report.prompt",
   "output": "signal_report.rs",
   "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
   "output_sha256": "945f324da397e46edededb41b7462ca11531d26d5abd1780ec5c3100cd70c16c",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -21,6 +31,6 @@
   "instance": "rust",
   "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
   "dependency_locks_sha256": {
-    "signal_ops": "1efb042d01390ae509497e1e871d9ae84710865a31e4c45c7b5933223851ca31"
+    "signal_ops": "ee2e70efb3de26dfb8da919db538da8f96f3cbdb4b5553d006b5c40d39cffbc4"
   }
 }

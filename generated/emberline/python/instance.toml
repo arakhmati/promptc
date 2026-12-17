@@ -1,0 +1,6 @@
+[instance]
+target = "python"
+
+[targets.python]
+version = "3.12"
+guidance = "Use nested lists for the public API. NumPy is optional for large forecasts."

@@ -83,6 +83,7 @@
     }
   },
   "module": "library",
+  "package": "signal_report",
   "type_refs": {
     "List[integer]": {
       "name": "List",

@@ -1,0 +1,13 @@
+Test: test_language.py
+  Behavior:
+    Exercise the package surface through temporary sibling modules,
+    including an aliased selective import and rejection of private or
+    cross-package internal access. Check that target guidance layers
+    merge settings in architecture order without altering the contract.
+    Validate that a concrete implementation prompt reaches the generator.
+  Examples:
+    Given:
+      settings: {"threads":256,"unroll":2}
+      overrides: {"unroll":4}
+    Expect:
+      effective: {"threads":256,"unroll":4}

@@ -1,0 +1,13 @@
+Source: generated/jobs/python/jobs.py
+  Behavior:
+    Implement src/jobs.prompt for the python instance. Construct a
+    Scheduler dataclass with a fresh BinarySearchTree from stl. Each key
+    holds a FIFO Queue. Reinsert the enlarged queue on each arrival, then
+    traverse ascending keys and materialize the names. Read priority and
+    name pairs from arguments and print one name per line.
+  Examples:
+    Given:
+      declaration: "schedule"
+      jobs: [[2, "send email"], [1, "save"], [3, "archive"], [2, "print"]]
+    Expect:
+      result: ["save", "send email", "print", "archive"]

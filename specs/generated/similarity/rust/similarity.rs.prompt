@@ -1,0 +1,22 @@
+Source: generated/similarity/rust/similarity.rs
+  Behavior:
+    Implement src/similarity.prompt in Rust. Load the sibling vectors
+    module. Expose pub fn squared_distance(left: &[i64], right: &[i64])
+    -> i64. Sum vectors::dot(left, left) and vectors::dot(right, right)
+    and subtract twice vectors::dot(left, right). Leave both slices
+    unchanged and keep the calculation separate from input and output.
+
+    In main read two arguments following the executable name. Have a
+    private parser turn a comma-separated string of signed decimals into
+    Vec<i64>, treating an empty string as an empty vector. Borrow the two
+    vectors for the public function and print the distance on one line.
+  Examples:
+    Given:
+      arguments: ["-1,0,2","2,-2,1"]
+    Expect:
+      stdout: "14\n"
+
+    Given:
+      arguments: ["",""]
+    Expect:
+      stdout: "0\n"

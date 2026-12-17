@@ -1,0 +1,18 @@
+Implementation: energy
+Target: cuda
+
+Function energy:
+  Strategy:
+    Keep the signed 16-bit samples in 64-bit words at the C boundary.
+    Use a single allocation for input and the result. Give every thread
+    a grid-stride sum of squares. Reduce within each warp by shuffling
+    down at offsets 16, 8, 4, 2 and 1. Write one partial per warp into
+    shared memory, synchronize and reduce the partials in the first warp.
+    Issue one unsigned 64-bit atomic addition per block. Lanes without
+    valid samples participate with zero.
+  Configuration:
+    threads_per_block: 256
+    maximum_blocks: 4096
+  Optimization:
+    Use consecutive global loads and exclude padded samples. Keep the
+    caller's output untouched on error and release the device allocation.

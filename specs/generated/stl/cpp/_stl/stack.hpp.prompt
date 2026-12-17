@@ -1,0 +1,13 @@
+Source: generated/stl/cpp/_stl/stack.hpp
+  Behavior:
+    Implement stl/stack.prompt as a header-only promptc::Stack<Element>
+    backed by a private std::vector. Move new elements to the back, use the
+    last slot for top and move its value out before popping. Return empty
+    optionals on an empty stack. Keep top, size and items const. Use reverse
+    iterators to copy elements into a fresh vector in pop order.
+  Examples:
+    Given:
+      type: "Stack[integer]"
+      calls: [["push",2],["push",5],["items"],["top"],["pop"],["size"],["pop"],["pop"]]
+    Expect:
+      results: [null,null,[5,2],5,5,1,2,null]

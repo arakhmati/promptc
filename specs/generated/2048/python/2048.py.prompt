@@ -1,0 +1,16 @@
+Source: generated/2048/python/2048.py
+  Behavior:
+    Implement src/2048.prompt for the python instance. Represent the board
+    and game state with dataclasses, replacing values after successful
+    slides. Keep each merge and score deterministic. Draw the board in Tk,
+    routing keys and restart through the same state transitions. Supply the
+    random generator from the event loop.
+  Examples:
+    Given:
+      declaration: "slide"
+      board: {"cells": [[2, 2, 2, 2], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]}
+      direction: {"value": "left"}
+    Expect:
+      board.cells: [[4, 4, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
+      score_delta: 8
+      changed: true

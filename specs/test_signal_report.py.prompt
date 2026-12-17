@@ -1,6 +1,7 @@
 Test: test_signal_report.py
   Behavior:
-    Work on a temporary copy of the signal report project. Recompute the
+    Copy the signal report project and file specifications into a
+    temporary workspace. Recompute the
     expected minimum, maximum, total adjacent variation and sum of squares
     independently for each of the five module prompts. Also check the
     exact formatting and order of the Python report.

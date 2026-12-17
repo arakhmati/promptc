@@ -1,0 +1,18 @@
+Source: generated/stl/rust/_stl/stack.rs
+  Behavior:
+    Implement stl/stack.prompt as a public Rust tuple struct Stack<T>
+    with a private Vec<T> and derived Clone. Have new() create an empty
+    vector. Use the end of the vector for push and pop. Pop returns an
+    owned Option<T>. Return the vector length as usize from size().
+    Keep these methods available for elements that cannot be cloned.
+
+    For T implementing Clone, let top() clone the last item into an
+    Option<T> and let items() collect a reversed iterator of clones
+    into a new Vec<T>. Preserve the stack during both reads. Both top
+    and pop return None on an empty stack.
+  Examples:
+    Given:
+      type: "Stack<i64>"
+      calls: [["push",7],["push",8],["top"],["items"],["pop"],["size"],["pop"],["pop"]]
+    Expect:
+      results: [null,null,8,[8,7],8,1,7,null]

@@ -1,0 +1,23 @@
+Source: generated/signal_report/rust/signal_report.rs
+  Behavior:
+    Implement src/signal_report.prompt as a Rust executable. Load the
+    sibling library with mod signal_ops. Expose pub fn report(samples:
+    &[i64]) -> String. Call signal_ops::analyze once and format the four
+    fields as decimal assignments in the order min, max, variation,
+    energy with a single space between assignments. Return the string
+    without a trailing newline.
+
+    In main skip the executable name, parse each later argument as one
+    signed integer, collect into Vec<i64> and pass a borrowed slice to
+    report. Print its return value on one line. An empty argument list
+    produces the report for an empty channel.
+  Examples:
+    Given:
+      arguments: ["-3","1","1","-2"]
+    Expect:
+      stdout: "min=-3 max=1 variation=7 energy=15\n"
+
+    Given:
+      arguments: []
+    Expect:
+      stdout: "min=0 max=0 variation=0 energy=0\n"

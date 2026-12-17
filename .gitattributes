@@ -12,3 +12,4 @@
 *.cu text eol=lf
 *.S text eol=lf
 *.s text eol=lf
+*.js text eol=lf

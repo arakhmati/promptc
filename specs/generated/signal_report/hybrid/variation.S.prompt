@@ -1,0 +1,28 @@
+Source: generated/signal_report/hybrid/variation.S
+  Behavior:
+    Implement src/variation.prompt as a leaf function in GNU assembler
+    AT&T syntax for Linux x86-64 System V. Match signal_ops.abi.h. Emit
+    the global hidden signal_variation symbol in .text with function
+    type and size directives and a non-executable GNU stack note. Use
+    only caller-saved registers. RDI is the address of signed 64-bit
+    sample words, RSI the count, and RAX the returned sum.
+
+    Clear EAX and return immediately for fewer than two words. Keep the
+    previous sample in RDX and count the remaining adjacent pairs in RSI.
+    Load the next word from 8(RDI) into RCX. Compute previous minus current
+    in RDX, negate a copy in R8 and use the sign flag from negation with
+    cmovsq to choose the nonnegative magnitude. Accumulate into RAX,
+    move RCX into RDX, advance RDI by eight and repeat until RSI is zero.
+    The caller has checked the signed 16-bit PCM limits.
+  Examples:
+    Given:
+      samples: [-32768,32767,-32768]
+      count: 3
+    Expect:
+      result: 131070
+
+    Given:
+      samples: [-7]
+      count: 1
+    Expect:
+      result: 0

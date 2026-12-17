@@ -1,0 +1,20 @@
+Header: generated/emberline/hybrid/wildfire.abi.h
+  Behavior:
+    Declare the private C interface between the C++ implementation of
+    src/wildfire.prompt and the CUDA implementation of src/fire_grid.prompt.
+    Use #pragma once and include <stddef.h> and <stdint.h>. Guard extern "C"
+    with __cplusplus and mark the function with hidden visibility.
+    Declare const char* ember_forecast(const int32_t* heat, size_t height,
+    size_t width, int64_t wind, int32_t* next). The caller supplies two
+    row-major host buffers of height times width cells. Keep heat unchanged
+    and write one complete forecast into next. Return a null pointer on
+    success or a borrowed message on failure.
+  Examples:
+    Given:
+      height: 2
+      width: 4
+      heat: [9,4,3,-1,5,0,1,5]
+      wind: 0
+    Expect:
+      next: [9,7,2,-1,8,2,2,6]
+      error: null

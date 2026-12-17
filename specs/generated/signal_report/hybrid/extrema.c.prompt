@@ -1,0 +1,26 @@
+Source: generated/signal_report/hybrid/extrema.c
+  Behavior:
+    Implement src/extrema.prompt as a C11 translation unit that includes
+    signal_ops.abi.h. Define void signal_extrema(const int64_t* samples,
+    size_t count, int64_t* minimum, int64_t* maximum). The C++ caller
+    supplies a nonempty channel and two writable destinations.
+
+    Initialize local signed 64-bit bounds from samples[0]. Visit indices
+    one through count minus one with a size_t counter, reading each value
+    once and updating the low and high bounds with signed comparisons.
+    Store both outputs after the scan. Preserve values outside the 16-bit
+    range for validation by the caller. Use constant auxiliary space.
+  Examples:
+    Given:
+      samples: [40001,-32768,7,40000]
+      count: 4
+    Expect:
+      minimum: -32768
+      maximum: 40001
+
+    Given:
+      samples: [-7]
+      count: 1
+    Expect:
+      minimum: -7
+      maximum: -7

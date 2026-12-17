@@ -138,6 +138,6 @@ def execute(commands: list[list[str]]) -> None:
     """Run only when the user requests a native build or runtime test."""
     for command in commands:
         try:
-            subprocess.run(command, check=True, timeout=180)
+            subprocess.run(command, check=True, timeout=180, stderr=subprocess.PIPE)
         except FileNotFoundError as exc:
             raise ValueError(f"Required native tool not found: {command[0]}") from exc

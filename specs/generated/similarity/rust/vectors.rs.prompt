@@ -1,0 +1,22 @@
+Source: generated/similarity/rust/vectors.rs
+  Behavior:
+    Implement src/vectors.prompt as a Rust library with two public
+    functions. Both dot and add borrow left and right as &[i64] and
+    assert equal lengths before pairing entries with iter().zip().
+    Preserve both inputs. For dot multiply each pair and sum into an
+    i64, using zero for empty inputs. For add sum each pair and collect
+    the values into a new Vec<i64> in order. Keep both operations linear.
+  Examples:
+    Given:
+      left: [1,2,3]
+      right: [4,5,6]
+    Expect:
+      dot: 32
+      add: [5,7,9]
+
+    Given:
+      left: []
+      right: []
+    Expect:
+      dot: 0
+      add: []

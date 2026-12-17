@@ -1,0 +1,27 @@
+Source: generated/signal_report/hybrid/signal_ops.cpp
+  Behavior:
+    Implement signal_ops::analyze from src/signal_ops.prompt through the
+    private functions declared by signal_ops.abi.h. Keep the public Metrics
+    type and vector interface from signal_ops.hpp. Return four zeros for an
+    empty channel without entering the native kernels. Reject counts above
+    2147483647.
+    Pass the vector's contiguous data and count to signal_extrema in C.
+    Check the signed 16-bit bounds before computing either sum. Obtain
+    variation from signal_variation in assembly and energy from
+    signal_energy_cuda on the GPU. Convert a non-null CUDA error string to a
+    runtime exception. Keep all totals in signed 64-bit fields for the
+    binding.
+  Examples:
+    Given:
+      samples: [-32768,32767,-32768]
+    Expect:
+      minimum: -32768
+      maximum: 32767
+      variation: 131070
+      energy: 3221159937
+
+    Given:
+      samples: [32768]
+    Expect:
+      exception: "std::invalid_argument"
+      gpu_called: false

@@ -1,0 +1,16 @@
+Header: generated/emberline/hybrid/wildfire.hpp
+  Behavior:
+    Publish the src/wildfire.prompt library interface to C++ and the
+    generated pybind11 wrapper. Use #pragma once and include <cstdint>
+    and <vector>. In namespace wildfire declare the function
+    std::vector<std::vector<std::int32_t>> forecast(
+    const std::vector<std::vector<std::int32_t>>& heat, std::int64_t wind).
+    Read the rectangular tensor through a const reference and return new
+    rows of the same shape. Keep the private accelerator interface in
+    wildfire.abi.h so public callers need no CUDA headers.
+  Examples:
+    Given:
+      heat: [[0,0,0],[0,6,0],[0,0,-1]]
+      wind: 2
+    Expect:
+      result: [[0,2,0],[2,7,4],[0,2,-1]]

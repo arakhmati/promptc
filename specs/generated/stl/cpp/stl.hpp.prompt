@@ -1,0 +1,18 @@
+Source: generated/stl/cpp/stl.hpp
+  Behavior:
+    Provide the C++ facade specified by stl/stl.prompt. Use pragma once and
+    include linked_list.hpp, stack.hpp, deque.hpp, queue.hpp and
+    binary_search_tree.hpp from the adjacent _stl directory. A client
+    includes stl.hpp once and can compose all five templates in namespace
+    promptc. Keep each definition in its own header.
+  Examples:
+    Given:
+      include: "stl.hpp"
+      type: "promptc::BinarySearchTree<int, promptc::Queue<int>>"
+    Expect:
+      size: 0
+
+    Given:
+      include: "stl.hpp"
+    Expect:
+      available: ["LinkedList","Stack","Deque","Queue","BinarySearchTree"]

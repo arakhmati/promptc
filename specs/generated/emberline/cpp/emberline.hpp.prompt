@@ -1,0 +1,17 @@
+Header: generated/emberline/cpp/emberline.hpp
+  Behavior:
+    Declare step in namespace emberline. Represent the heat tensor as nested
+    standard vectors of std::int32_t. Read it by const reference and return
+    a new tensor by value. Take wind, row and column in that order by value
+    as std::int64_t. Use an include guard or pragma once and include the
+    standard vector and integer headers. Keep the terminal entry point,
+    level data, display helpers and wildfire dependency in the implementation.
+  Examples:
+    Given:
+      heat: [[5,0,-1,9]]
+      wind: 2
+      row: 0
+      column: 3
+    Expect:
+      result: [[6,4,-1,2]]
+      original: [[5,0,-1,9]]

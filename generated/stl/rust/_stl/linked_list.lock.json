@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "c8fac3f158e2d90091ba4cf733c463b0aeb117b56881a2effec61c7c39f388cb",
+    "behavior": "67051a997d778a0131294f9bc8d76eb827d3c94eb27569f79f8297cae67cc615",
+    "examples": "9b15b25e5d83fe1f5a14c7890ae6013587b7be48a21148891fce915791dcc1a4",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/stl/rust/_stl/linked_list.rs": "e8055b74bb93de1ff6365ae7740ac095839426994f7896453098a4c1ee40e811"
+    },
+    "checks": "e934ae94a1776508d9eed927f2481313c0c2ad74c857300c93da91d2c9db6a67"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "linked_list.prompt",
   "output": "linked_list.rs",
   "source_sha256": "ceac8ceea1e69ff93be8f5dd53363cddfd9751a13bb7515618d13dfc57544ccc",
   "output_sha256": "cd6b9b6e7308679b9422221efccad61fa05c9c9d99db0faa74392f11c7a4ff11",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

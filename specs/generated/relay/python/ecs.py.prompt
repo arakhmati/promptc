@@ -1,0 +1,12 @@
+Source: generated/relay/python/ecs.py
+  Behavior:
+    Implement src/ecs.prompt for the python instance. Represent each
+    entity's component table as a read-only Python mapping keyed by
+    component class. Copy only changed rows. Use stable entity IDs and
+    compose systems in priority order. Keep query and snapshot readers free
+    of mutations.
+  Examples:
+    Given:
+      declaration: "create_ecdb"
+    Expect:
+      next_id: 0

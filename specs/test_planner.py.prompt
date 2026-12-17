@@ -1,0 +1,56 @@
+Test: test_planner.py
+  Behavior:
+    Copy Emberline's prompts, support files, specs, bindings, generated
+    instances and workspace manifest into an isolated temporary directory.
+    Run the planner CLI with --json and an empty executable search path.
+    Check all nine clean actions, dependency order through the hybrid CUDA
+    and C++ chain, and the absence of writes or builds during planning.
+
+    Change a public API and expect its caller to regenerate. A behavior
+    change regenerates the edited module, retests a Python caller and
+    relinks a native or mixed caller. Add a second direct import to verify
+    that a clean sibling remains reusable. Check target-specific strategy
+    and Source prompt edits across instances. Distinguish metadata,
+    authored implementation, test, asset, binding and wrapper changes.
+
+    Sync a Python example change without a model. Verify both snapshots,
+    the host's dependency hash and the subsequent clean plan. Reject a
+    required regeneration when no model is available. Force the host's
+    test to fail after the dependency passes. Check that all earlier
+    snapshot bytes return to their previous values and staging is clean.
+
+    In a small Python fixture, retry broken syntax and an incorrect answer
+    before accepting the verified replacement. Check the attempt count and
+    digest. Exhaust the available responses or cap the attempt count and
+    preserve existing snapshots. For a first-time failure leave no snapshot.
+    Mock the model's HTTP responses and confirm that each repair request
+    includes the preceding candidate and its syntax or example diagnostic,
+    with the initial contract unchanged across attempts.
+  Examples:
+    Given:
+      instance: "hybrid"
+      changed: "wildfire behavior"
+    Expect:
+      actions: [["fire_grid","reuse"],["wildfire","regenerate"],["emberline","relink"]]
+
+    Given:
+      instance: "python"
+      added_example: {"heat":[[3]],"wind":0,"result":[[2]]}
+    Expect:
+      before_sync: [["wildfire","retest"],["emberline","retest"]]
+      after_sync: [["wildfire","reuse"],["emberline","reuse"]]
+
+    Given:
+      candidates: ["syntax error","return value + 1","return 2 * value"]
+      value: 3
+    Expect:
+      attempts: 3
+      second_failure: "expected 6, got 4"
+      result: 6
+
+    Given:
+      candidates: ["return value + 1","return 2 * value"]
+      attempts_limit: 1
+    Expect:
+      published: false
+      previous_snapshot_preserved: true

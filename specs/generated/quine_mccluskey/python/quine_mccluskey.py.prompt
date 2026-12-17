@@ -1,0 +1,15 @@
+Source: generated/quine_mccluskey/python/quine_mccluskey.py
+  Behavior:
+    Implement src/quine_mccluskey.prompt for the python instance. Use
+    immutable Python records and represent implicants as bit patterns with
+    dashes for eliminated bits. Combine compatible terms until fixed,
+    construct a cover chart and memoize exact cover choices. Preserve the
+    tie breaking and formatting of the portable prompt. Keep command-line
+    parsing in main.
+  Examples:
+    Given:
+      declaration: "prime_implicants"
+      width: 3
+      ones: [4, 6]
+    Expect:
+      result: ["1-0"]

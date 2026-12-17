@@ -1,262 +1,118 @@
 # promptc
 
-Maintain a program as a `.prompt` file with a typed public API, English
-behavior and executable examples. The parser turns it into a JSON abstract
-syntax tree (AST). Write implementations by hand or ask a local model for
-source, then save specific implementations in Git alongside the prompt.
+Maintain a program in English with a typed interface and executable examples.
+PromptC parses each `.prompt` into a JSON abstract syntax tree (AST). Write
+the implementation yourself or generate it with a local model. Save the
+exact source, settings and lock files in Git so another checkout can verify
+the same revision offline.
 
-A **project** groups related modules. An **instance** is one implementation
-of a project in a language or a mix of languages. The
-[similarity project](generated/similarity) has four instances. Three use a
-single language. The fourth runs a Python program against a C++ library
-through [configurable bindings](bindings/vectors.prompt). For a larger example,
-see [one program in five languages](#one-program-in-five-languages), which
-uses Python, C++, C, x86-64 assembly and CUDA together.
+## Play Emberline
 
-## Inspect the source
-
-From the repository root, use Python 3.12 or newer. These commands work
-offline without native compilers or a model.
+From the repository root, use Python 3.12 or newer.
 
 ```sh
-python promptc.py ast src/lookup.prompt
-python promptc.py check src/jobs.prompt
-python promptc.py check bindings/vectors.prompt
-python promptc.py bindings src/signal_report.prompt --instance hybrid
-python promptc.py verify src/signal_report.prompt --instance hybrid
-python check_all.py --list-sources
-python check_all.py --source-only
+python3 -B play_emberline.py
 ```
 
-Use `--list-sources` to find the prompt for each source file.
-`--source-only` checks the specification coverage, saved ASTs, public
-interfaces, language bindings and snapshot hashes. A source snapshot
-records the exact files under review. To exercise an implementation,
-use `test`. To record a revision after running its tests, use
-`accept-authored`.
+The [launcher](play_emberline.py) serves the game on `127.0.0.1` and opens
+your browser. Run `python3 -B play_emberline.py --no-browser` to print the
+URL without opening it. Add `--port 8080` to choose a port. Stop the
+server with Ctrl+C. **Python is the default engine.**
+The launcher checks available engines with a known move. You can switch
+between them mid-game. Missing or failing engines stay disabled with a
+reason. The launcher builds engines only when you pass `--build`.
 
-## Explore the examples
+Click a land cell or aim with the arrow keys and press Enter or Space.
+One drop cools the target by six and its four neighbors by three. Fire then
+spreads, with extra heat downwind. Get every cell below four before a
+cabin reaches five or you run out of water. Press **U** to undo and **R**
+to restart. Try the hint button when a drop has an unexpected effect.
 
-| Specification | AST | Python | Rust | C++ interface | C++ implementation | Cases |
-| --- | --- | --- | --- | --- | --- | ---: |
-| [Job scheduler](src/jobs.prompt) | [JSON](src/jobs.ast.json) | [jobs.py](generated/jobs/python/jobs.py) | [jobs.rs](generated/jobs/rust/jobs.rs) | [jobs.hpp](generated/jobs/cpp/jobs.hpp) | [jobs.cpp](generated/jobs/cpp/jobs.cpp) | 3 |
-| [Lookup](src/lookup.prompt) | [JSON](src/lookup.ast.json) | [lookup.py](generated/lookup/python/lookup.py) | [lookup.rs](generated/lookup/rust/lookup.rs) | [lookup.hpp](generated/lookup/cpp/lookup.hpp) | [lookup.cpp](generated/lookup/cpp/lookup.cpp) | 3 |
-| [Quine–McCluskey](src/quine_mccluskey.prompt) | [JSON](src/quine_mccluskey.ast.json) | [quine_mccluskey.py](generated/quine_mccluskey/python/quine_mccluskey.py) | [quine_mccluskey.rs](generated/quine_mccluskey/rust/quine_mccluskey.rs) | [quine_mccluskey.hpp](generated/quine_mccluskey/cpp/quine_mccluskey.hpp) | [quine_mccluskey.cpp](generated/quine_mccluskey/cpp/quine_mccluskey.cpp) | 11 |
-| [2048](src/2048.prompt) | [JSON](src/2048.ast.json) | [2048.py](generated/2048/python/2048.py) | [2048.rs](generated/2048/rust/2048.rs) | [2048.hpp](generated/2048/cpp/2048.hpp) | [2048.cpp](generated/2048/cpp/2048.cpp) | 12 |
-| [Entity-component system](src/ecs.prompt) | [JSON](src/ecs.ast.json) | [ecs.py](generated/relay/python/ecs.py) | [ecs.rs](generated/relay/rust/ecs.rs) | [ecs.hpp](generated/relay/cpp/ecs.hpp) | [ecs.cpp](generated/relay/cpp/ecs.cpp) | 7 |
-| [Relay](src/relay.prompt) | [JSON](src/relay.ast.json) | [relay.py](generated/relay/python/relay.py) | [relay.rs](generated/relay/rust/relay.rs) | [relay.hpp](generated/relay/cpp/relay.hpp) | [relay.cpp](generated/relay/cpp/relay.cpp) | 12 |
-| [Vector operations](src/vectors.prompt) | [JSON](src/vectors.ast.json) | [vectors.py](generated/similarity/python/vectors.py) | [vectors.rs](generated/similarity/rust/vectors.rs) | [vectors.hpp](generated/similarity/cpp/vectors.hpp) | [vectors.cpp](generated/similarity/cpp/vectors.cpp) | 6 |
-| [Squared distance](src/similarity.prompt) | [JSON](src/similarity.ast.json) | [similarity.py](generated/similarity/python/similarity.py) | [similarity.rs](generated/similarity/rust/similarity.rs) | [similarity.hpp](generated/similarity/cpp/similarity.hpp) | [similarity.cpp](generated/similarity/cpp/similarity.cpp) | 3 |
-| [Signal metrics](src/signal_ops.prompt) | [JSON](src/signal_ops.ast.json) | [signal_ops.py](generated/signal_report/python/signal_ops.py) | [signal_ops.rs](generated/signal_report/rust/signal_ops.rs) | [signal_ops.hpp](generated/signal_report/cpp/signal_ops.hpp) | [signal_ops.cpp](generated/signal_report/cpp/signal_ops.cpp) | 4 |
-| [Signal report](src/signal_report.prompt) | [JSON](src/signal_report.ast.json) | [signal_report.py](generated/signal_report/python/signal_report.py) | [signal_report.rs](generated/signal_report/rust/signal_report.rs) | [signal_report.hpp](generated/signal_report/cpp/signal_report.hpp) | [signal_report.cpp](generated/signal_report/cpp/signal_report.cpp) | 3 |
-| [Standard library and five collections](stl/stl.prompt) | [JSON](stl/stl.ast.json) | [stl.py](generated/stl/python/stl.py) | [stl.rs](generated/stl/rust/stl.rs) | [stl.hpp](generated/stl/cpp/stl.hpp) | Header only | 10 |
-
-These 16 portable modules contain 74 examples shared by Python, Rust
-and C++. Three additional modules have individual C, assembly and CUDA
-targets in the hybrid signal project. Each contains three examples.
-The [accelerated similarity instance](generated/similarity/accelerated)
-shares the vector and distance examples with its single-language versions.
-
-## One program in five languages
-
-The [hybrid signal report](generated/signal_report/hybrid) measures one
-channel of signed 16-bit PCM audio. For example, the Python program makes
-one call to analyze four samples.
-
-```python
-import signal_ops
-
-metrics = signal_ops.analyze(samples=[-3, 1, 1, -2])
-```
-
-The [Python binding prompt](bindings/signal_ops.prompt) exposes `Metrics`
-and `analyze`, allows keyword arguments and releases the Python GIL during
-the native call. The [generated wrapper](generated/signal_report/hybrid/signal_ops.bind.cpp)
-converts the input to a C++ vector. C++ hands the same buffer and its
-length to three routines through the [private C ABI](generated/signal_report/hybrid/signal_ops.abi.h).
-
-```mermaid
-flowchart TD
-    python["Python · signal_report"] -->|pybind11| cpp["C++ · signal_ops"]
-    cpp -->|signal_extrema| c["C · extrema"]
-    cpp -->|signal_variation| asm["x86-64 assembly · variation"]
-    cpp -->|signal_energy_cuda| cuda["CUDA · energy"]
-```
-
-| Module prompt | Implementation | Contribution for `[-3, 1, 1, -2]` |
+| Engine | Where each turn runs | Local requirements |
 | --- | --- | --- |
-| [signal_report.prompt](src/signal_report.prompt) | [Python](generated/signal_report/hybrid/signal_report.py) | Format `min=-3 max=1 variation=7 energy=15` |
-| [signal_ops.prompt](src/signal_ops.prompt) | [C++](generated/signal_report/hybrid/signal_ops.cpp) | Check the range and return the four fields of [Metrics](generated/signal_report/hybrid/signal_ops.hpp) |
-| [extrema.prompt](src/extrema.prompt) | [C](generated/signal_report/hybrid/extrema.c) | Find the minimum `-3` and maximum `1` |
-| [variation.prompt](src/variation.prompt) | [Assembly](generated/signal_report/hybrid/variation.S) | Sum the absolute differences between neighbors, `4 + 0 + 3 = 7` |
-| [energy.prompt](src/energy.prompt) | [CUDA](generated/signal_report/hybrid/energy.cu) | Sum the squared samples on the GPU, `9 + 1 + 1 + 4 = 15` |
+| [Python](generated/emberline/python) | Python with an optional NumPy path for large grids | Python 3.12+ |
+| [Rust](generated/emberline/rust) | Rust executable | Rust with edition 2021 support to build |
+| [C++](generated/emberline/cpp) | C++ executable | C++20 compiler to build |
+| [Hybrid](generated/emberline/hybrid) | Python calls C++ through pybind11, then C++ calls CUDA | Python development headers, pybind11, C++20, CUDA toolkit and compatible NVIDIA GPU |
 
-The caller handles empty input by returning four zeros. Nonempty channels
-require a CUDA device. The kernel accumulates 64-bit sums across each warp,
-combines them within each block and performs one atomic addition per block.
-The C++ caller reports GPU failures to Python. For a CPU-only implementation,
-select a different instance of the same project.
-
-### Choose the language of each module
-
-The [hybrid instance](generated/signal_report/hybrid/instance.toml) names
-the entry point, assigns one language to each module and gives each caller
-its own bindings. Every C, assembly or CUDA module has a prompt, a source
-file, a test client and an independent lock. A C ABI binding names the
-symbol the caller uses. A pybind11 binding names a prompt that selects the
-Python API.
-
-```toml
-[instance]
-entry = "signal_report"
-
-[modules]
-signal_report = "python"
-signal_ops    = "cpp"
-extrema       = "c"
-variation     = "assembly"
-energy        = "cuda"
-
-[bindings.signal_report]
-signal_ops = { via = "pybind11", prompt = "bindings/signal_ops.prompt" }
-
-[bindings.signal_ops]
-extrema   = { via = "c-abi", symbol = "signal_extrema" }
-variation = { via = "c-abi", symbol = "signal_variation" }
-energy    = { via = "c-abi", symbol = "signal_energy_cuda" }
-
-[targets.python]
-version = "3.12"
-
-[targets.cpp]
-standard = "c++20"
-
-[targets.c]
-standard = "c11"
-
-[targets.assembly]
-arch = "x86_64"
-abi = "sysv"
-
-[targets.cuda]
-arch = "native"
-standard = "c++17"
-```
-
-`Uses: signal_ops` declares the report's public dependency. The three
-private modules belong to this instance's implementation of `signal_ops`.
-A caller outside the library uses `analyze`. Private modules cannot be
-imported through `Uses`. The ABI header specifies the exact argument types,
-return types and linkage. The [header prompt](specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt)
-describes the contract shared by the four native languages.
-
-### Inspect and snapshot each module without a GPU
-
-The `bindings` command walks the calls from the selected entry point and
-shows the languages, symbols and wrapper or header at each boundary.
+To build optional engines before playing, name the ones you want.
+A bare `--build` requests all three. Use `--backend` to choose
+the starting engine. The launcher reports a failure if that choice
+cannot run.
 
 ```sh
-python promptc.py bindings src/signal_report.prompt --instance hybrid
-python promptc.py check bindings/signal_ops.prompt --instance hybrid
-python promptc.py verify src/extrema.prompt --target c
-python promptc.py verify src/variation.prompt --target assembly
-python promptc.py verify src/energy.prompt --target cuda
-python promptc.py verify src/signal_report.prompt --instance hybrid
+python3 -B play_emberline.py --build rust cpp
+python3 -B play_emberline.py --build hybrid --backend hybrid
 ```
 
-After editing a module, snapshot it before its callers. For a complete
-source refresh, use this order.
+To play offline, export one HTML file and open it in a browser. This version
+runs the simulation in JavaScript and needs no server.
 
 ```sh
-python promptc.py snapshot src/extrema.prompt --target c
-python promptc.py snapshot src/variation.prompt --target assembly
-python promptc.py snapshot src/energy.prompt --target cuda
-python promptc.py snapshot src/signal_ops.prompt --instance hybrid
-python promptc.py snapshot src/signal_report.prompt --instance hybrid
+mkdir -p build
+python3 generated/emberline/python/emberline.py --export build/Emberline.html
 ```
 
-For instance, changing `energy.cu` requires refreshing the
-[energy lock](generated/signal_report/hybrid/energy.lock.json), the
-[library lock](generated/signal_report/hybrid/signal_ops.lock.json) and
-the [host lock](generated/signal_report/hybrid/signal_report.lock.json).
-The [extrema lock](generated/signal_report/hybrid/extrema.lock.json) and
-[variation lock](generated/signal_report/hybrid/variation.lock.json) stay
-valid when their own inputs are unchanged. Each private module pins
-its C ABI symbol, shared header and test client. Editing the shared header
-affects all three private modules. The host pins the pybind11 prompt
-and generated wrapper.
-
-### Run all five languages together
-
-For the complete hybrid instance, use Linux x86-64, Python 3.12+ with
-development headers, pybind11, C11 and C++20 compilers, the CUDA toolkit
-and an NVIDIA GPU. The assembly uses the System V AMD64 calling convention.
-The CUDA architecture defaults to `native`. To choose a specific architecture,
-set `arch` in `[targets.cuda]`, for example `"sm_90"`. Override the tools
-with `CC`, `CXX`, `NVCC` and `AR` as needed.
+For one reproducible turn, pass `--step WIND ROW COLUMN` and a grid on
+standard input. Coordinates start at zero. Wind values `0` through `4`
+mean calm, north, east, south and west. This example prints `[[6, 4, -1, 2]]`.
 
 ```sh
-python -m pip install pybind11==3.1.0
-python promptc.py build src/signal_report.prompt --instance hybrid
-python build/signal_report/hybrid/signal_report.py -3 1 1 -2
+printf '5 0 -1 9\n' | python3 -B generated/emberline/python/emberline.py --step 2 0 3
 ```
 
-The expected output is `min=-3 max=1 variation=7 energy=15`. To compare
-against the portable Python implementation, run
-`python generated/signal_report/python/signal_report.py -3 1 1 -2`.
+The [game contract](src/emberline.prompt) defines water drops and scoring.
+The [forecast contract](src/wildfire.prompt) defines fire spread. The
+[launcher prompt](specs/play_emberline.py.prompt) specifies how the browser
+discovers engines with `GET /backends` and sends moves to `POST /step`.
 
-To isolate a single native module, `build` produces its object file.
-`test` links that module with its own C++ client and checks the prompt's
-examples. Each client accepts whitespace-separated samples and writes
-the result as JSON.
+## Inspect a program
 
-| Target | Test client | Example command |
+These commands use the checked-in files. They need no model, native compiler
+or GPU.
+
+```sh
+python3 -B promptc.py --version
+python3 -B promptc.py ast src/wildfire.prompt --function forecast
+python3 -B promptc.py check src/emberline.prompt
+python3 -B promptc.py bindings src/emberline.prompt --instance hybrid
+python3 -B promptc.py plan src/emberline.prompt --instance hybrid --json
+python3 -B promptc.py verify src/emberline.prompt --instance hybrid
+python3 -B check_all.py --list-sources
+python3 -B check_all.py --source-only
+```
+
+In v0.7.0, `ast` shows what the parser read, `check` resolves names and
+types, and `verify` compares an instance against its saved locks. The
+repository-wide `--source-only` command also checks prompt coverage, saved
+ASTs, public interfaces and bindings. A lock labeled `source-only`
+pins the files without executing them. A `tested` lock records a successful run
+of the module's configured checks.
+
+## One prompt per source file
+
+A **portable contract** in [src](src) or [stl](stl) defines the behavior
+shared by all implementations of a module. Each programming-language file
+has its **own file prompt** as well. For example, the same
+[wildfire contract](src/wildfire.prompt) and [AST](src/wildfire.ast.json)
+apply to these distinct implementations.
+
+| Source | Dedicated prompt | What the prompt describes |
 | --- | --- | --- |
-| `c` | [extrema_test.cpp](src/extrema_test.cpp) | `python promptc.py test src/extrema.prompt --target c` |
-| `assembly` | [variation_test.cpp](src/variation_test.cpp) | `python promptc.py test src/variation.prompt --target assembly` |
-| `cuda` | [energy_test.cpp](src/energy_test.cpp) | `python promptc.py test src/energy.prompt --target cuda` |
+| [Python](generated/emberline/python/wildfire.py) | [wildfire.py.prompt](specs/generated/emberline/python/wildfire.py.prompt) | Scalar and tiled forecasts |
+| [Rust](generated/emberline/rust/wildfire.rs) | [wildfire.rs.prompt](specs/generated/emberline/rust/wildfire.rs.prompt) | Borrowed rows and an owned result |
+| [C++](generated/emberline/cpp/wildfire.cpp) | [wildfire.cpp.prompt](specs/generated/emberline/cpp/wildfire.cpp.prompt) | CPU implementation |
+| [C++ header](generated/emberline/cpp/wildfire.hpp) | [wildfire.hpp.prompt](specs/generated/emberline/cpp/wildfire.hpp.prompt) | Public declaration |
+| [Hybrid C++](generated/emberline/hybrid/wildfire.cpp) | [wildfire.cpp.prompt](specs/generated/emberline/hybrid/wildfire.cpp.prompt) | Flattening and reshaping a GPU request |
+| [C ABI header](generated/emberline/hybrid/wildfire.abi.h) | [wildfire.abi.h.prompt](specs/generated/emberline/hybrid/wildfire.abi.h.prompt) | Private memory layout and error handling |
 
-```sh
-python promptc.py build src/energy.prompt --target cuda
-python promptc.py test src/signal_ops.prompt --instance hybrid
-python promptc.py test src/signal_report.prompt --instance hybrid
-```
-
-The library test uses [signal_ops_test.cpp](src/signal_ops_test.cpp).
-The report test exercises both the Python binding and the host. With
-all toolchains installed, `python check_all.py --with-cuda` additionally
-compares GPU results with an independent Python calculation at warp and
-block boundaries and beyond one full grid. The default suite skips GPU
-execution.
-
-## Find the prompt for a source file
-
-Run `python check_all.py --list-sources` to see the mapping. Module
-specifications in [src](src) and [stl](stl) describe the public API and
-behavior across applicable instances. A [binding prompt](bindings)
-describes the generated wrapper. Other source files have a companion
-prompt in [specs](specs). Mirror the workspace-relative source path,
-keep its extension and append `.prompt`.
-
-Each source file has exactly one specification. A module prompt can serve
-several implementations. For a split C++ pair, the module prompt describes
-the `.cpp` file and a companion describes the `.hpp` interface. A header-only
-STL module maps its own prompt directly to the `.hpp` file. The coverage
-check also sees new files before you add them to Git. It flags missing,
-duplicate and orphaned specifications. Build outputs, local environments
-and caches are excluded.
-
-| Role | Source | Companion prompt |
-| --- | --- | --- |
-| Script | [promptc.py](promptc.py) | [promptc.py.prompt](specs/promptc.py.prompt) |
-| Test | [energy_test.cpp](src/energy_test.cpp) | [energy_test.cpp.prompt](specs/src/energy_test.cpp.prompt) |
-| Header | [signal_ops.hpp](generated/signal_report/hybrid/signal_ops.hpp) | [signal_ops.hpp.prompt](specs/generated/signal_report/hybrid/signal_ops.hpp.prompt) |
-| Header | [signal_ops.abi.h](generated/signal_report/hybrid/signal_ops.abi.h) | [signal_ops.abi.h.prompt](specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt) |
-| Asset | [relay.template.html](src/relay.template.html) | [relay.template.html.prompt](specs/src/relay.template.html.prompt) |
-
-Start a companion prompt with its role and exact source path. Follow it
-with an English `Behavior` section and at least one `Given` and `Expect`
-example. Here is a minimal test specification.
+Mirror the full source path under [specs](specs) and append `.prompt`,
+including the original extension. Start with the role and exact path.
+Use `Source` for the module output, including a header-only collection,
+`Header` for a separate header, or `Script`, `Test` and `Asset` for support
+files. Include English behavior and at least one example. For instance,
+[this test client](src/energy_test.cpp) has a
+[dedicated prompt](specs/src/energy_test.cpp.prompt) of this form.
 
 ```text
 Test: src/energy_test.cpp
@@ -270,544 +126,452 @@ Test: src/energy_test.cpp
       stdout: "15\n"
 ```
 
-Use `ast` to inspect the parsed specification. Use `check` to validate
-its syntax and verify the source path. These examples describe expected
-behavior. The module test commands exercise the implementations.
+The three generated pybind11 wrappers use their own binding prompts
+directly. Each prompt selects the declarations exposed to Python.
 
-```sh
-python promptc.py ast specs/src/energy_test.cpp.prompt
-python promptc.py check specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt
-python check_all.py --source-only
-```
+| Binding prompt | Generated wrapper | Python API |
+| --- | --- | --- |
+| [vectors.prompt](bindings/vectors.prompt) | [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp) | `dot` and `add` |
+| [signal_ops.prompt](bindings/signal_ops.prompt) | [signal_ops.bind.cpp](generated/signal_report/hybrid/signal_ops.bind.cpp) | `Metrics` and `analyze` |
+| [wildfire.prompt](bindings/wildfire.prompt) | [wildfire.bind.cpp](generated/emberline/hybrid/wildfire.bind.cpp) | `forecast` |
 
-## Write a prompt
+Both browser games keep markup and JavaScript in separate files. The
+exporter inlines the script into the template for offline play.
 
-Indent sections by two spaces. Give each public declaration a name and
-specify its types. Describe the behavior in ordinary English. For example,
-the [scheduler](src/jobs.prompt) uses a queue for each priority to preserve
-the order of the two priority 2 jobs.
+| Game | HTML | HTML prompt | JavaScript | JavaScript prompt |
+| --- | --- | --- | --- | --- |
+| Emberline | [Template](src/emberline.template.html) | [Layout](specs/src/emberline.template.html.prompt) | [Client](src/emberline.js) | [Interaction and simulation](specs/src/emberline.js.prompt) |
+| Relay | [Template](src/relay.template.html) | [Layout](specs/src/relay.template.html.prompt) | [Client](src/relay.js) | [Controls and playback](specs/src/relay.js.prompt) |
 
-```text
-Uses: stl
+`check_all.py --list-sources` checks the mapping before printing it,
+including new files outside Git. Missing, duplicate, reused and orphaned
+prompts fail the check. Build directories, caches and local environments
+are excluded. File prompt examples document the file's job. Module
+examples and test suites provide the executable checks.
 
-Class Scheduler:
-  Fields:
-    pending: BinarySearchTree[integer, Queue[text]]
+## Write a portable contract
 
-Pure Function schedule:
-  Inputs:
-    jobs: List[Pair[integer, text]]
-  Returns: List[text]
-  Behavior:
-    Each pair gives a priority and a job name. Put the names in a fresh
-    scheduler with one queue per priority. Visit lower numbers first.
-    Within each priority, keep the order of arrival, including duplicates.
-    Return just the names and leave the input unchanged.
-  Examples:
-    Given:
-      jobs: [[2, "send email"], [1, "save"], [3, "archive"], [2, "print"]]
-    Expect:
-      result: ["save", "send email", "print", "archive"]
-```
-
-### Classes and public names
-
-A `Class` can have just `Fields`, like `Scheduler`. Add `Behavior`, `Methods`
-and `Examples` as needed, in that order. For example, this library publishes
-a constant, a variable and a class with two methods.
+Use two spaces per indentation level. Keep types and section headings
+structured and write the behavior in ordinary English. For example, this
+shortened forecast contract uses the same dimensions for input and output.
 
 ```text
 Module: library
+Package: emberline
 
-Constant LIMIT: integer = 5
-Variable count: integer = 0
-
-Class Counter:
-  Fields:
-    value: integer = 0
-  Behavior:
-    Start at zero and add each increment to the current value.
-  Methods:
-    add(amount: integer) -> none
-    Pure read() -> integer
-```
-
-- A field or function input can have a JSON default. Put a read-only
-  `Property` after the fields in `Fields` to declare a computed value, as in
-  [Solution.term_count](src/quine_mccluskey.prompt).
-- A `Function` declares named `Inputs`, a `Returns` type, `Behavior` and optional
-  `Examples`. Classes, functions and variants accept type parameters in
-  square brackets.
-- `Constant` requires an initial value. `Variable` declares writable module
-  state and can include an initial value.
-- Start a library with `Module: library`. Follow with any `Uses`, `Requires`
-  and `Exports` headers before the declarations. A program can start with
-  the headers or its first declaration.
-- `Uses` lists direct dependencies by module name, separated by commas.
-  The driver looks for sibling prompts. For `stl` it also checks the project's
-  [standard library](stl/stl.prompt) and then the bundled copy. Cycles fail.
-- Refer to an imported type as `ecs.Entity` or use its short name when
-  unambiguous. Local names take precedence. `Exports` makes selected imported
-  types public again. The standard library uses it to expose five classes.
-
-Implementations may add private helpers. Callers can use only the declared
-API and explicit re-exports. Staged Python libraries restrict ordinary
-module access, and the driver checks direct dependency references in
-Python, Rust and C++. For C ABI calls the driver checks the symbol
-declaration in the shared header, the native definition and the C++ call.
-The [public API tests](test_public_api.py) cover attempts
-to access undeclared functions, methods and data. Dynamic access and
-complex native syntax can evade these checks.
-
-### Variants
-
-A `Variant` identifies which of several named cases a value represents.
-In the [lookup example](src/lookup.prompt), reading a zero is distinct
-from reading past the end of a list.
-
-```text
-Variant Lookup[Value]:
-  Found: Value
-  Missing: none
-
-Pure Function lookup:
+Public Pure Function forecast[H, W]:
   Inputs:
-    values: List[integer]
-    index: integer
-  Returns: Lookup[integer]
+    heat: Tensor[int32, H, W]
+    wind: integer
+  Returns: Tensor[int32, H, W]
   Behavior:
-    Count positions from zero. Return Found with the value at that position.
-    Return Missing for any negative index or any index past the last value.
+    Advance every cell from the same original grid. Keep -1 fixed.
+    Increase heat at least four by one and cool smaller values by one
+    to a floor of zero. Add two for each orthogonal neighbor at least
+    five, plus two more if that neighbor is directly upwind. Cap at nine.
+    Wind 1, 2, 3 and 4 blows north, east, south and west. Zero is calm.
+  Complexity:
+    Linear work in the number of cells.
   Examples:
     Given:
-      values: [8, 0, 5]
-      index: 1
+      heat: [[0,5,0]]
+      wind: 2
     Expect:
-      result: {"Found": 0}
-
-    Given:
-      values: [8, 0, 5]
-      index: -1
-    Expect:
-      result: {"Missing": null}
+      result: [[2,6,4]]
 ```
 
-A variant in JSON has exactly one case name as its key. A case of type `none`
-takes `null`. The [lookup AST](src/lookup.ast.json) stores the declarations
-under `variants`.
+`Complexity` is optional guidance. Each example value is one line of JSON.
+Check `result` for the entire return value or select fields with paths such
+as `board.cells`. For a single class input, `Given` can list its fields
+directly. The [2048 contract](src/2048.prompt) shows scripted choices
+and draws for random generators.
 
-```json
-{
-  "Lookup": {
-    "parameters": ["Value"],
-    "cases": {"Found": "Value", "Missing": "none"}
-  }
-}
+### Declarations, imports and visibility
+
+Use `Class` with `Fields`, optional read-only `Property` entries, `Behavior`,
+`Methods` and `Examples` as needed. Use `Variant` for a value with one
+named case, such as `{"Found": 0}` or `{"Missing": null}` in
+[lookup](src/lookup.prompt). Declare module state with `Variable` and
+fixed values with `Constant`. Constants require an initializer. Fields
+and function inputs can have JSON defaults.
+
+`Uses: stl` imports a direct dependency. The indented form supports a
+package qualifier, an alias and a list of selected names.
+
+```text
+Package: emberline
+Uses:
+  emberline.wildfire as fire: forecast
+Requires: files, browser
 ```
 
-The Python implementation uses a union of typed dictionaries. Rust uses
-an enum. C++ uses `std::variant` with `std::monostate` for the empty case.
+- `Public` is the default. `Internal` declarations are available to callers
+  in the same named package. `Private` declarations stay in the module.
+  Implementations may add private helpers.
+- The qualifier checks the sibling module's declared package. The alias
+  can qualify imported types. An unambiguous type also works by its short
+  name. `Exports` re-exports selected imported types, as in the
+  [standard library](stl/stl.prompt).
+- `Requires` lists capabilities. If the selected target declares a
+  capability list, it must cover every requirement.
+- A `Pure Function` depends only on its inputs and fixed constants. It
+  preserves arguments and avoids mutable global state, user input and
+  output, files, clocks, networking and external randomness. A `Pure`
+  method also preserves its receiver. These rules cover helpers.
+
+The driver checks ordinary API references and catches some Python side
+effects. Dynamic access and complex native syntax can escape detection.
+Passing examples cannot prove purity or correctness.
 
 ### Types and the AST
 
-| Type | Meaning |
-| --- | --- |
-| `integer`, `real`, `boolean`, `text` | Whole number, real number, truth value or string |
-| `none`, `Optional[T]` | No return value, or a value of type `T` that may be absent |
-| `List[T]`, `Tuple[T]`, `Iterator[T]` | List, homogeneous tuple or stream of elements |
-| `Pair[K, V]`, `Map[K, V]` | Two values in order, or a mapping from keys to values |
-| `Callable[A, B, R]`, `TypeOf[T]` | A function with result type last, or a type object |
-| `any`, `json`, `Random` | Unconstrained value, JSON data or a supplied random generator |
-
-```sh
-python promptc.py ast src/jobs.prompt
-python promptc.py ast src/quine_mccluskey.prompt --function minimize
-python promptc.py type 'BinarySearchTree[integer, Queue[text]]'
-```
-
-The [scheduler AST](src/jobs.ast.json) records the field spelling and its
-nested structure in `type_refs`.
+`Tensor[int32, H, W]` has numeric elements and two positive dimensions.
+In each example, the first row fixes `W` and the number of rows fixes `H`.
+Other inputs and results must agree with those sizes. The next example
+can have a different shape. Fixed dimensions such as `Tensor[float32, 3, 4]`
+also work. The AST keeps the type spelling and records this structure in
+`type_refs`.
 
 ```json
 {
-  "name": "BinarySearchTree",
+  "name": "Tensor",
   "arguments": [
-    {"name": "integer", "arguments": []},
-    {"name": "Queue", "arguments": [{"name": "text", "arguments": []}]}
+    {"name": "int32", "arguments": []},
+    {"name": "H", "arguments": []},
+    {"name": "W", "arguments": []}
   ]
 }
 ```
 
-`ast` parses the grammar. `check` resolves imports, checks names and generic
-arity, then validates defaults, example arguments and expected values.
-`type` shows conventional spellings such as `list[int]`, `Vec<i64>` and
-`std::vector<std::int64_t>`. Implementations choose their internal storage
-and ownership. Abstract type parameters stay unconstrained until specialized.
-
-### Examples and purity
-
-Use one-line JSON for example values. Supply inputs by name. For a single
-class argument, you can write its fields directly under `Given`. Check
-`result` for the whole value or use paths like `board.cells` to select fields,
-properties and dictionary keys. Tuples use JSON arrays. A `Random` example
-can use `{"seed": 7}` or `{"choices": [1], "draws": [0.9]}`. Scripts give the
-same choice indices and draws across languages whose seeded generators differ.
-
-For a class, name the concrete type and call methods on one fresh instance.
-Each call has a corresponding result, including `null` for a void method.
-
-```text
-  Examples:
-    Given:
-      type: "Queue[text]"
-      calls: [["enqueue","Ada"], ["enqueue","Max"], ["dequeue"], ["front"], ["size"]]
-    Expect:
-      results: [null, null, "Ada", "Max", 1]
+```sh
+python3 -B promptc.py type 'Tensor[int32, H, W]'
+python3 -B promptc.py type 'BinarySearchTree[integer, Queue[text]]' --target rust
 ```
 
-`Pure Function` promises deterministic results from its arguments. Pure code
-and its helpers can change local scratch data. They must preserve arguments
-and avoid mutable globals, user input and output, files, UI, network, clocks
-and external randomness. A `Pure` method also preserves its receiver. In 2048,
-`slide` is pure while `spawn` advances the caller's random generator.
+The first command prints `list[list[int]]`, `Vec<Vec<i32>>` and
+`std::vector<std::vector<std::int32_t>>`. The target spellings describe
+common representations. Implementations choose their own internal storage.
 
-The AST records `"pure": true` for every target. Python checks common effects
-and directly named local helpers, and guards console streams during pure
-examples. These diagnostics can miss violations or flag valid code. Passing
-examples cannot prove purity.
-
-## Use the standard library
-
-Add `Uses: stl` to your prompt. Each collection has its own source and two
-shared examples. All start empty, expose `size()` and return an `items()`
-snapshot. Empty removals and missing lookups return an optional value.
-
-| Class | Other methods |
+| Type | Meaning |
 | --- | --- |
-| [LinkedList[Element]](stl/linked_list.prompt) | `push_front`, `pop_front`, `front` |
-| [Stack[Element]](stl/stack.prompt) | `push`, `pop`, `top` |
-| [Queue[Element]](stl/queue.prompt) | `enqueue`, `dequeue`, `front` |
-| [Deque[Element]](stl/deque.prompt) | `push_front`, `push_back`, `pop_front`, `pop_back`, `front`, `back` |
-| [BinarySearchTree[Key, Value]](stl/binary_search_tree.prompt) | `insert`, `get`, `remove` |
+| `integer`, `real`, `boolean`, `text` | Whole number, real number, truth value, string |
+| `int8` through `int64`, `uint8` through `uint64` | Signed and unsigned integers at 8, 16, 32 or 64 bits |
+| `float16`, `bfloat16`, `float32`, `float64` | Finite range checks. The two half formats use wider native values without simulated rounding |
+| `Array[T, N]`, `Tensor[T, H, W]` | One fixed or symbolic length, or one or more rectangular numeric axes |
+| `Buffer[T]`, `View[T]`, `MutableView[T]`, `Reference[T]` | Owned sequence, read-only view, writable view, reference to a value |
+| `Optional[T]`, `Result[T, E]`, `none` | Nullable value, one `Ok` or `Err` case, no value |
+| `List[T]`, `Tuple[T]`, `Iterator[T]`, `Set[T]` | List, homogeneous tuple, stream, distinct values |
+| `Pair[K, V]`, `Map[K, V]` | Two values in order, mapping by key |
+| `Callable[A, B, R]`, `TypeOf[T]` | Function with the return type last, type object |
+| `any`, `json`, `Random` | Unconstrained value, JSON data, supplied random generator |
 
-The stack lists the top first. The unbalanced tree requires totally ordered
-keys, visits them in ascending order and replaces duplicate keys' values.
-Sorted insertion can make lookup linear. Native reads may clone or copy
-elements. Python returns references. The scheduler removes, updates and
-reinserts each queue to keep behavior consistent.
+Use JSON arrays for sequences and sets. Write expected Python set
+results in sorted order. The checker validates literals, ranges, ranks
+and shapes. Ownership and borrowing remain the implementation's job.
 
-## Projects and instances
+## Choose an implementation
 
-The nearest [promptc.toml](promptc.toml) above a source file names the
-projects and lists their modules. Each module belongs to one project.
-List portable modules under `modules`. The optional `private` list
-identifies implementation modules available to mixed instances.
+The [workspace index](promptc.toml) groups modules into projects.
+Each `generated/<project>/<instance>/` folder has its own `instance.toml`,
+sources and locks. A single-language instance declares `target`.
+A mixed instance names the entry module, assigns a language to each
+module and specifies how each caller crosses a language boundary.
 
-```toml
-[workspace]
-default = "python"
+- Public modules default to Python here. Use `--target rust` or `--target cpp`
+  for another single language. `--target all` selects the single-language
+  instances. `--instance all` includes mixed ones.
+- Select a mixed instance by name, such as `--instance accelerated` or
+  `--instance hybrid`. Choose either `--instance` or `--target` per command.
+- A C, assembly or CUDA module is private to an instance and has one C++
+  caller. It has its own contract, source prompt, test client and lock.
+  Use `--target cuda` for a unique matching instance or select one by name.
+  Its exact calling convention comes from the private ABI header.
+- Split C++ modules put the public API in `.hpp` and the implementation
+  in `.cpp` under one lock. The [C++ collections](generated/stl/cpp/instance.toml)
+  use `layout = "header-only"`. Collection modules live in `_stl/` so
+  Python's `queue` module remains available.
 
-[projects.similarity]
-modules = ["vectors", "similarity"]
-
-[projects.signal_report]
-modules = ["signal_ops", "signal_report"]
-private = ["extrema", "variation", "energy"]
-```
-
-Every `generated/<project>/<instance>/` directory has its own
-`instance.toml`, sources and locks. A single-language instance sets
-`target` in the `[instance]` table. A mixed instance sets `entry`, then
-chooses a language for each module in `[modules]`. Its
-`[bindings.<caller>]` tables specify how calls cross language boundaries.
-
-| Similarity instance | Settings | Source files |
-| --- | --- | --- |
-| Python | [instance.toml](generated/similarity/python/instance.toml) | [similarity.py](generated/similarity/python/similarity.py), [vectors.py](generated/similarity/python/vectors.py) |
-| Rust | [instance.toml](generated/similarity/rust/instance.toml) | [similarity.rs](generated/similarity/rust/similarity.rs), [vectors.rs](generated/similarity/rust/vectors.rs) |
-| C++ | [instance.toml](generated/similarity/cpp/instance.toml) | [similarity.hpp](generated/similarity/cpp/similarity.hpp), [similarity.cpp](generated/similarity/cpp/similarity.cpp), [vectors.hpp](generated/similarity/cpp/vectors.hpp), [vectors.cpp](generated/similarity/cpp/vectors.cpp) |
-| Accelerated | [instance.toml](generated/similarity/accelerated/instance.toml) | [similarity.py](generated/similarity/accelerated/similarity.py), [vectors.hpp](generated/similarity/accelerated/vectors.hpp), [vectors.cpp](generated/similarity/accelerated/vectors.cpp), [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp) |
-
-The driver discovers instances by their `instance.toml` files. Use
-`--instance accelerated` or `--instance hybrid` to select one by name.
-Use either `--instance` or `--target` in a single command.
-
-- For a public module, omitting both options selects the workspace default.
-  `--target all` selects single-language instances. `--instance all` also
-  includes mixed instances.
-- For a private module, `--target c`, `--target assembly` or `--target cuda`
-  finds the instance that provides it in that language. If more than one
-  instance matches, select one by name. A private module must be a library
-  with one function named after the module, no imports and one C++ caller.
-
-Python, Rust, C, assembly and CUDA modules each have a single implementation
-file per instance, using `.py`, `.rs`, `.c`, `.S` and `.cu` respectively.
-A split C++ module has a public `.hpp` and an implementation `.cpp` under
-one lock.
-The [C++ collections](generated/stl/cpp/instance.toml) set
-`layout = "header-only"` so their template definitions are available to
-callers. Collection modules live under `_stl/` to avoid shadowing Python's
-`queue` module. Local build outputs go to `build/<project>/<instance>/`.
-
-Python's version is a minimum for the active interpreter. The driver uses
-the configured Rust edition, C/C++ standards, assembly architecture and
-ABI, and CUDA architecture and C++ standard when planning builds.
-Optional `guidance` in each target table goes into the model request. `Requires` names capabilities such as graphics or
-keyboard input. If an instance lists capabilities, they must cover every
-requirement. Settings named after a requirement tell the model how to
-implement it, as in the [2048 Python instance](generated/2048/python/instance.toml).
-
-## Configure Python bindings
-
-The [accelerated instance](generated/similarity/accelerated/instance.toml)
-runs the `similarity` entry module in Python and its dependency `vectors`
-in C++. The caller owns the binding. The prompt path is relative to the
-workspace root.
+Here is the [hybrid Emberline configuration](generated/emberline/hybrid/instance.toml).
+Python handles the game, C++ adapts the tensor, and CUDA computes each
+cell from the same input grid.
 
 ```toml
 [instance]
-entry = "similarity"
+entry = "emberline"
 
 [modules]
-similarity = "python"
-vectors = "cpp"
+emberline = "python"
+wildfire = "cpp"
+fire_grid = "cuda"
 
-[bindings.similarity]
-vectors = { via = "pybind11", prompt = "bindings/vectors.prompt" }
+[bindings.emberline]
+wildfire = { via = "pybind11", prompt = "bindings/wildfire.prompt" }
+
+[bindings.wildfire]
+fire_grid = { via = "c-abi", symbol = "ember_forecast" }
 
 [targets.python]
 version = "3.12"
 
 [targets.cpp]
-standard = "c++23"
+standard = "c++20"
+
+[targets.cuda]
+standard = "c++17"
+arch = "native"
 ```
 
-The [binding prompt](bindings/vectors.prompt) specifies what Python callers
-see and how calls cross the language boundary. The
-[binding AST](bindings/vectors.ast.json) records those choices separately
-from the [vector API](src/vectors.ast.json).
+In a [binding prompt](bindings/wildfire.prompt), select public source names
+under `Functions`, `Classes` or `Constants`. A function entry can rename it,
+as in `dot as product`. `Arguments: named` allows keyword arguments.
+`Arguments: positional` disables them. `Release GIL` lists source function
+names to run with Python's global interpreter lock released.
 
-```text
-Binding vectors:
-  Description: Add integer vectors or compute their dot product.
-  Functions:
-    dot
-    add
-  Arguments: named
-  Release GIL: dot, add
+The pybind11 backend handles scalars, simple records, lists, homogeneous
+tuples, pairs, maps, optionals, buffers and numeric tensors. Tensor axes
+become nested vectors, with no C++ template arguments for symbolic sizes.
+Containers cross by value. Other generic functions, variants, mutable
+variables, classes with methods or properties, defaults and re-exports
+need a different interface.
+
+### One program in five languages
+
+In the [hybrid signal report](generated/signal_report/hybrid/instance.toml),
+a Python caller asks one C++ library for metrics on signed 16-bit audio.
+The library passes the same samples to three private modules via the
+[C ABI](generated/signal_report/hybrid/signal_ops.abi.h).
+
+```mermaid
+flowchart TD
+    python["Python · signal_report"] -->|pybind11| cpp["C++ · signal_ops"]
+    cpp -->|signal_extrema| c["C · extrema"]
+    cpp -->|signal_variation| asm["x86-64 assembly · variation"]
+    cpp -->|signal_energy_cuda| cuda["CUDA · energy"]
 ```
 
-- List the source names under `Functions`, `Classes` or `Constants`. Omitted
-  declarations stay hidden. Every selection must be public in the
-  [library prompt](src/vectors.prompt). A function entry such as
-  `dot as product` exposes the function as `vectors.product` in Python.
-  Update calls to `vectors.dot` in the Python host if you rename it.
-- `Arguments: named` is the default. It allows positional and keyword calls.
-  `Arguments: positional` allows only positional function arguments.
-- `Release GIL` lists source function names, even for renamed functions.
-  The wrapper releases Python's global interpreter lock during these
-  native calls. Omit the line to keep the lock.
-- `Description` supplies the Python module's docstring.
+| Contract | File prompt | Result for `[-3, 1, 1, -2]` |
+| --- | --- | --- |
+| [extrema](src/extrema.prompt) | [C](specs/generated/signal_report/hybrid/extrema.c.prompt) | Smallest `-3` and largest `1` |
+| [variation](src/variation.prompt) | [Assembly](specs/generated/signal_report/hybrid/variation.S.prompt) | Sum of absolute changes `4 + 0 + 3 = 7` |
+| [energy](src/energy.prompt) | [CUDA](specs/generated/signal_report/hybrid/energy.cu.prompt) | Sum of squares `9 + 1 + 1 + 4 = 15` |
+| [signal_ops](src/signal_ops.prompt) | [C++](specs/generated/signal_report/hybrid/signal_ops.cpp.prompt) | A `Metrics` record containing all four values |
+| [signal_report](src/signal_report.prompt) | [Python](specs/generated/signal_report/hybrid/signal_report.py.prompt) | `min=-3 max=1 variation=7 energy=15` |
+
+Inspect the graph and verify a single module without a GPU. The last
+command runs the portable Python version.
 
 ```sh
-python promptc.py ast bindings/vectors.prompt
-python promptc.py check bindings/vectors.prompt --instance accelerated
-python promptc.py bindings src/similarity.prompt --instance accelerated
+python3 -B promptc.py bindings src/signal_report.prompt --instance hybrid
+python3 -B promptc.py verify src/energy.prompt --target cuda
+python3 -B generated/signal_report/python/signal_report.py -3 1 1 -2
 ```
 
-The pybind11 backend handles ordinary functions, constants and simple
-classes with public fields. Supported values include scalars, lists,
-homogeneous tuples, pairs, maps and optionals. Containers cross the boundary
-by value, and both list and homogeneous tuple results become Python lists.
-Large arrays may require a different adapter to avoid copies. The backend
-does not bind variants, generic declarations, methods, properties, defaults,
-mutable variables or re-exports.
+## Plan changes and save snapshots
 
-## Save a source snapshot
-
-To record a revision without invoking a model, running examples or
-compiling, edit the implementation and use `snapshot`. Update dependencies
-before their callers. In the accelerated instance, snapshot the vectors
-library first and the Python host second.
+`plan` reads the selected instance and reports changes in dependency order.
+For example, editing [wildfire.python.prompt](src/wildfire.python.prompt)
+affects the Python forecast and its caller. Changing the public signature
+can also require regenerating callers in other instances.
 
 ```sh
-python promptc.py snapshot src/vectors.prompt --instance accelerated
-python promptc.py snapshot src/similarity.prompt --instance accelerated
-python promptc.py verify src/similarity.prompt --instance accelerated
+python3 -B promptc.py plan src/emberline.prompt --instance all
+python3 -B promptc.py plan src/emberline.prompt --instance python --json
 ```
 
-The second command renders [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp)
-from the binding prompt and the public library API, then updates the
-[host lock](generated/similarity/accelerated/similarity.lock.json).
-A change to the C++ header or implementation affects the
-[library lock](generated/similarity/accelerated/vectors.lock.json) and
-therefore the host. Editing only the binding prompt requires refreshing
-the host snapshot.
+| Action | Typical reason |
+| --- | --- |
+| `reuse` | Inputs and files match the lock |
+| `relock` | Only metadata changed, such as a complexity note |
+| `retest` | Authored code, examples, tests, assets or compiler changed |
+| `relink` | A native dependency changed or a generated wrapper drifted |
+| `regenerate` | Missing output, changed API, behavior, target, file prompt or implementation strategy |
 
-Commit the prompts, adapters, tests, assets, driver, workspace index and
-instance settings. Include each implementation, wrapper and adjacent lock
-in Git, along with any [companion prompts](specs). Refresh the saved AST
-review copies whenever a module or binding prompt changes.
+To record **authored source without compiling or running tests**, use
+`snapshot` on the changed modules, then on their callers. For example,
+after editing the GPU forecast, refresh the hybrid instance in this order.
 
 ```sh
-python promptc.py ast src/jobs.prompt > src/jobs.ast.json
-python promptc.py ast bindings/vectors.prompt > bindings/vectors.ast.json
-python check_all.py --source-only
+python3 -B promptc.py snapshot src/fire_grid.prompt --target cuda
+python3 -B promptc.py snapshot src/wildfire.prompt --instance hybrid
+python3 -B promptc.py snapshot src/emberline.prompt --instance hybrid
+python3 -B promptc.py verify src/emberline.prompt --instance hybrid
 ```
 
-Locks pin the prompt, instance settings, source files, driver, tests, assets
-and direct dependency locks. Verification detects drift even when the
-source files still have the same names. Each instance updates independently.
-A failure on one leaves earlier snapshots in place.
+The host snapshot renders its binding wrapper. Locks pin the module prompt,
+file prompts, settings, compiler, source, headers, tests, assets and direct
+dependency locks as applicable. Refresh the adjacent `.ast.json` review copy
+when editing a contract, binding, strategy, test suite or benchmark.
+
+```sh
+python3 -B promptc.py ast src/wildfire.prompt > src/wildfire.ast.json
+python3 -B check_all.py --source-only
+git status --short
+```
+
+Commit the changed prompts, ASTs, settings, source, headers, wrappers,
+support files and locks together. Build artifacts stay under `build/`.
+
+To **run checks and update stale modules**, use `sync`. It processes
+dependencies first, skips unchanged modules and restores the selected
+graph's files on failure. A metadata-only update to a source-only lock
+can stay source-only. When regeneration is required, use an installed
+Ollama model or supply your own edited code with `accept-authored`.
+
+```sh
+python3 -B promptc.py sync src/emberline.prompt --instance python
+python3 -B promptc.py sync src/emberline.prompt --instance python --model MODEL
+```
 
 ## Test, build and regenerate
 
-| Command | Purpose |
+| Command | Effect |
 | --- | --- |
-| `bindings` | Show the selected instance's cross-language calls and their binding choices. |
-| `verify` | Check source, interface and lock contents offline. |
-| `snapshot` | Check existing source and update its lock without compiling or running tests. |
-| `test` | Exercise the implementation without replacing its lock. |
-| `accept-authored` | Test an existing implementation and write its lock. |
-| `build` | Verify, stage dependencies and assets, and build the selected instance. |
-| `regenerate` | Ask a local Ollama model for source or replay a saved response. Test the candidate before replacing the source and lock. |
+| `test` | Run the selected module's examples and configured checks without replacing its lock |
+| `accept-authored` | Run those checks on authored source and record the accepted revision |
+| `build` | Verify locks, stage sources and assets, and build under `build/<project>/<instance>/` |
+| `build --model MODEL` | Run `sync` before building |
+| `regenerate` | Generate and check a replacement for one module before publishing it |
+| `compare` | Run tests against a separate reference implementation |
+| `benchmark`, `tune` | Measure defaults or explore configurations of a standalone Python module |
 
-For the portable instances, use Python 3.12+, a Rust compiler supporting
-edition 2024 and a C++ compiler supporting C++23. Set `RUSTC` or `CXX` to
-override compiler paths. For Python alone, use `--instance python` and omit
-the native commands.
+For example, try the Python implementation of the generic scheduler.
+The program prints `save`, `send email`, `print` and `archive` in order.
 
 ```sh
-python promptc.py build src/jobs.prompt --target all
-python build/jobs/python/jobs.py 2 "send email" 1 save 3 archive 2 print
-build/jobs/rust/jobs 2 "send email" 1 save 3 archive 2 print
-build/jobs/cpp/jobs 2 "send email" 1 save 3 archive 2 print
+python3 -B promptc.py test src/jobs.prompt --instance python
+python3 -B promptc.py build src/jobs.prompt --instance python
+python3 -B build/jobs/python/jobs.py 2 "send email" 1 save 3 archive 2 print
 ```
-
-The expected output is `save`, `send email`, `print` and `archive` on
-separate lines. Windows executables have the suffix `.exe`.
-
-### Run the two-language similarity example
-
-For Python/C++ builds on Linux or macOS, install the active interpreter's
-development headers and pybind11. The extension build path does not cover
-Windows. Single-language builds work without pybind11.
-
-```sh
-python -m pip install pybind11==3.1.0
-python promptc.py test src/similarity.prompt --instance accelerated
-python promptc.py build src/similarity.prompt --instance accelerated
-python build/similarity/accelerated/similarity.py 1,2 4,6
-```
-
-The expected result is `25`. The build links the wrapper and C++
-implementation into a local Python extension. With all toolchains installed,
-`python check_all.py` runs the driver tests, examples and mixed-language
-checks and compares the three Relay exports byte for byte.
 
 ### Generate or replay a candidate
 
-```sh
-python promptc.py test src/jobs.prompt --instance rust
-python promptc.py accept-authored src/jobs.prompt --instance rust
-python promptc.py regenerate src/jobs.prompt --instance rust --model MODEL
-python promptc.py regenerate src/jobs.prompt --instance cpp --fixture response.json
-```
-
-Replace `MODEL` with an installed model name. A fixture supplies the model's
-response for one instance. For split C++ use a JSON object with string keys
-`hpp` and `cpp`, each containing the complete text of the corresponding
-file. Single-file modules, including C, assembly and CUDA, use raw source.
-Regenerate each private module separately before updating its caller.
-
-Generation includes the AST, direct dependency interfaces, selected settings
-and relevant native test clients. For split C++, the model also receives
-the companion header specification when present. For a C ABI binding, it receives the
-shared header and the selected symbol or links. Tests execute candidate code
-under your account. Use trusted inputs and one writer at a time.
-
-Python runs embedded examples directly. Optional `name.rules.py` or
-`rules.py` scripts receive the staged path. Rust and C++ examples use an adapter
-such as [jobs.native.py](src/jobs.native.py) or the
-[shared collection runner](stl/collections.native.py). It receives the
-executable path and language as arguments and the AST on standard input.
-Libraries can supply `name_test.rs` and `name_test.cpp` clients. The
-private signal modules use their individual C++ clients directly.
-
-### Try an unregistered language
+Use an installed model served by Ollama on `127.0.0.1:11434`, or supply
+complete responses saved as local files.
 
 ```sh
-python promptc.py build src/vectors.prompt --target zig --model MODEL
+python3 -B promptc.py regenerate src/lookup.prompt --target python --model MODEL --attempts 3
+python3 -B promptc.py regenerate src/lookup.prompt --target python \
+  --fixture first.py --retry-fixture revised.py --attempts 2
 ```
 
-An explicit model or fixture produces an unverified source draft in
-`build/drafts/zig/vectors.zig`. The driver leaves existing snapshots alone.
-Compiling and testing that language requires adding a backend.
+Each attempt uses the same specification and tests. After a failed
+candidate, the local model receives its previous source and a diagnostic.
+`--attempts` includes the first try, defaults to three and accepts one
+through ten. Repeat `--retry-fixture` to replay further responses in order.
+Failed candidates leave the previous accepted source and lock in place.
 
-### Migrate earlier projects
+Single-file responses contain raw source. Split C++ responses are JSON
+objects with complete `hpp` and `cpp` strings. The model receives the
+contract AST, direct dependency interfaces, selected settings and available
+file specifications. Optional `Implementation` prompts supply function
+strategies, JSON configuration and optimization guidance. The driver reads
+`module.<target>.prompt` followed by `module.<target>.<arch>.prompt` when
+present. See the [Python](src/wildfire.python.prompt),
+[C++](src/wildfire.cpp.prompt) and [CUDA](src/fire_grid.cuda.prompt)
+examples.
 
-Replace `Struct` or `Type` with `Class` and put fields and properties under
-`Fields`. Give each instance its own `instance.toml`. For a mixed instance,
-move language assignments into `[modules]` and group the bindings under
-each caller. Give each private module a prompt, a target and a C ABI
-symbol. See the [five-language example](#one-program-in-five-languages)
-for a complete configuration. Older standalone prompts with a `Language`
-header still use adjacent outputs and bypass workspace type checks.
+For an unregistered target, `build` with `--target zig --model MODEL`
+writes an unverified draft under `build/drafts/zig/`. It has no backend
+checks or lock. Use trusted models, fixtures and repositories. Candidate
+code and test adapters run under your account.
 
-## Play the games
+### Compare, benchmark and tune
 
-### Relay
+The [forecast test suite](src/wildfire.test.prompt) combines a concrete
+example with seeded properties. A separate [reference](src/wildfire.reference.py)
+spreads heat outward from each fire. `compare` checks the selected
+implementation against that reference on the same generated cases. For
+native targets, the test client accepts dimensions, row-major values and
+wind as whitespace-separated integers and emits JSON.
 
 ```sh
-python promptc.py build src/relay.prompt
-python build/relay/python/relay.py
+python3 -B promptc.py compare src/wildfire.prompt --instance python
+python3 -B promptc.py benchmark src/wildfire.prompt --instance python
+python3 -B promptc.py tune src/wildfire.prompt --instance python
 ```
 
-The game writes `relay.html` and opens it in a browser. To save a standalone
-offline copy, run `python build/relay/python/relay.py --export relay.html`.
-Native builds accept the same flag. Rust embeds the template. Keep
-`relay.template.html` beside the C++ executable.
+**Benchmarking and tuning currently require a standalone Python module**
+with a verified lock, a pure function, matching `.test.prompt` and
+`.bench.prompt` files and an independent reference. The
+[benchmark](src/wildfire.bench.prompt) uses a seeded 128 × 128 grid.
+It checks exact results, discards warmups and reports median time, p95
+time and calls per second. Local hardware and installed packages affect
+which candidates meet the goals. The tiled implementation needs NumPy.
 
-Move with arrows, WASD or swipes. Amber follows your controls. Blue mirrors
-horizontal moves. Dock both couriers at once. Use walls to let one wait.
-A green switch opens the gate for the next turn. Press **H** for an optimal
-move, **Z** to undo and **R** to restart.
+`tune` explores combinations of private scalar settings from `Explore`,
+up to 256 combinations. Each candidate must pass correctness checks and
+all performance goals. The fastest qualifying median wins. Inspect
+`build/emberline/python/wildfire.bench.json` and `wildfire.tune.json`.
+By default, measurements leave source and locks untouched. `--apply` runs
+the search again, tests and publishes the winner. Then refresh the caller.
 
-Both couriers plan against the same ECS snapshot before collisions resolve.
-Reverse breadth-first search supplies hints. A reference model checks 3,469
-reachable states and 13,876 transitions. The six room pars are 6, 7, 9, 8,
-14 and 17 moves.
+```sh
+python3 -B promptc.py tune src/wildfire.prompt --instance python --apply
+python3 -B promptc.py sync src/emberline.prompt --instance python
+```
 
-The engine adapts [arakhmati/ecs](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/ecs/ecs.py)
+The [recorded Python run](benchmarks/emberline-python.json) used Python
+3.12.16 and NumPy 2.3.5 on Linux x86-64. The best median in that run was
+0.851 ms with 32-row tiles. Tile height affects only the tiled kernel.
+The default also uses 32 rows for large grids, so small timing differences
+between those runs are expected. Playable maps are 7 × 7 and keep the
+scalar path. The optional apply-and-sync check ran in a separate checkout.
+
+### Native toolchains
+
+The full portable suite needs Python 3.12+, Rust with edition 2024 support
+and a C++23 compiler. Python extensions need interpreter development
+headers and pybind11 on Linux or macOS. The five-language example also
+requires Linux x86-64 System V, C11, CUDA and a compatible NVIDIA GPU.
+Use `RUSTC`, `CXX`, `CC`, `NVCC` and `AR` to override tools.
+
+```sh
+python3 -m pip install pybind11
+python3 -B promptc.py build src/similarity.prompt --instance accelerated
+python3 -B build/similarity/accelerated/similarity.py 1,2 4,6
+```
+
+The [accelerated distance example](generated/similarity/accelerated/instance.toml)
+returns `25`. With the appropriate toolchains, run `python3 -B check_all.py`
+for the portable tests, Python/C++ integration and Relay export comparison.
+Add `--with-cuda` for the hybrid signal report and Emberline checks.
+Use `--source-only` for a review without compiling or executing implementations.
+
+## More examples
+
+| Contract | What to look for |
+| --- | --- |
+| [Job scheduler](src/jobs.prompt) | `BinarySearchTree[integer, Queue[text]]` preserves arrival order within each priority |
+| [Lookup](src/lookup.prompt) | A generic variant distinguishes a present zero from a missing value |
+| [Vectors](src/vectors.prompt) and [similarity](src/similarity.prompt) | A Python caller can use the same API with Python or C++ |
+| [Quine–McCluskey](src/quine_mccluskey.prompt) | Exact Boolean minimization with term, literal and lexicographic tie-breaks |
+| [Relay](src/relay.prompt) and [ECS](src/ecs.prompt) | Two couriers plan from one immutable world, then resolve collisions together |
+| [2048](src/2048.prompt) | A pure slide function, scripted randomness and a [Tk display](src/2048_ui.py) |
+
+Add `Uses: stl` to access [LinkedList](stl/linked_list.prompt),
+[Stack](stl/stack.prompt), [Deque](stl/deque.prompt), [Queue](stl/queue.prompt)
+and [BinarySearchTree](stl/binary_search_tree.prompt). All start empty and
+provide `size()` and `items()`. The tree is unbalanced and visits keys in
+ascending order. Each collection prompt demonstrates method calls with a
+concrete type and one expected result per call.
+
+```sh
+python3 -B generated/quine_mccluskey/python/quine_mccluskey.py 3 --ones 1 3 7 --dc 5 --details
+python3 -B generated/relay/python/relay.py --export relay.html
+python3 -B generated/2048/python/2048.py
+```
+
+The minimizer prints `C` because allowing row 5 completes the odd rows.
+Exact search can grow exponentially. See McCluskey's
+[Minimization of Boolean Functions](https://fab.cba.mit.edu/classes/862.22/notes/computation/McCluskey-1956.pdf)
+for the method.
+
+Open `relay.html` to play. Blue mirrors horizontal moves. Dock both
+couriers at once. Use **H** for a hint, **Z** to undo and **R** to restart.
+The ECS adapts [arakhmati/ecs](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/ecs/ecs.py)
 and its [movement test](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/unit_tests/test_ecs.py).
 The [movement system](https://github.com/arakhmati/rogue/blob/154fb6d3905339cb35b76ef98efd4672a36f8fdd/rogue/systems/movement_system.py)
-illustrates why component queries must include matching entities with extra
-components.
+illustrates component queries that tolerate extra components.
 
-### 2048
-
-```sh
-python promptc.py build src/2048.prompt
-python build/2048/python/2048.py
-```
-
-Play on a desktop with Tkinter. Move with arrows or WASD. Restart at any
-time or continue after reaching 2048. Rust and C++ builds launch the
-[shared Tk display](src/2048_ui.py) through Python. Each native engine owns
-the board, score, random placement and moves. Use its `--play` mode to send
-commands on standard input and receive JSON frames without a display.
-
-## Minimize a Boolean function
-
-```sh
-python promptc.py build src/quine_mccluskey.prompt
-python build/quine_mccluskey/python/quine_mccluskey.py 3 --ones 1 3 7 --dc 5 --details
-```
-
-Allowing row 5 completes the odd rows. The answer is `C`, the least
-significant bit. The exact search minimizes term count, then literal count,
-then the sorted mask tuple. The reference suite covers 7,171 cases. Search
-can grow exponentially. Native minterm numbers are unsigned
-64-bit integers. See E. J. McCluskey Jr.,
-[Minimization of Boolean Functions](https://fab.cba.mit.edu/classes/862.22/notes/computation/McCluskey-1956.pdf)
-(1956) for the method and the first two criteria.
+For 2048, use a desktop with Tkinter. Move with arrows or WASD. The
+Rust and C++ versions also use Python for display and input.

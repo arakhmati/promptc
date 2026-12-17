@@ -1,0 +1,43 @@
+Test: src/emberline.native.py
+  Behavior:
+    Read the parsed prompt from stdin and use the native executable supplied
+    as the first argument. For each step example pass --step, wind, row and
+    column on the command line. Send the heat matrix as space-separated rows
+    and compare the JSON output to the expected map.
+    Play the three scenarios with --level and one-based moves. Check the
+    names and winning scores of Pine Hollow, Fox River and Cinder Peak.
+    In Pine Hollow spend a drop and restart, then try a firebreak before
+    playing the solution. The score must reflect only the valid rescue moves.
+    In a separate session lose by spending five drops in the top left cell
+    of the default scenario. Allow ten seconds per invocation.
+  Examples:
+    Given:
+      heat: [[5,0,-1,9]]
+      wind: 2
+      row: 0
+      column: 3
+    Expect:
+      arguments: ["--step","2","0","3"]
+      stdin: "5 0 -1 9\n"
+      result: [[6,4,-1,2]]
+
+    Given:
+      level: 1
+      moves: ["1 1","r","1 2","2 3","5 4","4 3"]
+    Expect:
+      title: "Pine Hollow"
+      score: 350
+
+    Given:
+      level: 2
+      moves: ["4 3","7 6","6 7","4 6","5 6"]
+    Expect:
+      title: "Fox River"
+      score: 450
+
+    Given:
+      level: 3
+      moves: ["1 7","7 6","6 7","4 3","4 2","4 1"]
+    Expect:
+      title: "Cinder Peak"
+      score: 450

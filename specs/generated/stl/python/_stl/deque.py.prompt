@@ -1,0 +1,13 @@
+Source: generated/stl/python/_stl/deque.py
+  Behavior:
+    Implement stl/deque.prompt for the python instance. Wrap a private
+    collections.deque for constant-time operations at either end. Map front
+    and back to the left and right respectively. Empty reads and removals
+    yield None. Expose snapshots in front-to-back order.
+  Examples:
+    Given:
+      declaration: "Deque"
+      type: "Deque[text]"
+      calls: [["push_back", "B"], ["push_front", "A"], ["push_back", "C"], ["items"], ["pop_back"], ["pop_front"], ["front"], ["back"]]
+    Expect:
+      results: [null, null, null, ["A", "B", "C"], "C", "A", "B", "B"]

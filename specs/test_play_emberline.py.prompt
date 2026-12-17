@@ -1,0 +1,22 @@
+Test: test_play_emberline.py
+  Behavior:
+    Exercise the launcher without invoking a compiler or opening a browser.
+    Run a loopback server on an ephemeral port and check the exported
+    HTML, live backend list, Python turn and invalid requests. Test backend
+    selection independently of the local toolchains. Require unknown IDs,
+    repeated choices, invalid grids, firebreak targets and oversized requests
+    to fail while the next valid turn still works. Verify unavailable and
+    broken engines cannot dispatch a replacement Python turn.
+    Check that a missing or corrupt hybrid extension never loads Python's
+    wildfire implementation, even with a Python module beside the player.
+    Simulate a bad probe, timeout and malformed output, and verify that
+    default launch does no building. Use mocks for explicit builds and
+    check that the driver receives only the requested named instances.
+  Examples:
+    Given:
+      requests: ["/step?backend=missing","/step?backend=rust","/step"]
+      rust_available: false
+      move: {"heat":[[9]],"row":0,"column":0,"wind":0}
+    Expect:
+      statuses: [400,503,200]
+      final_heat: [[2]]

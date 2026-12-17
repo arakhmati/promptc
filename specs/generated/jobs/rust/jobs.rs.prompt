@@ -1,0 +1,25 @@
+Source: generated/jobs/rust/jobs.rs
+  Behavior:
+    Implement src/jobs.prompt as a Rust executable. Use Queue and
+    BinarySearchTree from the staged stl module. Expose a Scheduler
+    struct with a public pending field of type BinarySearchTree<i64,
+    Queue<String>>. Expose pub fn schedule(jobs: &[(i64, String)])
+    -> Vec<String>. Create a fresh scheduler each time.
+
+    For each borrowed priority and name, remove the existing queue from
+    the tree or construct a new one. Enqueue a clone of the name and
+    reinsert the owned queue at the same priority. Iterate pending.items()
+    in ascending key order and dequeue every name into a result vector
+    reserved for jobs.len() items. Preserve duplicates and arrival order.
+    In main parse alternating signed priorities and names from command-line
+    arguments. Print each scheduled name on its own line.
+  Examples:
+    Given:
+      arguments: ["2","send email","1","save","3","archive","2","print"]
+    Expect:
+      stdout: "save\nsend email\nprint\narchive\n"
+
+    Given:
+      arguments: []
+    Expect:
+      stdout: ""

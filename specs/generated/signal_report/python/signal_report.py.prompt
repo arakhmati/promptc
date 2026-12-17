@@ -1,0 +1,12 @@
+Source: generated/signal_report/python/signal_report.py
+  Behavior:
+    Implement src/signal_report.prompt for the python instance. Parse each
+    command-line argument as an integer. Call signal_ops.analyze with the
+    named samples argument and format fields in the order min, max,
+    variation, energy. Only main prints the line.
+  Examples:
+    Given:
+      declaration: "report"
+      samples: [-3, 1, 1, -2]
+    Expect:
+      result: "min=-3 max=1 variation=7 energy=15"

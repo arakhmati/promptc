@@ -4,10 +4,11 @@
   "functions": {
     "energy": {
       "inputs": {
-        "samples": "List[integer]"
+        "samples": "List[int16]"
       },
-      "returns": "integer",
-      "behavior": "Sum the squares of the samples exactly on the GPU. The C++ caller\nhandles empty channels and supplies at most 2147483647 signed 16-bit\nPCM samples, each stored in a signed 64-bit word.\n\nImplement the private C entry point signal_energy_cuda declared in\nsignal_ops.abi.h. It takes a read-only int64_t array, its size_t count\nand an int64_t output pointer. Allocate one device buffer for the\nsamples and one extra aligned 64-bit word. Copy the samples to the GPU\nand zero the extra word for the sum.\n\nLaunch 256 threads per block. Round the count up to whole blocks and\ncap the grid at 4096 blocks. Each thread starts at its global index,\nstrides by the total thread count and accumulates squares in an\nunsigned 64-bit integer. Lanes past the end contribute zero and\nparticipate in every reduction for their warp.\n\nWithin each 32-lane warp, sum by shuffling down at offsets 16, 8, 4,\n2 and 1. Lane zero writes its warp's sum to shared memory. Synchronize\nthe block. The first warp sums the eight partials with its remaining\nlanes set to zero. Its first lane adds the block sum to the device\ntotal with one 64-bit atomic addition.\n\nCheck allocation, transfers, initialization, launch and cleanup.\nCopy the sum back to the host and release the allocation on every\npath after allocation succeeds. On failure return the first CUDA\nerror string and leave the output untouched. On success write the\nresult through the output pointer and return a null pointer.",
+      "returns": "int64",
+      "behavior": "Return the exact sum of the squares of a nonempty channel of signed\n16-bit PCM samples. The caller handles empty channels and supplies at\nmost 2147483647 samples. Preserve every sample.",
+      "complexity": "Linear work in the number of samples.",
       "examples": [
         {
           "given": {
@@ -49,12 +50,16 @@
     }
   },
   "module": "library",
+  "package": "signal_report",
+  "visibility": {
+    "energy": "internal"
+  },
   "type_refs": {
-    "List[integer]": {
+    "List[int16]": {
       "name": "List",
       "arguments": [
         {
-          "name": "integer",
+          "name": "int16",
           "arguments": []
         }
       ]

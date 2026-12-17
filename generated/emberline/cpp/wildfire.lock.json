@@ -1,0 +1,43 @@
+{
+  "inputs": {
+    "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
+    "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
+    "target": "006e6ec6fb18beed279d503528ea6278ce0db91eb5c611a0e256f2e587e2aab5",
+    "file_prompts": {
+      "generated/emberline/cpp/wildfire.cpp": "24928c4fc55464aa4153335ea3e0d9ee36207f05f69c4998903a79c9535d9c26",
+      "generated/emberline/cpp/wildfire.hpp": "05c76a5d329865969f09dd6f5b92bec4637ca3ab86dc394bb6767cb4abdf6684"
+    },
+    "checks": "2dccd0b36004fb2af4dfc275149b9707e2ae541c2522d11d25eebdb079710a0b"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "wildfire.prompt",
+  "output": "wildfire.cpp",
+  "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
+  "output_sha256": "b4f25903971b1a2a4e81045f4e6e2f6a4d80fe94868dd099ee9ef85cacba6a7c",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "settings": {
+    "standard": "c++20",
+    "guidance": "",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "383c1ea5d527270e01b54e64cd6ba5c4427838a6d2f269db808e82bdf596ee48",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "implementation_sha256": {
+    "wildfire.cpp.prompt": "b32ea013fcab508435210dc41e2543d0e07922107ee4f19b1b1ce7f54cc18a90"
+  },
+  "project": "emberline",
+  "instance": "cpp",
+  "instance_sha256": "968c41b6ea25063148eb1e4af9b798e15f0b65f125491a5c68e8b932c06a8265",
+  "header": "wildfire.hpp",
+  "header_sha256": "923064da703ee10522c478b2e988c5e26e9b91110482c490e76b4737e2b6913c",
+  "support_sha256": {
+    "wildfire_test.cpp": "b88a12dbf3387afc8a402c080b285925bf4234c996128fdec75992a1891b8bef"
+  }
+}

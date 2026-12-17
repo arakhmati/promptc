@@ -92,7 +92,11 @@ class PromptCoverageTests(unittest.TestCase):
             "output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
         }
         lock = self.write(source.with_suffix(".lock.json"), json.dumps(record))
-        self.assertEqual(check_files(self.root), {source: Path("src/values.prompt")})
+        with self.assertRaisesRegex(ValueError, "Missing dedicated Source"):
+            check_files(self.root)
+        dedicated = Path(f"specs/{source.as_posix()}.prompt")
+        self.write(dedicated, SPEC.replace("Test:", "Source:").format(source=source.as_posix()))
+        self.assertEqual(check_files(self.root), {source: dedicated})
         for field in ("source", "output", "source_sha256", "output_sha256"):
             with self.subTest(field=field):
                 lock.write_text(json.dumps({**record, field: "wrong"}))
@@ -100,7 +104,7 @@ class PromptCoverageTests(unittest.TestCase):
                     check_files(self.root)
         lock.write_text(json.dumps(record))
         self.write(f"specs/{source.as_posix()}.prompt", SPEC.format(source=source.as_posix()))
-        with self.assertRaisesRegex(ValueError, "Duplicate"):
+        with self.assertRaisesRegex(ValueError, "Missing dedicated Source"):
             check_files(self.root)
 
     def test_binding_wrapper_must_match_the_configured_library(self):

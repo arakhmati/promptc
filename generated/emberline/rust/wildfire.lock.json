@@ -1,0 +1,36 @@
+{
+  "inputs": {
+    "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
+    "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
+    "target": "b18ad190a627d17846804556459f29628533d9920afa5deff3c187d9f7ebe082",
+    "file_prompts": {
+      "generated/emberline/rust/wildfire.rs": "9ad9604e902edb5e98ec30eff3751f82b55e43307440d3a702ce96be98533361"
+    },
+    "checks": "b9d2d74a7b8cffc42fc11b1bdb0a21580df8ea19c12738c25670ced3dcf17a0c"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "wildfire.prompt",
+  "output": "wildfire.rs",
+  "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
+  "output_sha256": "e55fe4417f65562c364bf92c85791174e0565a60d9d8cf310ef8bca8b11d8fdd",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "settings": {
+    "edition": "2021",
+    "guidance": ""
+  },
+  "contract_tests_sha256": "383c1ea5d527270e01b54e64cd6ba5c4427838a6d2f269db808e82bdf596ee48",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "emberline",
+  "instance": "rust",
+  "instance_sha256": "e51b7f0934ab5a0c41167c037cd6710f15ec030ed8791df52f850f33ef9d493f",
+  "support_sha256": {
+    "wildfire_test.rs": "859cbb39279b04ec067b290acad072e6141098573efaba98c8a7bc30ce8911de"
+  }
+}

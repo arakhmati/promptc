@@ -1,0 +1,22 @@
+Source: generated/similarity/accelerated/vectors.cpp
+  Behavior:
+    Provide the C++ implementation of src/vectors.prompt linked into the
+    accelerated Python instance. Include vectors.hpp and define vectors::dot
+    and vectors::add over const references to signed 64-bit integer vectors.
+    Keep Python conversion in the separate vectors.bind.cpp. Reject unequal
+    lengths with std::invalid_argument through a private helper. Use
+    std::inner_product with a signed 64-bit initial zero and std::transform
+    with std::plus for a fresh output vector.
+  Examples:
+    Given:
+      left: [-1,0,2]
+      right: [2,-2,1]
+    Expect:
+      dot: 0
+      add: [1,-2,3]
+
+    Given:
+      left: [1]
+      right: []
+    Expect:
+      exception: "std::invalid_argument"

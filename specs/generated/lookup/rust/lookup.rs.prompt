@@ -1,0 +1,23 @@
+Source: generated/lookup/rust/lookup.rs
+  Behavior:
+    Implement src/lookup.prompt as a Rust program. Expose the public
+    generic enum Lookup<Value> with a Found(Value) payload and a unit
+    Missing case. Define pub fn lookup(values: &[i64], index: i64) ->
+    Lookup<i64>. Convert the signed index to usize with try_from and
+    use slice.get for bounds checking. Return Found with the copied
+    value when present and Missing on either failed operation.
+
+    Read a comma-separated vector and an index from the first two
+    command-line arguments. Accept an empty string for the empty vector.
+    Match the returned enum and print a single JSON object on one line.
+    A present zero is a Found value. Missing has a null payload.
+  Examples:
+    Given:
+      arguments: ["8,0,5","1"]
+    Expect:
+      stdout: "{\"Found\": 0}\n"
+
+    Given:
+      arguments: ["8,0,5","-1"]
+    Expect:
+      stdout: "{\"Missing\": null}\n"

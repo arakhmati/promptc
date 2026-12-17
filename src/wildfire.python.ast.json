@@ -1,0 +1,14 @@
+{
+  "implementation": "wildfire",
+  "target": "python",
+  "functions": {
+    "forecast": {
+      "strategy": "Keep a scalar stencil for small maps and an optional NumPy stencil\nfor large maps. The fast path counts shifted burning masks with a\nzero border. Use an independent output array for simultaneous updates.\nBoth paths accept and return ordinary nested lists of integers.",
+      "configuration": {
+        "_KERNEL": "auto",
+        "_TILE_ROWS": 32
+      },
+      "optimization": "Process row tiles with a one-cell halo. The tile size and kernel\nselection can be measured independently on the same maps."
+    }
+  }
+}

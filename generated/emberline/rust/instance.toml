@@ -1,0 +1,5 @@
+[instance]
+target = "rust"
+
+[targets.rust]
+edition = "2021"

@@ -9,9 +9,15 @@ Script: promptc_bindings.py
     Derive the Python interface from the public library declarations.
     Preserve the library AST and apply aliases and positional restrictions
     to the interface seen by callers. Require each selected name to exist.
-    Map scalar types, nested lists, tuples, maps, pairs, optionals and
-    selected classes to C++. Reject unsupported declarations and types
-    before invoking the compiler.
+    Map scalar types, nested lists, buffers, tuples, maps, pairs,
+    optionals and selected classes to C++. Use the shared scalar table
+    for fixed-width integers and floating-point carriers. Translate each
+    numeric Tensor axis into a std::vector. Include <cstdint> for the
+    integer types. Each dimension must be a positive integer or a
+    parameter of this function. Allow generic functions only if every
+    parameter is used solely for tensor dimensions. Pass the nested
+    vectors directly to the C++ function without template arguments.
+    Reject unsupported declarations and types before invoking the compiler.
 
     Render a deterministic pybind11 wrapper that includes the module's
     header. Bind class constructors and writable fields, publish constants
@@ -43,3 +49,14 @@ Script: promptc_bindings.py
     Expect:
       accepted: false
       diagnostic_contains: "vectors.check_size"
+
+    Given:
+      library: "wildfire"
+      selected_function: "forecast"
+      parameters: ["H","W"]
+      inputs: {"heat":"Tensor[int32, H, W]","wind":"integer"}
+      returns: "Tensor[int32, H, W]"
+    Expect:
+      input_types: ["std::vector<std::vector<std::int32_t>>","std::int64_t"]
+      return_type: "std::vector<std::vector<std::int32_t>>"
+      native_call: "::wildfire::forecast(a0, a1)"

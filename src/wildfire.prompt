@@ -1,0 +1,38 @@
+Module: library
+Package: emberline
+
+Public Pure Function forecast[H, W]:
+  Inputs:
+    heat: Tensor[int32, H, W]
+    wind: integer
+  Returns: Tensor[int32, H, W]
+  Behavior:
+    Advance one turn from a single snapshot of the map. Rows run south and
+    columns run east. Heat ranges from zero to nine. Water and stone have
+    value -1 and stay unchanged. No fire enters through the map boundary.
+
+    A cell at four or above gains one heat. A cooler cell loses one down
+    to zero. Add two for each orthogonal neighbor whose original heat is
+    five or higher. A burning neighbor directly upwind contributes another
+    two. Wind blows toward north, east, south or west for 1, 2, 3 or 4.
+    Zero means calm. Cap the result at nine. Preserve the input tensor.
+  Complexity:
+    Linear work in the number of cells.
+  Examples:
+    Given:
+      heat: [[0,0,0],[0,6,0],[0,0,-1]]
+      wind: 2
+    Expect:
+      result: [[0,2,0],[2,7,4],[0,2,-1]]
+
+    Given:
+      heat: [[9,4,3,-1],[5,0,1,5]]
+      wind: 0
+    Expect:
+      result: [[9,7,2,-1],[8,2,2,6]]
+
+    Given:
+      heat: [[-1],[4],[2]]
+      wind: 1
+    Expect:
+      result: [[-1],[5],[1]]

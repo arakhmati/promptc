@@ -1,0 +1,6 @@
+Binding wildfire:
+  Description: Forecast one turn of fire spread on a rectangular map.
+  Functions:
+    forecast
+  Arguments: named
+  Release GIL: forecast

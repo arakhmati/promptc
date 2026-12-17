@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "4c1bbbf36f89e5c0d6111867e02a98c6bbf9e230ecc9df442fbfdf835a3d8893",
+    "behavior": "f013798d33b69fa03a6cf5e912e4d3c411e71ff51beddc7105dd05f997c04dbe",
+    "examples": "10863bd62432e68d5da2c80ab47b901252b175bd3558d0e1c16c8b526135eca8",
+    "target": "149778394d3b09c5f6797f680dfe93d6ae0d0b494e9cbb7995cb2c2d2982c943",
+    "file_prompts": {
+      "generated/signal_report/hybrid/extrema.c": "26684c5cb2b80d34725a8954b6faee9e0f7e5ff62fba2a8f0c375a85e98480fe",
+      "generated/signal_report/hybrid/signal_ops.abi.h": "0507bced7c442eabc4a6408d24af24816145f1b4eca9086b7143487a77d1ff45"
+    },
+    "checks": "0e6ac4e334ff899d8839eb44ac448d68f186951a2edef2c291de6fa77a12b662"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C",
   "source": "extrema.prompt",
   "output": "extrema.c",
-  "source_sha256": "4fb38ddd684a49ecc7f7abeb261dd5db9e2f3fbe83746ca01a6238c707b3a318",
+  "source_sha256": "79cc1fb863d84109d8ae1274d2e260a5c1991cad6b2708af70a73c212b0b32f4",
   "output_sha256": "63dfd07a03beb70e38f08364132a1b7bd16d15568a373fc40d8b8d136ea04e4b",
-  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
   "settings": {
     "language": "c",
     "standard": "c11"

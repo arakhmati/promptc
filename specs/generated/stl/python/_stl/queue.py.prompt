@@ -1,0 +1,13 @@
+Source: generated/stl/python/_stl/queue.py
+  Behavior:
+    Implement stl/queue.prompt for the python instance. Wrap
+    collections.deque in a generic class. Enqueue on the right and dequeue
+    on the left. Return None when empty. Inspect the front without removal
+    and copy elements for items.
+  Examples:
+    Given:
+      declaration: "Queue"
+      type: "Queue[text]"
+      calls: [["enqueue", "Ada"], ["enqueue", "Max"], ["dequeue"], ["front"], ["size"]]
+    Expect:
+      results: [null, null, "Ada", "Max", 1]

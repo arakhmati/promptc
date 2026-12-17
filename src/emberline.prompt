@@ -1,0 +1,110 @@
+Package: emberline
+Uses:
+  emberline.wildfire: forecast
+Requires: files, browser
+
+Public Pure Function step[H, W]:
+  Inputs:
+    heat: Tensor[int32, H, W]
+    wind: integer
+    row: integer
+    column: integer
+  Returns: Tensor[int32, H, W]
+  Behavior:
+    Spend one water drop at the chosen cell on a nonempty rectangular map.
+    Count rows from zero southward and columns from zero eastward. Each cell
+    has heat from zero to nine, or -1 for a firebreak. Aim at any cell other
+    than a firebreak. Wind zero means calm, and 1, 2, 3, 4 blow toward the
+    north, east, south and west respectively.
+
+    On a fresh copy, reduce the target by six and each of its four orthogonal
+    neighbors by three. Stop at zero, leave firebreaks untouched and ignore
+    neighbors outside the map. Call wildfire.forecast once on the cooled map
+    with the given wind and return its entire result. Preserve the input.
+  Complexity:
+    Linear work and space in the number of cells.
+  Examples:
+    Given:
+      heat: [[9]]
+      wind: 0
+      row: 0
+      column: 0
+    Expect:
+      result: [[2]]
+
+    Given:
+      heat: [[-1,8,2],[5,7,4],[0,5,0]]
+      wind: 0
+      row: 1
+      column: 1
+    Expect:
+      result: [[-1,6,3],[1,2,0],[0,1,0]]
+
+    Given:
+      heat: [[5,0,-1,9]]
+      wind: 2
+      row: 0
+      column: 3
+    Expect:
+      result: [[6,4,-1,2]]
+
+    Given:
+      heat: [[0,0,3],[0,5,0],[0,-1,4]]
+      wind: 1
+      row: 2
+      column: 2
+    Expect:
+      result: [[0,4,2],[2,6,2],[0,-1,0]]
+
+    Given:
+      heat: [[5,4,6,7],[2,9,1,-1]]
+      wind: 4
+      row: 0
+      column: 0
+    Expect:
+      result: [[0,6,9,9],[4,9,4,-1]]
+
+    Given:
+      heat: [[8,4],[9,7],[6,-1]]
+      wind: 3
+      row: 2
+      column: 0
+    Expect:
+      result: [[9,9],[9,9],[4,-1]]
+
+Public Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Play Emberline. Keep every home below five heat until all cells are
+    below four. Every valid drop advances the map once using step. Lose if a
+    home reaches five or if fire remains after the last drop. A win earns
+    100 points per home plus 25 per unused drop. A loss earns zero.
+
+    These are the three scenarios in order. Each line gives the name, wind,
+    drops and seven rows. A dot is grass, H is a home, ~ is a firebreak
+    and digits give starting heat. Grass and homes start at zero.
+
+    Pine Hollow  east   5  .~..... ~~65..~ ~.4..~~ ~....H~ ..46... H...H.. .......
+    Fox River    north  7  .H..~.. ....~~H .....~. ~45..5. ~~...4. ..~.H.. H.~..46
+    Cinder Peak  west   8  ..~..46 H.~~..4 ....~.. .45.~.H H..~~.. ...~.44 ..H..45
+
+    All hosts accept --step WIND ROW COLUMN with zero-based coordinates.
+    Read a rectangular heat map from standard input, one row of space-separated
+    integers per line. Print just the updated map as a JSON array of arrays.
+
+    In Python, read emberline.template.html and emberline.js from beside the
+    program or from the workspace src directory. Replace the single script
+    tag referencing emberline.js with its contents inside an inline script.
+    Serve this page on the loopback address and open /?live=1 in a browser.
+    Print the URL. Support --no-browser and --port PORT,
+    choosing an available port by default. POST /step accepts a JSON object
+    with the four inputs of step and returns a JSON object with the updated
+    heat. Report invalid moves as HTTP 400 and keep the session playable.
+    With --export FILE copy the self-contained page for offline play and exit.
+
+    In C++ and Rust play in the terminal. Start in Pine Hollow or select
+    a scenario with --level 1, 2 or 3. Display the map, home locations,
+    wind and remaining drops each turn. Enter a one-based row and column
+    to drop water, r to restart or q to quit. Invalid targets cost no water.
+    Show the final map, outcome and score before exiting.

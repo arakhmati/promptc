@@ -1,0 +1,29 @@
+Test: src/emberline.rules.py
+  Behavior:
+    Import the Python candidate from its own directory. Run step on fresh
+    copies of each prompt example and verify its output and input preservation.
+    Exercise --step with a single row and an east wind. Compare the offline
+    --export file byte for byte with emberline.template.html after replacing
+    the single reference to emberline.js with its nonempty inline script.
+    Start the candidate on an available loopback port without opening a browser.
+    Request /?live=1 at the printed URL and compare the page with the export.
+    Send a drop onto a firebreak and expect HTTP 400. Then send every example
+    to POST /step and check HTTP 200 and the exact heat map in each response.
+    Close the HTTP connection and stop the server even after a failure.
+  Examples:
+    Given:
+      arguments: ["--step","2","0","3"]
+      stdin: "5 0 -1 9\n"
+    Expect:
+      result: [[6,4,-1,2]]
+
+    Given:
+      request: {"heat":[[-1]],"wind":0,"row":0,"column":0}
+    Expect:
+      status: 400
+
+    Given:
+      request: {"heat":[[9]],"wind":0,"row":0,"column":0}
+    Expect:
+      status: 200
+      response: {"heat":[[2]]}

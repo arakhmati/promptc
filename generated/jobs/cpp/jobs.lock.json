@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "5483eec20adde16c8bcdbac7696e919b515e2acaed810bbf3f1ce55f2f1aa047",
+    "behavior": "76f83553c607e4164a7451196a67c26226c078cc9d9e208bef6aca7ac9657dd3",
+    "examples": "b2a66ee85c3a63339b46b913d186dd17d40f564ec4d005ffd84e61f3e173d857",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/jobs/cpp/jobs.cpp": "ecea0ab131f815ba7dd085605c84df90d332cc1d829b5dc8a2f1318ef44d8090",
+      "generated/jobs/cpp/jobs.hpp": "cd83cb45e349eca1c0153d6934ed076bbb6beaae3b2e72d66bd0663598a97d79"
+    },
+    "checks": "65b76ca3c9771d5e3c3a0aecc70e021d2f63c343f25952466025eb8a62581bc2"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "jobs.prompt",
   "output": "jobs.cpp",
   "source_sha256": "2e35fac4119569327e18ac7387edd3f47a156656fc49d464c35f06f316319333",
   "output_sha256": "8f547e3b0d5b078e779e793d2fc055583536c2db7d189cca2ef91ab01f779aeb",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -24,6 +35,6 @@
   "header": "jobs.hpp",
   "header_sha256": "c6157e90d89cabfff3aa8c405ddde0004f3a3b476d05ebe52039b510e7d1c61b",
   "dependency_locks_sha256": {
-    "stl": "e8cbf199a01d4805876694c50ed6d33e190b60a49b279da84c5b089dad316bd4"
+    "stl": "12a6408dfe4f57dc7b50e3068e84d53783f7e503fc2683b35568f36c6b635fc5"
   }
 }

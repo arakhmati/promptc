@@ -1,0 +1,32 @@
+Source: generated/emberline/hybrid/fire_grid.cu
+  Behavior:
+    Implement src/fire_grid.prompt in CUDA C++17 using the strategy in
+    src/fire_grid.cuda.prompt. Include wildfire.abi.h and cuda_runtime.h.
+    Define extern "C" const char* ember_forecast(const int32_t* heat,
+    size_t height, size_t width, int64_t wind, int32_t* next). Use caller
+    owned row-major host arrays. Keep device helpers private.
+
+    Check for empty or overflowing dimensions before sizing the buffers.
+    Round width and height up to blocks of 16 by 16. Reject more than
+    2147483647 block columns or 65535 block rows. Allocate two disjoint
+    grids in one cudaMalloc call. Upload the input. Run one thread per
+    cell, with adjacent x coordinates reading consecutive columns. Return
+    immediately outside the grid. Write -1 for a firebreak.
+
+    Read all neighbors from the original grid. Increase values at least
+    four by one and cool smaller values by one to a floor of zero. Add
+    two per orthogonal neighbor at least five. Add an extra two from the
+    south, west, north or east for wind 1, 2, 3 or 4 respectively. Skip
+    neighbors outside the map, cap heat at nine and write the output grid.
+    Check the launch and download the completed grid. Free the allocation
+    after every successful allocation. Return the earliest error as a
+    borrowed string, or a null pointer on success.
+  Examples:
+    Given:
+      height: 3
+      width: 3
+      heat: [0,0,0,0,6,0,0,0,-1]
+      wind: 2
+    Expect:
+      next: [0,2,0,2,7,4,0,2,-1]
+      error: null

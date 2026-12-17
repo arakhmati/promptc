@@ -1,0 +1,14 @@
+Source: generated/stl/python/_stl/binary_search_tree.py
+  Behavior:
+    Implement stl/binary_search_tree.prompt for the python instance. Use a
+    private slotted dataclass for each node with left and right links.
+    Constrain the key to support ordering and keep the value generic.
+    Support updating, finding and removing by key. Traverse the nodes in
+    sorted order without changing the tree.
+  Examples:
+    Given:
+      declaration: "BinarySearchTree"
+      type: "BinarySearchTree[integer, text]"
+      calls: [["insert", 2, "b"], ["insert", 1, "a"], ["insert", 3, "c"], ["remove", 2], ["items"], ["get", 2]]
+    Expect:
+      results: [null, null, null, "b", [[1, "a"], [3, "c"]], null]

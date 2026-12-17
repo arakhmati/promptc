@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "aee255a74106a21d8ef296e8f5137be3b2bb6064171e89db9e5e55db4d0ed81a",
+    "behavior": "6dd00d2e01cab395d25e821510972cc5c144e01457e06221df9d064969fee865",
+    "examples": "ddc46693f8a1d29b556da748a096e82c2cc7bc005a48b84d14481ecc00b543e4",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/similarity/rust/similarity.rs": "83abfd4bfc6f83b22eb15f2b8c4262eeec8b71ffee849a053539a2739258cc61"
+    },
+    "checks": "756de777a10b6f9c64a3b9573a7f6ba0a85e2847d93a564550bf34c5988735fa"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "similarity.prompt",
   "output": "similarity.rs",
   "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
   "output_sha256": "88aab14a792ec155c56363326c5aa6bbbaced1921aefab8bc6dde8ff99e1276a",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -21,6 +31,6 @@
   "instance": "rust",
   "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
   "dependency_locks_sha256": {
-    "vectors": "9b5b00988131f7db694fd6d49cedeada676082fe0e93459f2db1c69799ff9afd"
+    "vectors": "e21127fd5441ffa1d095127a3a27e4204b61e8d8861abee3deadfc7880ca546c"
   }
 }
