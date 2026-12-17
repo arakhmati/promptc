@@ -1,0 +1,61 @@
+{
+  "functions": {
+    "compute_influence": {
+      "signature": "c5e2c068b850771682323b3e46aca977d344b8fe9f129faf9ddec66a9da50fa4",
+      "behavior": "6c7ee59396b66a7b622be0df890859e807026e94f983d38b0042afc7e692c0a1",
+      "examples": "9641eabf735f3fb0a8a44f48d2b19b9aeb99142bab0b5cd571b6380b0d98fcd7",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c735f13df4116a31507af0476b5d8aa81ac7964d249b9924967694ee304a02c6",
+      "implementation": "6f54da9319b60201f4e9e22c5746b6876cfbc5136af01b205e215e288b7085ad",
+      "scope": "function"
+    },
+    "advance": {
+      "signature": "f35b51f4131ee57d866e63acedd1f7ec44e51b889f039d63df0eaa426bcbd1fc",
+      "behavior": "6bab687862b7b7bab7ffb0eeb51850e0ddac76acc26b8b5e1d811f2e62960f6a",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "cf958c97dfe3ba24429d485f92e178d0b75af585775598f55405084a9eacb08c",
+      "implementation": "a74036735880cf26d81c361b8dea4dbb3d22caf9e636ff6ad1841904475fc4a1",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "package": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "behavior": "4f1555338c19f4782d497bf8ea3e14b010db547cbe868be89e964121e0f471ff",
+    "examples": "82f7ef5be4aa3d6e19395ee1338e877dc046c3e7d30ea047bf7cdd68e0aaf299",
+    "target": "b18ad190a627d17846804556459f29628533d9920afa5deff3c187d9f7ebe082",
+    "file_prompts": {
+      "generated/tidelock/rust/battle.rs": "a4304d99f8b09a93911568b4da49763a620b94a20c46473138e02a4404b62011"
+    },
+    "checks": "36bcf6d461eb7776403b17775fbde9763a492d725ad70c5fc27626cf3818501a"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "battle.prompt",
+  "output": "battle.rs",
+  "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
+  "output_sha256": "102f9d4e1cb0b581f5e060849974875e2b95dfdaed5bde321b71d6a357386d9b",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "settings": {
+    "edition": "2021",
+    "guidance": ""
+  },
+  "contract_tests_sha256": "03be900ec72e30fc16ca8962571a434da861bfffff2c9272ee25d1bcd025b16e",
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "rust",
+  "instance_sha256": "fc3b90a881df4f98ced307a6e8dbd4c3c427d1c47ef2f16d7d9e913b93554d4c",
+  "support_sha256": {
+    "battle_test.rs": "952cde2a1469412c22e58b8c8345e38e6aded997cea4eaad81343406cbd84b2a",
+    "battle.rules.py": "da052b0c2d81351caa09839506d490d647764f0e4f289b5144f926bf8f833c81"
+  }
+}

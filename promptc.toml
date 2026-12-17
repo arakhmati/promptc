@@ -29,3 +29,7 @@ private = ["extrema", "variation", "energy"]
 [projects.emberline]
 modules = ["emberline", "wildfire"]
 private = ["fire_grid"]
+
+[projects.tidelock]
+modules = ["battle", "tidelock"]
+private = ["damage", "pack_unit", "pressure"]

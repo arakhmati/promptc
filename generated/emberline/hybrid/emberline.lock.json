@@ -1,5 +1,29 @@
 {
+  "functions": {
+    "step": {
+      "signature": "968801aa1d2fe2d4778569b78e75a24e0319a5794e6830384d1076928803f0f6",
+      "behavior": "788cb514faa3061e95bd2441c7da196bcb88879420658d115932a6f117c290ef",
+      "examples": "dbf233a71eb9136e23a6e83a382f360cec9a04c7641016fa369c84a09f38f6a5",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "abeef3cd9353ff514743207110b70a2f0107849915f173fccecbeb4a7cb2b7cd",
+      "implementation": "3fee64f74aa41d0792f982079268eee641253791ec5f264f97b27c58515f37bb",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "0f49ab776f94ec11b5300e41134292ba82989a3e06c19e41d436b1b9678ddaf1",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "da774ca807c643f0692ba4283227ad65f4ecf90c5ee628a051fb26cc0e5b4476",
+      "implementation": "d622283448199f7fd5d12199dbb357b02cbf92e4e9e846835f9e215f85968bad",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
+    "package": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
     "behavior": "f7e8ac1b50b8e30a27bc177197f6ee4dbe4313d1be0abbe3653f588a167069eb",
     "examples": "ed60568e541e16943264cb54e6a385bd919e148200dbf30f3f128ebe4dd10388",
@@ -9,14 +33,14 @@
     },
     "checks": "707bd6bb3969409e4f25b0fc9e7cce1eaa3bd2a759b181b6777435127ad18806"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "emberline.prompt",
   "output": "emberline.py",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "cb8cd7026d6bb1b2e2f887df06d774432af406ce2105ee3c2f4757efb2ba4e71",
-  "compiler_sha256": "125eccb9cacbe37c953bbc9154b1fb385e656ae893a3e6e0478bb705a4cf929a",
+  "compiler_sha256": "6b7858149fefcb2a12307b66c7094957a9e3fce891d063ecac8cc8ddebbcee56",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -35,7 +59,7 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "d082679d4274a71d7be9a9be7e0ecec3bd8c5dca0313e2dc83847fe6aa0ae5a5"
+    "wildfire": "c69d922de94b5d2e0e547f9f493a243b1972648c13973d5da381379394197b26"
   },
   "bindings": {
     "wildfire": {

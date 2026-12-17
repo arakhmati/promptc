@@ -1,0 +1,56 @@
+{
+  "functions": {
+    "damage": {
+      "signature": "ecc4b23c24402b6ee747f40b57d174a156388416fdbc39c4315af903ef38da35",
+      "behavior": "2b0a346ca20a37d2374bf8bcdef00de221e516fd507f474a31cdbbce8b9a8fbf",
+      "examples": "a006b7a32f3cb16c453a6b13566aad3180bb11e0786901414aec347211fe65b9",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "35909d7bbb89e998a0d11d5e17495e09615a926d243f7ca03f82cadce48b8cb1",
+      "implementation": "79e83fc5a468f8f57c1799b8d2e0917cc3538cb5da0171f7b00760bd17d51c44",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "1fe4471c080d233421792e2ab9b68a3f7c713a2590c800130ead19fac02cc7cd",
+    "package": "34d2cf33c468601985627f2e4a8d698b04698c10434d8d3d7742ced57b19e0d1",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "34d2cf33c468601985627f2e4a8d698b04698c10434d8d3d7742ced57b19e0d1",
+    "behavior": "3c5fa9c4f975683a6515f8cbb2d881e842f6b5c62d6629fcf160609c1aa279d1",
+    "examples": "c969f985510288786ad7034ab72f95787dbd8b0a75a2eab3495c886811e42a4c",
+    "target": "1dedb649ad6bb5d5c07a68518e82ea09d7e8484025db351a44df8ee38a57d522",
+    "file_prompts": {
+      "generated/tidelock/hybrid/damage.rs": "dcf1ea40384f131ee95bbb5d7218b1ff274e1219f1c59e217f1525e9633f010c",
+      "generated/tidelock/hybrid/battle.abi.h": "d30c6f8ba6bbbb045a237c6d571ccd44f7ae569840af44ef0a5cd2a2c530417b"
+    },
+    "checks": "278e305a6ed32dc9eafaa7de0d774fa6d47f57827028d81d994df936ed5b17c5"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "damage.prompt",
+  "output": "damage.rs",
+  "source_sha256": "ebe1ca1f06939ce567439be828922481bb0e0db9318e89126eb4783a4e9a9ee4",
+  "output_sha256": "ca7fdbbf644778759c7bc771d745fc371329e6dd5d1b4f3edfff775f37fef4a6",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
+  "settings": {
+    "language": "rust",
+    "edition": "2021",
+    "guidance": ""
+  },
+  "contract_tests_sha256": null,
+  "example_count": 4,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "hybrid",
+  "instance_sha256": "239456f93efaf9693c800b4ab4e753d2f96d854d3c65e20761692f5883bab9c2",
+  "abi_header": "battle.abi.h",
+  "abi_header_sha256": "047adff0a51e97aad47488150ba0b124926095744aaeea762e4f0dc02ee00cd3",
+  "symbol": "tide_damage",
+  "support_sha256": {
+    "damage_test.cpp": "3d3d549e3856b77f459c536751b79d487a6067489069e691a24414106c1eb7f6"
+  }
+}

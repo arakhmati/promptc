@@ -1,0 +1,11 @@
+Test: src/battle_test.cpp
+  Behavior:
+    Run both tensor examples through the battle library and confirm a
+    one-tick move assigns all groups to the center. Exit with failure
+    on a mismatch and print a short success marker otherwise.
+  Examples:
+    Given:
+      steps: 1
+      orders: [3,24,16]
+    Expect:
+      stdout: "ok"

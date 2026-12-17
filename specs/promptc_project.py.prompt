@@ -1,5 +1,8 @@
 Script: promptc_project.py
   Behavior:
+    A Rust module explicitly listed as private can expose its single
+    entry through a C ABI edge to a C++ caller. Use .rs for both native
+    objects and ordinary portable Rust modules.
     Walk upward from a source file to find the nearest promptc.toml.
     Resolve each module to one workspace project and distinguish its
     public modules from private implementations. Keep the configuration
@@ -19,6 +22,9 @@ Script: promptc_project.py
     For public modules, selecting all targets visits the single-language
     instances. For private modules, select only instances providing that
     module. Resolve sibling dependencies and the local or bundled STL.
+    Resolve declared package names through the verified package lock.
+    Keep the workspace dependency declarations when selecting an instance.
+    Reject a package that shadows a sibling module.
     Validate versions, capabilities and native settings. Keep generated
     sources, locks and build outputs scoped to their instance. Nest STL
     implementation modules in _stl to avoid shadowing standard imports.

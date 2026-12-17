@@ -1,0 +1,24 @@
+Asset: src/tidelock.template.html
+  Behavior:
+    Design the Tidelock strategy game as a dark naval chart table. Keep a
+    large 3 to 2 map beside the fleet controls on desktop. Put the controls
+    below the map on narrow portrait screens. A player can direct any of
+    three squadrons, or all three, and see who controls each relay, both
+    scores, time, the 450 point goal and the current order. Include a guide,
+    play and pause, speed, restart, a results dialog, replay and an influence
+    overlay. Give the play area keyboard focus and label the controls.
+    Include the styles and original vector icons locally. Load tidelock.js
+    with one ordinary script element so an export can inline it.
+  Examples:
+    Given:
+      width: 1280
+      height: 800
+    Expect:
+      arrangement: "Map left and fleet controls right"
+      script: "tidelock.js"
+    Given:
+      width: 390
+      height: 844
+    Expect:
+      arrangement: "Map above fleet controls"
+      play_area_ratio: "3:2"

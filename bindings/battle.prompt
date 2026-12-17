@@ -1,0 +1,6 @@
+Binding battle:
+  Description: Advance Tidelock with the native simulation.
+  Functions:
+    advance
+  Arguments: named
+  Release GIL: advance

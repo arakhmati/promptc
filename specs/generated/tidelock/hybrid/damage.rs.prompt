@@ -1,0 +1,13 @@
+Source: generated/tidelock/hybrid/damage.rs
+  Behavior:
+    Use no_std Rust 2021 to provide tide_damage for battle.abi.h.
+    Return one if enemy strength is positive and either matches or exceeds
+    friendly strength or tick is divisible by three. Otherwise return
+    zero.
+  Examples:
+    Given:
+      friendly: 5
+      enemy: 2
+      tick: 3
+    Expect:
+      result: 1

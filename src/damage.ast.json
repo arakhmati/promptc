@@ -1,0 +1,63 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "damage": {
+      "inputs": {
+        "friendly": "int64",
+        "enemy": "int64",
+        "tick": "int64"
+      },
+      "returns": "int64",
+      "behavior": "Return one if enemy strength is positive and either matches or\nexceeds friendly strength or tick is divisible by three. Otherwise\nreturn zero.",
+      "examples": [
+        {
+          "given": {
+            "friendly": 5,
+            "enemy": 2,
+            "tick": 3
+          },
+          "expect": {
+            "result": 1
+          }
+        },
+        {
+          "given": {
+            "friendly": 6,
+            "enemy": 3,
+            "tick": 1
+          },
+          "expect": {
+            "result": 0
+          }
+        },
+        {
+          "given": {
+            "friendly": 2,
+            "enemy": 3,
+            "tick": 1
+          },
+          "expect": {
+            "result": 1
+          }
+        },
+        {
+          "given": {
+            "friendly": 0,
+            "enemy": 0,
+            "tick": 0
+          },
+          "expect": {
+            "result": 0
+          }
+        }
+      ],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "package": "tidelock",
+  "visibility": {
+    "damage": "internal"
+  }
+}

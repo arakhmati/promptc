@@ -1,0 +1,11 @@
+Source: generated/tidelock/hybrid/tidelock.py
+  Behavior:
+    Read one frame request from standard input according to tidelock.prompt.
+    Delegate to the bound C++ battle library. Print a compact JSON array
+    and keep any implementation imports private.
+  Examples:
+    Given:
+      stdin: "0 0"
+    Expect:
+      words: 922
+      prefix: [0,-1,0,0]

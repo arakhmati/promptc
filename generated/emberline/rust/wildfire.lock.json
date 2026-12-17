@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "forecast": {
+      "signature": "693eafa0963d37e67fdd4e7877a12d064a4a4bb3524aaaacb5e68a65d7b38da8",
+      "behavior": "3c28a701ca8393ce8134807040b7e778d00b983b9fb3eb8bfb69051fab64898a",
+      "examples": "d885d4e147f1a1e57846dcd09b2b480634c390e7c103317b2b8d573e5fd31e1b",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "94b31cde4d90426c617ba822672615e7102cb9a78fff7a6cd40e968f11725653",
+      "implementation": "dca14d0b19b1fc6f5f536e10e7e34814dea7d7f704dbb2d0911a936c0fbf380f",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "package": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
     "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
     "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
@@ -9,14 +24,14 @@
     },
     "checks": "b9d2d74a7b8cffc42fc11b1bdb0a21580df8ea19c12738c25670ced3dcf17a0c"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Rust",
   "source": "wildfire.prompt",
   "output": "wildfire.rs",
   "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
   "output_sha256": "e55fe4417f65562c364bf92c85791174e0565a60d9d8cf310ef8bca8b11d8fdd",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "edition": "2021",
     "guidance": ""

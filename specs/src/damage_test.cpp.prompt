@@ -1,0 +1,11 @@
+Test: src/damage_test.cpp
+  Behavior:
+    Read 3 signed integers in declaration order and call tide_damage
+    from battle.abi.h. Print just its numeric result.
+  Examples:
+    Given:
+      friendly: 5
+      enemy: 2
+      tick: 3
+    Expect:
+      result: 1

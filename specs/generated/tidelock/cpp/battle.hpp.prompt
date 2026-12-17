@@ -1,0 +1,14 @@
+Header: generated/tidelock/cpp/battle.hpp
+  Behavior:
+    Declare exactly advance and compute_influence in namespace battle.
+    Use std::int64_t for scalar values and nested standard vectors for each
+    dimension. Pass frame, orders and steps in that order by value and
+    return the complete updated frame. Accept rectangular terrain and a
+    matrix of team, x, y rows by value. Return the two influence planes
+    in team, row, column order. Keep all implementation details private.
+  Examples:
+    Given:
+      terrain: [[0,1,2]]
+      units: [[0,0,0]]
+    Expect:
+      result: [[[4,1,0]],[[0,0,0]]]

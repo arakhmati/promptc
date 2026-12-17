@@ -1,0 +1,22 @@
+Test: test_effects.py
+  Behavior:
+    Parse functions, methods and traits with generic parameters, mutation
+    paths, effects and ownership. Check target spellings, purity conflicts,
+    read-only properties, package visibility, generic method conformance,
+    trait re-exports, Python and native declarations, and invalid syntax.
+    Exercise the Python checker and example runner with valid updates and
+    undeclared writes, aliases, transfers, console I/O and file effects.
+    Preserve the AST of ordinary declarations.
+  Examples:
+    Given:
+      trait: "Reader[integer]"
+      required: "Pure read() -> integer"
+      supplied: "read() -> integer"
+    Expect:
+      accepted: false
+
+    Given:
+      modifies: ["player.health"]
+      assignment: "player.health -= amount"
+    Expect:
+      accepted: true

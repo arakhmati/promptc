@@ -1,5 +1,47 @@
 {
+  "functions": {
+    "prime_implicants": {
+      "signature": "5f1e2cb8393eb42a978783e441d4017f5ed9852709e46a848469b155e564a05e",
+      "behavior": "bc4c09cc1ef2478cafde5edbf0cf4d06237ad833613558d9a27a76562ae618b9",
+      "examples": "6065fce5ec9dcbddd7ef406a39f802f764b890e672161aa52db018215951f94c",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c2bf7574e3c516755aef514335ecad3dc6bfbbe64bb5a33c302205de01a8b470",
+      "implementation": "522198e34c85e189535a0deb8886f739b7b44d966ed0495f3cd48527fc2e2f39",
+      "scope": "function"
+    },
+    "minimize": {
+      "signature": "ee40ecd44b6dbf96d69a5d3c321c74cb171f57f95af47d04306bcde985037c93",
+      "behavior": "973179e78fcde41a05418baa69d76bcdc57557c7adbd3bc00ef8414c09f5055d",
+      "examples": "359884848bf69b11c43a106241a908b62d66744466d33de99539ce1515b6a98d",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c3c5e2c743670063d5ef9809177208492863e94ce5aabacf54cea988f9c84924",
+      "implementation": "c299f50b4a774555d0a9fe0f809366d41b86b1969a2dd90be327952162734094",
+      "scope": "function"
+    },
+    "format_sop": {
+      "signature": "30283081f81edae20919c536353fee52bdb8224fc8c0d4d215ae210f6d6d9d2b",
+      "behavior": "56be7fd80650e1366f4635d3b0f344b153635043c15f487388d9e55e4a2fd0ff",
+      "examples": "5e5b57de5108964a92a57fa7d5a547a8c677fc47b35e797cd4b08e9d7e398dda",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "458770babb1951379af504f5b4bce5f2e0a0d675a2de8b2e2a219b9f8050dcba",
+      "implementation": "6b34e55027700ea836f3db28c0a977680c61e8c932d49b38e2d29410183eaa92",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "aba0fbdc7fc06161b8dfe44b6f5ca38091e98c70fbc37cf740dadadbae00dc16",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "88734ab38246dca7a944770f91c966a25f955b2247debac77f0137f356ccbed7",
+      "implementation": "a44a5ef9e7125c7f721116c00872ab762521a1e098692280df5d7dfc19ea018e",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
+    "package": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
+    "other_behavior": "d670667e691b6b7bc88b3d7e51c9ea61af82cff50686105d981d9c76c0585a6a",
     "api": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
     "behavior": "cb7dde3fc4fe02205f74c3c90186905e3fc23f382418d3f691cdafc77d43ec6a",
     "examples": "59b7a29057dbf010417098e95cfe3f86706b5dd3116f6f9e24bae29eb205e79c",
@@ -9,14 +51,14 @@
     },
     "checks": "73ee78b63b2ecd617b73e4d88f19170cb27fec3ca90ea3593418726497889b45"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Rust",
   "source": "quine_mccluskey.prompt",
   "output": "quine_mccluskey.rs",
   "source_sha256": "f6a8455f8e63debac8545ee70baaeaf8cc2d9930bae2fa612aa3862067bedfaa",
   "output_sha256": "bce45b120e3cbfb894047271004c76b1e5dc49d094bf8e51a8948e9594b4eb0f",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

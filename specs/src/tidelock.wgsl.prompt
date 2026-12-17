@@ -1,0 +1,20 @@
+Script: src/tidelock.wgsl
+  Behavior:
+    Draw the optional influence overlay as one full-screen WebGPU triangle.
+    At binding zero sample a 48 by 32 normalized RGBA texture with the
+    linear sampler at binding one. Divide fragment positions by the 1440
+    by 960 framebuffer size so north remains at the top of the chart.
+    For legible bands mix 55 percent of sampled alpha with 45 percent of
+    alpha rounded down to eighths. Premultiply color by the mixed alpha.
+  Examples:
+    Given:
+      position: [720,480]
+      sample: [0,1,0.5,0.5]
+    Expect:
+      texture_coordinates: [0.5,0.5]
+      color: [0,0.5,0.25,0.5]
+    Given:
+      position: [100,200]
+      sample: [0,0,0,0]
+    Expect:
+      color: [0,0,0,0]

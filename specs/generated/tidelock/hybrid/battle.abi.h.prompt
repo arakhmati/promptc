@@ -1,0 +1,11 @@
+Header: generated/tidelock/hybrid/battle.abi.h
+  Behavior:
+    Declare the three C linkage symbols tide_damage(friendly,enemy,tick),
+    tide_pack(x,y,hp) and tide_clamp(difference). All arguments and
+    results are signed 64-bit words. Make the header safe for C and C++.
+  Examples:
+    Given:
+      name: "tide_clamp"
+      difference: 40
+    Expect:
+      result: 3

@@ -1,5 +1,10 @@
 {
+  "functions": {},
   "inputs": {
+    "packages": {},
+    "public": "9eb2ffe11a98e20c1dc2a682e42a9339d436a011da3af231df94bb3a944d314b",
+    "package": "9eb2ffe11a98e20c1dc2a682e42a9339d436a011da3af231df94bb3a944d314b",
+    "other_behavior": "d48edd6943c47eb260de54116787658a3f1e55c70294bec3edd69f3a726d57bf",
     "api": "9eb2ffe11a98e20c1dc2a682e42a9339d436a011da3af231df94bb3a944d314b",
     "behavior": "03007e2135bc1ede77dec6b3feb3630e83b843f7df73078e474022884c6e4be8",
     "examples": "3e7f1faf8f393dd7667269ad48995eb7ceab09c30edc060f6ed0c954eb8cceb0",
@@ -9,14 +14,14 @@
     },
     "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "deque.prompt",
   "output": "deque.py",
   "source_sha256": "705091ec5a814068110621239daef630649bdc161f4f2025278ce573c9899d61",
   "output_sha256": "8ce59b15813a48220cfdd71a0bc6a1535d184e69e4600b128ecaee6e28807a6b",
-  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

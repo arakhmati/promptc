@@ -1,5 +1,10 @@
 {
+  "functions": {},
   "inputs": {
+    "packages": {},
+    "public": "592e7294ba4b6782b5b3ddf48e622f5cbaa2e8fab68556fc6874c8f105f0b8c5",
+    "package": "592e7294ba4b6782b5b3ddf48e622f5cbaa2e8fab68556fc6874c8f105f0b8c5",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "439e7de531ec1187ced223c6e3fee3ee95048d5b197eb2601f6d7cf05acea8ab",
     "behavior": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "examples": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -9,14 +14,14 @@
     },
     "checks": "b64c36e94a0914bbfa2a52e49574a892bd27893a94ebf0e38e1b05a158655097"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "stl.prompt",
   "output": "stl.py",
   "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
   "output_sha256": "ec333f1d590cd19d6965d94573d8006524c87f18f325fff5f1a15f5f22f0f3ca",
-  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -31,10 +36,10 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "linked_list": "d40985af56dd3a11ab02a27770351d787d5d1807c9a4df04f0b086d438fa2f33",
-    "stack": "f7becfed6098a8e428d3df73a41aa756c279dac11db130a625f62a9d902c5b9b",
-    "deque": "371a7508d77ff9d03c433c76f8c89ea92f21f30e1a21d2cb9146b83cfa615646",
-    "queue": "0dd9d0e45543339be371f1c334971964b4d0808dbccaeb853488a25fd308b5c9",
-    "binary_search_tree": "826a953eb735d165fb3910ee3f09d2001e7be172d5d41ed0ff0a1d98d966c2d1"
+    "linked_list": "01aeabf1a3b98a73c44b1eb9f5faee428c110471786cbe64432485464887534a",
+    "stack": "a6f9fb49f532389c43b09b9519272f1a40a4847ea9fce58e175b6740bfa39cb0",
+    "deque": "43e4c9d6827140000cd7fca483ed975754ac58ace402670125b22fc1294e2a8e",
+    "queue": "5458b1529eca446b3c8b05c61962092575b2c2a89254e25bb3108e580a5b7b90",
+    "binary_search_tree": "ed0d193d695ff4d85238e52e6a1e504d399c5480853995759a8e3940d3cb2be2"
   }
 }

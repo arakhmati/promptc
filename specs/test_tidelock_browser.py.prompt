@@ -1,0 +1,19 @@
+Test: test_tidelock_browser.py
+  Behavior:
+    Use local Playwright and Chromium if installed. Open the launcher's offline export at
+    desktop and phone sizes. Check input, timing, orders, water, pause,
+    simulation, replay and reset. Check live request sequencing, failure and
+    retry with a local scripted response. Watch for browser errors. Keep
+    tests independent of any native compiler.
+  Examples:
+    Given:
+      initial_units: 300
+      order: [3,24,16]
+    Expect:
+      player_rallies: [[24,16],[24,16],[24,16]]
+    Given:
+      live: true
+      request_failed: true
+    Expect:
+      paused: true
+      orders_retained: true

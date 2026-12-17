@@ -1,0 +1,10 @@
+Header: generated/tidelock/cpp/tidelock.hpp
+  Behavior:
+    Guard the executable's header with pragma once. Tidelock exposes
+    its main entry point through the process only. Publish no library
+    declarations, state, parsing helpers or dependencies here.
+  Examples:
+    Given:
+      client: "C++"
+    Expect:
+      declarations: []

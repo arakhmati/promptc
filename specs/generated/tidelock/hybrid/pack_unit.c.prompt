@@ -1,0 +1,12 @@
+Source: generated/tidelock/hybrid/pack_unit.c
+  Behavior:
+    Use C11 to provide tide_pack for battle.abi.h.
+    Encode the three byte-sized values x, y and hp in that order from the
+    least significant byte of an integer. Zero the high bytes.
+  Examples:
+    Given:
+      x: 1
+      y: 2
+      hp: 3
+    Expect:
+      result: 197121

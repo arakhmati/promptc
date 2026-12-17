@@ -1,0 +1,41 @@
+Script: promptc_effects.py
+  Behavior:
+    Keep each parameter's ownership separate from its value type. Borrow
+    preserves the value, Mutate permits in-place updates and Take transfers
+    ownership. A Modifies entry implicitly grants mutation on its input.
+    Restrict writes to listed paths when present. Inputs without a mode in
+    an explicit contract are borrowed. Leave older contracts unchanged.
+    Pure functions cannot declare effects, transfers or mutation.
+
+    Describe modes and trait implementations to the target generator.
+    Use borrowed references, writable references and owned values in
+    Rust and C++. In Python use ordinary parameters with the same
+    behavioral obligations.
+
+    In Python check direct writes to arguments, simple aliases, known
+    mutating calls, uses of a transferred value and common undeclared
+    effects such as console I/O and file access. Honor the signatures of
+    directly called functions. Report the declaration and line on failure.
+    When running an example with explicit ownership, compare the protected
+    parts of its inputs before and after the call, including nested data.
+    Allow arbitrary temporary data and private implementation helpers.
+  Examples:
+    Given:
+      input: "Borrow terrain: List[int32]"
+      target: "Rust"
+    Expect:
+      parameter_type: "&Vec<i32>"
+
+    Given:
+      modifies: ["player.health"]
+      initial: {"player":{"health":10,"coins":2}}
+      final: {"player":{"health":8,"coins":3}}
+    Expect:
+      accepted: false
+      field: "player.coins"
+
+    Given:
+      effects: ["Write destination"]
+      operation: "open(destination, 'w')"
+    Expect:
+      accepted: true

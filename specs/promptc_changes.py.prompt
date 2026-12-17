@@ -1,0 +1,27 @@
+Script: promptc_changes.py
+  Behavior:
+    Compare a Git revision with the current prompts. Include tracked edits,
+    deletions and untracked prompts. Separate declaration changes from
+    examples, behavior, visibility, strategies and documentation. Show
+    affected names, scopes, target and action as text or JSON. Identify
+    the changed signature fields and preserve before and after values
+    in JSON. Mark potential public breaking changes for review.
+    For every declared function pin its signature, behavior, examples,
+    strategy and implementation in the instance lock. Extract Python
+    definitions using the AST, native bodies by balanced braces outside
+    literals and comments, and fall back to the whole file when ambiguous.
+    Replace only selected functions and explicitly requested helpers,
+    preserving other bytes. Fail closed on ambiguous or missing ranges.
+  Examples:
+    Given:
+      change: "Add an example for step"
+    Expect:
+      function: "step"
+      action: "retest"
+
+    Given:
+      selected: ["double"]
+      previous: "def keep(): return 1\ndef double(x): return x\n"
+      response: "def keep(): return 9\ndef double(x): return 2*x\n"
+    Expect:
+      source: "def keep(): return 1\ndef double(x): return 2*x\n"

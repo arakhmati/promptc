@@ -1,5 +1,29 @@
 {
+  "functions": {
+    "lookup": {
+      "signature": "d664753018ec757b54c30dcf0d263b50bf6f225817ce97ee081f2aea073eaae7",
+      "behavior": "5681147c726137f3e97ea7a8adce7b1662e1e4088285caec81f2f4eb2c412a48",
+      "examples": "afc43558ecc6ff6bec501bd0ed42bbaa9a158b5f37beb1de6ac21089073adc1a",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "a3b97ba2871f9a3b6e51e02c7bdb5b5433063a167d3606f6f3a1455305613af6",
+      "implementation": "ad209c55e5ba508039b51116b1b9c2074c67f5a0e6a02ade1de52d7ab072d099",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "94d7247ef714665374958c71b5820ea2195b30168423b6f7efbd5793f02584fc",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c586c1430928b260c66e32fc78e73b303bff71c13fd24dd42ed2af6704a9c33e",
+      "implementation": "abca867c7682fb6119734c3006457bb4205d572644016bf2fc9e0b47d985c76c",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "e80b5b84660a12b9ca6ede624163aaec7f5e64e29ee76f13b96053f4e25550ab",
+    "package": "e80b5b84660a12b9ca6ede624163aaec7f5e64e29ee76f13b96053f4e25550ab",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "e80b5b84660a12b9ca6ede624163aaec7f5e64e29ee76f13b96053f4e25550ab",
     "behavior": "10be7fc55c7a56a6a85c90c51e14c1d4ff23d28eeb636b41a871d00f3aba98c2",
     "examples": "556dbd6e3ea3c12d46dd14dfb61ebd3063b458e4b2b9361c911ee79fc96e8d91",
@@ -9,14 +33,14 @@
     },
     "checks": "d5029f8a5c2f8fdf9da87fb45e97077326a7b1bb7f694af65a6b85ac1381fa29"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Rust",
   "source": "lookup.prompt",
   "output": "lookup.rs",
   "source_sha256": "018984d27ac1dc677ffd4049706f080ceeb71351b11b257d8d2b3209ce0c0456",
   "output_sha256": "0af88a3e15c012bf02932d79e5ddfa937680528b037a6e4efdef4a8d3c3b5b9e",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

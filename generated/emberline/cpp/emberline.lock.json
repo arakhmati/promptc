@@ -1,5 +1,29 @@
 {
+  "functions": {
+    "step": {
+      "signature": "968801aa1d2fe2d4778569b78e75a24e0319a5794e6830384d1076928803f0f6",
+      "behavior": "788cb514faa3061e95bd2441c7da196bcb88879420658d115932a6f117c290ef",
+      "examples": "dbf233a71eb9136e23a6e83a382f360cec9a04c7641016fa369c84a09f38f6a5",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "abeef3cd9353ff514743207110b70a2f0107849915f173fccecbeb4a7cb2b7cd",
+      "implementation": "db6b059ea5e633ba533b48b253cf237504b3f811dac4c13583c8dd645031cf5a",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "0f49ab776f94ec11b5300e41134292ba82989a3e06c19e41d436b1b9678ddaf1",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "da774ca807c643f0692ba4283227ad65f4ecf90c5ee628a051fb26cc0e5b4476",
+      "implementation": "b30fa752c7897ed30cba5fe396c0a014d2f4e1004c8e1ea820d94836ea842e28",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
+    "package": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "e68543ec90b7a2921ff9ffbb2af5309f6454134b881329288553737d4513f537",
     "behavior": "f7e8ac1b50b8e30a27bc177197f6ee4dbe4313d1be0abbe3653f588a167069eb",
     "examples": "ed60568e541e16943264cb54e6a385bd919e148200dbf30f3f128ebe4dd10388",
@@ -10,14 +34,14 @@
     },
     "checks": "78495bc89b5026481a6973b6e401411691b5cdfbcefba1d981ed5383e1581672"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "C++",
   "source": "emberline.prompt",
   "output": "emberline.cpp",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "14b6c84130469b102939a0a46592d0faaaf23cde4cd8c63890795deeeaf5c40d",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -40,6 +64,6 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "3f5d635e9f7e148e5f141fe6f319b0f9d27c11e8f5f0499f1c486ead363f8a67"
+    "wildfire": "54dc9c7dfbc36ae8d5f199a946cc0b9e8c248133d00be9b1b4c25622c6669fca"
   }
 }

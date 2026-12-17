@@ -1,0 +1,22 @@
+Test: test_packages.py
+  Behavior:
+    Create isolated workspaces and exercise the public CLI. Test a runnable
+    default app and benchmark, a local package, its versioned public contract, per-instance
+    selection, and the failure paths for changed sources or incompatible
+    versions. Use a temporary local Git repository to verify exact revision
+    recovery without a network. Bind a precompiled standard math function
+    through an explicit scalar contract where available. Exercise a caller
+    against the staged library. No native compiler is required.
+  Examples:
+    Given:
+      project: "sample"
+      commands: ["generate","test","benchmark","build"]
+    Expect:
+      output: "42"
+    Given:
+      source: "lib"
+      pinned_version: "0.1.0"
+      changed_public_signature: true
+    Expect:
+      relock: false
+      needs_version_change: true

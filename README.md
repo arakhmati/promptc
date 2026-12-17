@@ -6,6 +6,61 @@ the implementation yourself or generate it with a local model. Save the
 exact source, settings and lock files in Git so another checkout can verify
 the same revision offline.
 
+## Try PromptC 1.0
+
+Use Python 3.12 or newer for the repository examples. The standalone
+driver also supports Python 3.11. In a virtual environment, install this
+checkout to get the `promptc` command, or run `python3 -B promptc.py`
+from this directory.
+
+```sh
+python3 -m pip install -e .
+promptc new my_game
+cd my_game
+promptc check
+promptc generate
+promptc test
+promptc benchmark
+promptc snapshot
+promptc verify
+```
+
+The starter already has a Python implementation, examples and a lock.
+An unchanged generation reuses the accepted source. For a new behavior
+use `promptc generate --model MODEL` with a local Ollama model, or edit the
+implementation and run `promptc accept-authored`. A source-only snapshot
+records files without running them. Commit the prompts, saved ASTs,
+implementation files and locks together.
+
+| Feature | Where to start |
+| --- | --- |
+| Git review and per-function snapshots | [Review an edit](docs/changes.md) |
+| Ownership, mutation, effects and generic traits | [Declare a contract](docs/ownership.md) |
+| Project scaffolding, Git or local libraries and native bindings | [Manage packages](docs/packages.md) |
+| Single-player strategy game | [Play Tidelock](docs/tidelock.md) |
+
+## Play Tidelock
+
+From the repository root, start a match or export the offline game.
+
+```sh
+python3 -B play_tidelock.py
+python3 -B play_tidelock.py --export Tidelock.html
+```
+
+Command three squadrons against the computer. The [simulation](src/battle.prompt)
+moves 300 units across a map with bridges and ridges. Each team's influence
+fills one plane of a `Tensor[integer, 2, H, W]`. The two planes determine
+damage and control of three relays. Reach 450 points to win. The offline
+page runs JavaScript. The launcher can run a Python, Rust, C++ or
+[mixed CPU engine](generated/tidelock/hybrid/instance.toml). Inspect the
+bindings without building the engine.
+
+```sh
+python3 -B promptc.py bindings src/tidelock.prompt --instance hybrid
+python3 -B promptc.py plan src/tidelock.prompt --instance all
+```
+
 ## Play Emberline
 
 From the repository root, use Python 3.12 or newer.
@@ -82,7 +137,7 @@ python3 -B check_all.py --list-sources
 python3 -B check_all.py --source-only
 ```
 
-In v0.7.0, `ast` shows what the parser read, `check` resolves names and
+In v1.0.0, `ast` shows what the parser read, `check` resolves names and
 types, and `verify` compares an instance against its saved locks. The
 repository-wide `--source-only` command also checks prompt coverage, saved
 ASTs, public interfaces and bindings. A lock labeled `source-only`
@@ -203,7 +258,7 @@ and draws for random generators.
 
 ### Declarations, imports and visibility
 
-Start every top-level `Class`, `Variant`, `Function`, `Constant` and
+Start every top-level `Class`, `Trait`, `Variant`, `Function`, `Constant` and
 `Variable` with exactly one visibility keyword. Put it before `Pure`.
 Omitting it is a syntax error, including in older prompts with a
 `Language` header. To keep a previously implicit public API, add

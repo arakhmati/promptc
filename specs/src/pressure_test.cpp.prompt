@@ -1,0 +1,9 @@
+Test: src/pressure_test.cpp
+  Behavior:
+    Read 1 signed integers in declaration order and call tide_clamp
+    from battle.abi.h. Print just its numeric result.
+  Examples:
+    Given:
+      difference: 9
+    Expect:
+      result: 3

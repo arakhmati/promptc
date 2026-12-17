@@ -5,7 +5,7 @@ Start with the specification and update it with the implementation.
 Describe the intended behavior in English and include concrete examples.
 Implementation helpers can stay private.
 
-Begin every module-level class, variant, function, constant and variable
+Begin every module-level class, trait, variant, function, constant and variable
 with exactly one of `Public`, `Internal` or `Private`. Write visibility
 before `Pure`. Use `Internal` only in a named package. Implementation
 prompts select functions already declared in the module.
@@ -27,7 +27,7 @@ so the coverage check can distinguish it from a program or test.
   Use a `Test`, `Script`, `Header` or `Asset` declaration with the exact
   workspace-relative path, a Behavior section and Given/Expect examples.
   This includes the driver, tests, adapters, split headers, HTML and
-  JavaScript. Keep JavaScript in its own file and inline it only on export.
+  JavaScript and WGSL. Keep JavaScript in its own file and inline it only on export.
 - Put optional `Implementation`, `Tests` and `Benchmark` specifications
   alongside the module in `src/` or `stl/`. Keep the selected language,
   architecture and binding graph in the instance TOML.

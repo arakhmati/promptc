@@ -1,0 +1,40 @@
+Script: promptc_packages.py
+  Behavior:
+    Create a runnable Python project or an importable library with new.
+    Include a typed entry prompt, examples, instance settings, source,
+    its own prompt, saved ASTs and a source snapshot. Supply a runnable
+    benchmark with seeded checks and an independent Python reference.
+    Print double 21 in the application. Discover the
+    configured project entry from a nested directory.
+
+    Use add to register local and Git libraries. Resolve version prefixes
+    against the package version. Use lock to pin each source, exact Git
+    commit, public API, configuration and implementation. Verify those pins
+    with install and restore missing Git files from the pinned commit.
+    Preserve the public interface for a given package version. Leave
+    manifest and lock untouched if resolution fails.
+
+    Resolve imports offline. Accept a package's matching target or the
+    implementation named in the caller's instance. Verify selected sources,
+    stage Python, Rust and C++ libraries under their module name and record
+    the chosen implementation in the caller's inputs. For a precompiled C
+    library, use an explicit Binding prompt to call the selected public
+    scalar functions by name through Python ctypes. Pin and stage its exact
+    bytes. Loading or executing the library requires a running client.
+  Examples:
+    Given:
+      arguments: ["new","weather","--library"]
+    Expect:
+      entry: "src/weather.prompt"
+      output: "generated/weather/python/weather.py"
+    Given:
+      arguments: ["add","weather","--path","../weather","--version","1.2"]
+      package_version: "1.2.5"
+    Expect:
+      locked_version: "1.2.5"
+    Given:
+      arguments: ["install"]
+      library_changed: true
+    Expect:
+      accepted: false
+      lock_unchanged: true

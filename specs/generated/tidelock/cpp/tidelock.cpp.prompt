@@ -1,0 +1,20 @@
+Source: generated/tidelock/cpp/tidelock.cpp
+  Behavior:
+    Provide main for the Tidelock command-line engine. Read step count
+    and order count from standard input as whitespace-separated integers.
+    Read that many group, x, y triples followed by either no frame or 922
+    frame integers. Call battle::advance and write the returned frame as
+    one flat JSON array plus a newline. Exit successfully on valid input.
+    Report malformed input on standard error and return a failure status.
+  Examples:
+    Given:
+      stdin: "0 0"
+    Expect:
+      frame_size: 922
+      first_ten: [0,-1,0,0,-1,0,-1,0,-1,0]
+      status: 0
+    Given:
+      stdin: "1 1 3 24 16"
+    Expect:
+      tick: 1
+      team_zero_rallies: [24,16,24,16,24,16]

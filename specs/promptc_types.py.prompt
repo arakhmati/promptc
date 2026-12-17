@@ -40,6 +40,15 @@ Script: promptc_types.py
     variant cases. For class examples, bind the concrete type parameters
     and check each method call's arguments and corresponding result.
     Report the declaration and the failing field, index or call.
+
+    Resolve generic trait applications and check each class's Implements
+    list against the required methods, parameter order, concrete types,
+    ownership and purity. Support direct imports and public re-exports.
+
+    Accept a Path as a string literal. Check Modifies paths against
+    writable fields of inputs and variables.
+    Reject mutation of read-only views and references. Check expectations
+    beginning with after against the type of the supplied input.
   Examples:
     Given:
       declared_type: "Map[integer, text]"

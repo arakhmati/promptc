@@ -1,0 +1,66 @@
+Module: library
+Package: tidelock
+
+Public Pure Function compute_influence[H, W]:
+  Inputs:
+    terrain: Tensor[integer, H, W]
+    units: List[List[integer]]
+  Returns: Tensor[integer, 2, H, W]
+  Behavior:
+    Build a fresh influence plane for each team. Each unit is a triple of
+    team (zero or one), column x and row y. It contributes four minus its
+    Manhattan distance at every cell up to distance three. Overlap adds.
+    Keep full strength on plains (0), halve the total rounding down on
+    ridges (1) and zero the total on water (2). Clip at map boundaries.
+  Complexity:
+    Linear in the number of cells and the number of units.
+  Examples:
+    Given:
+      terrain: [[0,1,2],[0,0,0]]
+      units: [[0,0,0],[1,2,1]]
+    Expect:
+      result: [[[4,1,0],[3,2,1]],[[1,1,0],[2,3,4]]]
+
+    Given:
+      terrain: [[0,1,0]]
+      units: [[1,0,0],[1,2,0]]
+    Expect:
+      result: [[[0,0,0]],[[6,3,6]]]
+
+Public Pure Function advance:
+  Inputs:
+    frame: List[integer]
+    orders: List[integer]
+    steps: integer
+  Returns: List[integer]
+  Behavior:
+    Simulate zero through four ticks of a single-player battle. An empty
+    frame starts a match. Never change a finished frame or the inputs.
+    Frame words in order are tick, winner (-1 while active), two scores,
+    three owner/meter pairs, six x/y rallies, then 300 x/y/health triples
+    in entity id order. Scores, tick and meters start at zero.
+    The map is 48 columns by 32 rows. North decreases y. A cell is a
+    ridge when (31*x+17*y+7*x*y) mod 23 is below 3, otherwise plain.
+    Water overrides columns 15,16,31,32 except rows 4..8,14..17,23..27.
+    Relays at (12,6), (24,16), (35,25) start neutral (-1). They are also
+    the computer's three permanent rallies. The player starts at (10,6),
+    (10,16), (10,25). Each team has 150 units. Unit i within each team
+    spawns at x=1+i mod 10, y=8+floor(i/10), health 5. Mirror x to 47-x
+    for the computer. Group is team*3 plus i mod 3.
+
+    Apply orders as group,x,y triples once before the first step. A group
+    from 0 through 2 selects a player rally and 3 selects all three.
+    Ignore water and out-of-bounds targets. In each step move every unit
+    outside radius two of its rally one tile toward it on a shortest
+    walkable path. Break ties north, east, south, west. Units can overlap.
+    Compute both influence planes from moved positions. Damage is one
+    when enemy influence is positive and either matches or exceeds
+    friendly influence or the current tick is divisible by three.
+    Immediately respawn casualties in their original slots.
+
+    Add the difference in team influence (player minus computer) at each
+    relay, limited to [-3,3], to its meter. Keep meters in [-30,30].
+    Capture at +30 for the player or -30 for the computer. Neutralize a
+    captured relay when its meter reaches or crosses zero. Award one
+    point per owned relay. Increment the tick. At 450 points the higher
+    score wins and team zero wins ties. Stop on that tick.

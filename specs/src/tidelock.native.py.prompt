@@ -1,0 +1,10 @@
+Test: src/tidelock.native.py
+  Behavior:
+    Verify a native initial frame and submit a rally order in the next request.
+  Examples:
+    Given:
+      steps: 1
+      orders: [3,24,16]
+    Expect:
+      tick: 1
+      rallies: [24,16,24,16,24,16]

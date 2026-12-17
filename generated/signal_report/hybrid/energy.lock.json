@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "energy": {
+      "signature": "d9477ecddbe1e9ab868a1e29df83c7da1914e2e3e95dde4446e30199f9863fb0",
+      "behavior": "96f45f11f08038d96efef94d7afc5cda051d6641a9a015ac8ec0ada2ca8f609f",
+      "examples": "301049a9eda46017055a8ccd77aa7cd6c740f9da7908f56c03a5eaecac3470d2",
+      "strategy": "0fb0fd36ff42f8fdb9dc7b2322ec70dcdd533ce6c0a692d2e3f6e52a5dec05f7",
+      "contract": "2c8014469bcdf31bb2fbecabef7cc26cb5a62984984d56c20edf224a2f381ab8",
+      "implementation": "bec7d9c77842a4ca8960895925bab3dda2e72dc0b47330da837dfa550c758d91",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "d60637fce11e1acdae8c5d55e945dcf11ad4ae964643f7b77e9f8a592a3ca40d",
+    "package": "7b5e1cf6895be4f30bcd7ba1cb7d9f430b76b998e3f6d401781510667e074843",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "7b5e1cf6895be4f30bcd7ba1cb7d9f430b76b998e3f6d401781510667e074843",
     "behavior": "d80812c83710a62035f1c49b9ce39772ddf5c2f672e2a219230148838d4c69e8",
     "examples": "3bbe4ab187dc71406fd04e1f93a55192f04faf2c80fd7e13c92716fee96908be",
@@ -10,14 +25,14 @@
     },
     "checks": "b7fcc8ff596c068dc7c56c8f00886af2bfe7f419ab2665f5ceca193343461402"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "CUDA",
   "source": "energy.prompt",
   "output": "energy.cu",
   "source_sha256": "73d9ac995e85dd985492a88b6f00a85d507d908f4cd2fb823e17b242fa59c242",
   "output_sha256": "5285878000ab5dc96dc09460c83668a6b24edd30e2d95b8bec1ee9df8f740e2a",
-  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
   "settings": {
     "language": "cuda",
     "arch": "native",

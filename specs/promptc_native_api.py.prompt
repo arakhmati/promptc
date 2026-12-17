@@ -18,6 +18,9 @@ Script: promptc_native_api.py
     executable's main in the implementation. Preserve the input prompt
     tree. Identify the file and name in each diagnostic. Leave full
     syntax and type checking to the target compiler.
+
+    Recognize public Rust traits and C++ concepts or interface classes.
+    Resolve qualified references to the declared methods of a trait.
   Examples:
     Given:
       language: "Rust"

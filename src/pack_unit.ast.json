@@ -1,0 +1,43 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "pack_unit": {
+      "inputs": {
+        "x": "int64",
+        "y": "int64",
+        "hp": "int64"
+      },
+      "returns": "int64",
+      "behavior": "Encode the three byte-sized values x, y and hp in that order from\nthe least significant byte of an integer. Zero the high bytes.",
+      "examples": [
+        {
+          "given": {
+            "x": 1,
+            "y": 2,
+            "hp": 3
+          },
+          "expect": {
+            "result": 197121
+          }
+        },
+        {
+          "given": {
+            "x": 47,
+            "y": 31,
+            "hp": 5
+          },
+          "expect": {
+            "result": 335663
+          }
+        }
+      ],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "package": "tidelock",
+  "visibility": {
+    "pack_unit": "internal"
+  }
+}

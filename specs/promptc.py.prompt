@@ -1,5 +1,17 @@
 Script: promptc.py
   Behavior:
+    Pin standalone WGSL shader assets with the HTML and JavaScript.
+    Offer project creation, dependency installation and locking, Git
+    semantic diffs, and entry-based commands. Generate stale targets
+    dependency first. Pin per-function revisions. Scope behavior-only
+    regeneration to changed functions where extraction is unambiguous.
+    Support explicit function and helper selection with test-before-publish.
+    Keep a scoped edit from implicitly accepting changes to other functions.
+    Parse traits, Implements, Borrow, Mutate, Take, Modifies and Effects.
+    Validate declared effects and ownership, show target parameter types,
+    check postconditions using after paths and pass contracts to generation.
+    Add external package implementations to staging. Respect package
+    visibility and select private Rust objects through the C ABI.
     Provide the promptc command line and a parser that keeps English
     behavior alongside typed declarations and ordered JSON examples.
     Parse library headers, imports, requirements, exports, classes,
@@ -47,7 +59,7 @@ Script: promptc.py
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
-    Report version 0.7.0. Resolve package visibility, aliases, types and
+    Report version 1.0.0. Resolve package visibility, aliases, types and
     selected implementation layers. Include the dedicated output prompt
     and applicable header prompts and performance goals with each
     generation request. Use

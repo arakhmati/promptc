@@ -1,5 +1,74 @@
 {
+  "functions": {
+    "rooms": {
+      "signature": "e66ff8ebc07837917e2c1f8547d0fefaf1bf929b0fb7071ee92af580545e6f4c",
+      "behavior": "faf37131a841e34cb886f37cb296a7e19a03bea93213c4a2f6cd233f93778329",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "e9ee2cfef035cfbeb4331c10a528728a36aebc2342f9011b469bf30ca936d5c0",
+      "implementation": "36cf23e4838dd3a53642cb7f23f2a6b046faf1ebd7444f546e876db3934a9f2a",
+      "scope": "function"
+    },
+    "start": {
+      "signature": "3f576e1d3d7f92321b94ded275827c61dbcc429bbbcdbb3cdc10b8442e4f6803",
+      "behavior": "482d9b731b73b3f4d5215d4f23c287b78f984a9ca3990e2868977b24be2dd31c",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "a3e06a5bad174bdfd720db5bc4e8063f8ab3886e6cd2d491f6ba2f588c151dd3",
+      "implementation": "b94ef9e5c35b296992faee1b67b991d18e96721667e4574e33472f6d87342808",
+      "scope": "function"
+    },
+    "step": {
+      "signature": "b31a81673090af1e7ae75f5e8b8ac5b461d6a45dca582127457a5dc1f571dd9b",
+      "behavior": "a66e17fb9d7ebbee4767eac3ae9dde6fa9b14e21c5e6b0b318095065f6ae3bec",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "2a5a787448649940c3e7f003dd4d6a9901469c2f4468596921d881bca43ceb22",
+      "implementation": "fe5d33dc3dd91c16cf4165425678940471a7435ed178233482b2d845af6789fe",
+      "scope": "function"
+    },
+    "replay": {
+      "signature": "abf92e474aa8e50a4fb5eca1fd550b282882d41c4bf8bdd10178b4cae2f48341",
+      "behavior": "6c022aece1eea116028405c6b47662f5524e9b3e9dd6e66017f6cac5fc19b8b5",
+      "examples": "ccaf92fff532775a9d9bcd5fbfd0e7b8f2914f00ea56535ac78c30c91696b4e9",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "0c631a10f39fd0bf92250760754532f5e263bb72e5ad13e41e93a5cb4d3bcd59",
+      "implementation": "2e552b36a712c608531855139aae1ab59d318bf45aba8fa67329cf3826af291c",
+      "scope": "function"
+    },
+    "compile_room": {
+      "signature": "b56c9f4ef4e9254585986ddb86baf48489a2014059f8fd3ea847792b24761496",
+      "behavior": "5f6b6fb0463edd3d3f5999d77cbc8b73e66603f1af8546f3ca42e698095989dd",
+      "examples": "645e5baafbce9e5e8cdb4c7170619b95c15175848cf904154ea37adfadca9edc",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "9c2f0f9118ef3d8d26e38050cc91280f9232c12410aef1c680e08c0f9e93e8b5",
+      "implementation": "79ce23a9fec7ee4a5e3095c20479f3aedb85a310a928fcbd95214665578a4c7f",
+      "scope": "function"
+    },
+    "render_game": {
+      "signature": "2a735aef4ba34fe943f0d61713af595167631ed234c54dd7d0e47f7804e83ee5",
+      "behavior": "e2c39f3c97159108906a5b78537534f50c4986a0212956797a5fc1cccd580a7a",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "0dedeb2de96ae320167c19308b11eb1d78e0fd042090450d9580c65ebf19c40e",
+      "implementation": "c7b50f85d7c9ec6f8c1cb5c691fd2f569af8d4f1d39b2c4fe36c1a1ef5e83ea9",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "4666588fa73be514ffe95b8788bbbb493eeffa2b3d05bff64c75c3658e9909af",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "6db59031a7b178c7cf929e08c840d6f3ea311ed9c1d14c797b234c4dcf2f922c",
+      "implementation": "0b7e0f0c226910f1e264779cba83ff6167458d21de85b77dc89877a81e98221d",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
+    "package": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
+    "other_behavior": "a38ddc8857ca62c6b0571521ecf1eeaa0824595b86c0a865498f5cba641739a7",
     "api": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
     "behavior": "8743311a64a5a5c4d8d4d06ba450b9be5ea092c4088f21798e0731116573296b",
     "examples": "979308aeaa9c2728b3f7da2b635b677a9341b1ade5f5522b52eaf1b5b09efd46",
@@ -9,14 +78,14 @@
     },
     "checks": "f81f40f899cc5e24e2afbd87c9ffd2d514046f8faa045feb61518edf19318d38"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "relay.prompt",
   "output": "relay.py",
   "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
   "output_sha256": "489fb3711a1a815f0970518b70cc44ca538aa836456e4e305c07de2ab14b30cb",
-  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -35,6 +104,6 @@
     "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
   },
   "dependency_locks_sha256": {
-    "ecs": "8843ca2e04448f94d3b8633ff549709587621a82307e765e4094c185b892e485"
+    "ecs": "7743dc4fbb6551fd4eddfb0f12df637005935c8b0594af9a26b62701525db34a"
   }
 }

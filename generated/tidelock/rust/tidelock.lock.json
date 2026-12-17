@@ -1,0 +1,56 @@
+{
+  "functions": {
+    "main": {
+      "signature": "ae092e0322b3e18edcd8fd5fe6868a23fc3879dcf30f143f1bc5f526ff5aa6f3",
+      "behavior": "c9f3e8d73a3ef6ba1862355ca32bb70207f461682f7ea304f9311719055f1ffa",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "4cb956a45cdac1ce1599cdcc326611f0eca30a6b7249aff62b089c33c3e920a6",
+      "implementation": "2c723817ffa5f36cf1ab3ba3f07eb33a10bc290340826e0b15f0bd0aae046978",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "package": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "behavior": "7164223150344ac3f244d5d9f399d720658c71b54c8839c2b854f054522bc37a",
+    "examples": "e343b376e24e47f7aa484aab8e3e95dc0ba3bda7fe5ea86998d494a939973a10",
+    "target": "b18ad190a627d17846804556459f29628533d9920afa5deff3c187d9f7ebe082",
+    "file_prompts": {
+      "generated/tidelock/rust/tidelock.rs": "ce246d39902d9f48c698cc591480b901148b0fb174d2d3b52c16cd320bb877e7"
+    },
+    "checks": "ba494b670d31d524cb4b49cfe3ac1419257776049061439bd12a19d792d326d3"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "tidelock.prompt",
+  "output": "tidelock.rs",
+  "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
+  "output_sha256": "21d09578d461e97950a83e443edc57e94df37d1663c0680ea6665f33c86f7ce3",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "settings": {
+    "edition": "2021",
+    "guidance": ""
+  },
+  "contract_tests_sha256": "e009533dc1c522f4100495b85542cce31bf1cdca08a85a84cf9c85019414ff81",
+  "example_count": 0,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "rust",
+  "instance_sha256": "fc3b90a881df4f98ced307a6e8dbd4c3c427d1c47ef2f16d7d9e913b93554d4c",
+  "support_sha256": {
+    "tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
+    "tidelock.js": "9ec3db0dcead68c1f96aee3b66ed5efb1731f1e5580ecfbe220285d66c360846",
+    "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
+  },
+  "dependency_locks_sha256": {
+    "battle": "4f5f8198ac239b35b1f98447244478a8893d7867e958d89e7c5a9394974b6362"
+  }
+}

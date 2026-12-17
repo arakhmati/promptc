@@ -1,0 +1,30 @@
+[instance]
+entry = "tidelock"
+
+[modules]
+tidelock = "python"
+battle = "cpp"
+damage = "rust"
+pack_unit = "c"
+pressure = "assembly"
+
+[bindings.tidelock]
+battle = { via = "pybind11", prompt = "bindings/battle.prompt" }
+
+[bindings.battle]
+damage = { via = "c-abi", symbol = "tide_damage" }
+pack_unit = { via = "c-abi", symbol = "tide_pack" }
+pressure = { via = "c-abi", symbol = "tide_clamp" }
+
+[targets.cpp]
+standard = "c++20"
+
+[targets.rust]
+edition = "2021"
+
+[targets.c]
+standard = "c11"
+
+[targets.assembly]
+arch = "x86_64"
+abi = "sysv"

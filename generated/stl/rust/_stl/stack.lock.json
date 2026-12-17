@@ -1,5 +1,10 @@
 {
+  "functions": {},
   "inputs": {
+    "packages": {},
+    "public": "23f35651db8b81fb5c450136e132673a393c33f0a8a34985dfbf214c2848432c",
+    "package": "23f35651db8b81fb5c450136e132673a393c33f0a8a34985dfbf214c2848432c",
+    "other_behavior": "283d0334024eaeba4ae0acbf8065f9bdfe795239ec4e029e6e36a9d6c515318b",
     "api": "23f35651db8b81fb5c450136e132673a393c33f0a8a34985dfbf214c2848432c",
     "behavior": "94c8019fbd97246916b830f4b9b7bb6345bc7bb2e457f4a5cd6c82f25572275a",
     "examples": "7a0a22bc6af5f87115cdb2032b42cd57a6b47938d48746a4dcb81e5a721952df",
@@ -9,14 +14,14 @@
     },
     "checks": "e934ae94a1776508d9eed927f2481313c0c2ad74c857300c93da91d2c9db6a67"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Rust",
   "source": "stack.prompt",
   "output": "stack.rs",
   "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "03a507705372326c213eb2b44cb1e9b38ac71d43a28d97dfb0bdfe168deb68a6",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

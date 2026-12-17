@@ -1,5 +1,29 @@
 {
+  "functions": {
+    "schedule": {
+      "signature": "dd21d90b5a6efa8969ca5dbd4a1dede4c946170cf128299643f9d22380f41808",
+      "behavior": "cf198837733bc9edee6ac5de1753b9447d1a5b5e0fa1da68b8006b632e0bb3e5",
+      "examples": "20fe21f3b7c0e4f4befaadff73f930326c22b5e20b79824397dfcb886d98282f",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "fdd3c68b718e118da76efd92768230ff57118529e32b62c7fef9a52d30587182",
+      "implementation": "2602c4814c9fb6b3c3210c22463f736ca5dfc990446ae90e933a17cb1174d905",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "0ee84f9496c510053c951963487a2b8fa65645da32a0a62014d87051c4954889",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "bc0fd29ba6c609781e5b48ead3515e50d6ff15d15de930770a0502e3f16b1acf",
+      "implementation": "1863c7b93598295f15c16556723fdb2cb7da469fc4698c7f682b0ea836dffd27",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "a06bdbee7ebf63bcb560017a80d581cea64cf35e615f3636e08838d5bf7eb6d1",
+    "package": "a06bdbee7ebf63bcb560017a80d581cea64cf35e615f3636e08838d5bf7eb6d1",
+    "other_behavior": "147470d8b4fe73a993e6d3cb239e4feba3f33d3d1e44fd6424161ba03d6fd7d8",
     "api": "a06bdbee7ebf63bcb560017a80d581cea64cf35e615f3636e08838d5bf7eb6d1",
     "behavior": "76f83553c607e4164a7451196a67c26226c078cc9d9e208bef6aca7ac9657dd3",
     "examples": "b2a66ee85c3a63339b46b913d186dd17d40f564ec4d005ffd84e61f3e173d857",
@@ -9,14 +33,14 @@
     },
     "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "jobs.prompt",
   "output": "jobs.py",
   "source_sha256": "fdfe6874df683a874cc8b74c2a5b8d8de831434f6fcd004aca770deeb3dcd651",
   "output_sha256": "c5cc2365a77e2dd3bde33c1246516c9861c3413c71f6aa597a82f63886602283",
-  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -31,6 +55,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "stl": "b27071fe6b389744dddbe0a85da65dd18b62b5da3dbd10c926f9780d00ed1d59"
+    "stl": "50f57e42a9bdb37c191b2badbec12528d7e01972d8f18a04a32def63bf8be475"
   }
 }

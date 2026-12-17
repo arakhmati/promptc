@@ -1,0 +1,9 @@
+Source: generated/tidelock/hybrid/pressure.S
+  Behavior:
+    Use x86-64 System V assembly to provide tide_clamp for battle.abi.h.
+    Clamp the influence difference to the closed interval [-3,3].
+  Examples:
+    Given:
+      difference: 9
+    Expect:
+      result: 3

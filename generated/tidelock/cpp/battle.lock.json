@@ -1,0 +1,65 @@
+{
+  "functions": {
+    "compute_influence": {
+      "signature": "c5e2c068b850771682323b3e46aca977d344b8fe9f129faf9ddec66a9da50fa4",
+      "behavior": "6c7ee59396b66a7b622be0df890859e807026e94f983d38b0042afc7e692c0a1",
+      "examples": "9641eabf735f3fb0a8a44f48d2b19b9aeb99142bab0b5cd571b6380b0d98fcd7",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c735f13df4116a31507af0476b5d8aa81ac7964d249b9924967694ee304a02c6",
+      "implementation": "4d16b9e18c08d4c2fc52c8887a236563d8aadac08e731d45917defa6f5a48e23",
+      "scope": "function"
+    },
+    "advance": {
+      "signature": "f35b51f4131ee57d866e63acedd1f7ec44e51b889f039d63df0eaa426bcbd1fc",
+      "behavior": "6bab687862b7b7bab7ffb0eeb51850e0ddac76acc26b8b5e1d811f2e62960f6a",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "cf958c97dfe3ba24429d485f92e178d0b75af585775598f55405084a9eacb08c",
+      "implementation": "d4fee482bc68ba9509fd658b60dcd415e1809034040b0f1b47fd592dda021bba",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "package": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "behavior": "4f1555338c19f4782d497bf8ea3e14b010db547cbe868be89e964121e0f471ff",
+    "examples": "82f7ef5be4aa3d6e19395ee1338e877dc046c3e7d30ea047bf7cdd68e0aaf299",
+    "target": "006e6ec6fb18beed279d503528ea6278ce0db91eb5c611a0e256f2e587e2aab5",
+    "file_prompts": {
+      "generated/tidelock/cpp/battle.cpp": "2657deff79d889d6bbad8a04307594dfc262add72baeb500d5ff12d204f05b2d",
+      "generated/tidelock/cpp/battle.hpp": "9245b620674e7560be561ce89fa4903f49b5ea991242dc1f314dec85d4e90a33"
+    },
+    "checks": "1bc019244a04b2b6c3e16369ba8f33d3590af914c543eed82b6ac277802a8549"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "battle.prompt",
+  "output": "battle.cpp",
+  "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
+  "output_sha256": "96f2053c17d27ca2db1f10a390da5615141e82d241b60af2210947f1a341a6c5",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "settings": {
+    "standard": "c++20",
+    "guidance": "",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "03be900ec72e30fc16ca8962571a434da861bfffff2c9272ee25d1bcd025b16e",
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "cpp",
+  "instance_sha256": "968c41b6ea25063148eb1e4af9b798e15f0b65f125491a5c68e8b932c06a8265",
+  "header": "battle.hpp",
+  "header_sha256": "4b12b36657085c8324259ccb529fe9f40f429009552c750e7e71c101b9d70b89",
+  "support_sha256": {
+    "battle_test.cpp": "2378b56c0479f1939eb7faeda7c4ceaa5b137de022421bda397e8560bf0991fd",
+    "battle.rules.py": "da052b0c2d81351caa09839506d490d647764f0e4f289b5144f926bf8f833c81"
+  }
+}

@@ -1,0 +1,12 @@
+Test: test_tidelock.py
+  Behavior:
+    Exercise the local game launcher, state conversion, live orders, limits,
+    offline export and direct hybrid links. Inspect the mixed native object
+    plan and symbols without invoking a native compiler.
+  Examples:
+    Given:
+      group: 3
+      x: 24
+      y: 16
+    Expect:
+      rallies: [[24,16],[24,16],[24,16]]

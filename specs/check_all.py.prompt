@@ -1,5 +1,8 @@
 Script: check_all.py
   Behavior:
+    Include WGSL shader files in the source inventory. Ignore local
+    standalone exports named relay.html, Tidelock.html or Emberline.html
+    at the workspace root.
     Check the whole workspace from its root, including new sources
     that have yet to be committed. Match every source, test and script
     to one prompt before running any tests. Ignore build products,

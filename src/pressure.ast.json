@@ -1,0 +1,45 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "pressure": {
+      "inputs": {
+        "difference": "int64"
+      },
+      "returns": "int64",
+      "behavior": "Clamp the influence difference to the closed interval [-3,3].",
+      "examples": [
+        {
+          "given": {
+            "difference": 9
+          },
+          "expect": {
+            "result": 3
+          }
+        },
+        {
+          "given": {
+            "difference": -8
+          },
+          "expect": {
+            "result": -3
+          }
+        },
+        {
+          "given": {
+            "difference": 1
+          },
+          "expect": {
+            "result": 1
+          }
+        }
+      ],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "package": "tidelock",
+  "visibility": {
+    "pressure": "internal"
+  }
+}

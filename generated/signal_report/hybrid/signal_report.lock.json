@@ -1,5 +1,29 @@
 {
+  "functions": {
+    "report": {
+      "signature": "f428619415a90ba8106ed1425fb1277b8d2da36a2e457d2cd42b4e56e6c900d2",
+      "behavior": "415f74784a6c8eab4fc6670c8d95d2a86e4cf0f247cbcb0da91d417981241bc4",
+      "examples": "5f7d9ed8fdf4d8b931b9717568a1c7d3bd29c5a3a57dd552c4e856f4bb8c8dc7",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "7a5aa5eb25f06b0881aa0b977fee9766eff932c6ecf9dea5bb60dff20977606e",
+      "implementation": "bdf6a809b5be4475f1344ce66c0024d6ac09707f367b4e1386a5351a9f084f23",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "0ca544b706fbd6cf8e8bef8e0f36f10bade00901af8353bcfdccfe421a2b3693",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "e2cf628c4552a9208f4febde01bc6a159fbb5786bd53838adeffef62d7e84314",
+      "implementation": "3cc59e7326ab16fc5656377f58ecbe19bbc7c7f33f2eda3637d3036dd7e0b508",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "baecf53af9fa61b61e4c6ef438c07e34c8afdd993a5a3394596757665ca2480d",
+    "package": "baecf53af9fa61b61e4c6ef438c07e34c8afdd993a5a3394596757665ca2480d",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "baecf53af9fa61b61e4c6ef438c07e34c8afdd993a5a3394596757665ca2480d",
     "behavior": "44830e6aad2440caa6eb4fefc5e0c202baf459d1ce4e688dcbcabe9e7b64980f",
     "examples": "d08d1025af5857a15e3ccdb60b0d84f20fad01b3c9844cd9403d7070bb48423b",
@@ -9,14 +33,14 @@
     },
     "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "signal_report.prompt",
   "output": "signal_report.py",
   "source_sha256": "bb738027e21a61c6bd11cdcb048d304eb06bf25c3f4822a00c169caedb0cad84",
   "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
-  "compiler_sha256": "125eccb9cacbe37c953bbc9154b1fb385e656ae893a3e6e0478bb705a4cf929a",
+  "compiler_sha256": "6b7858149fefcb2a12307b66c7094957a9e3fce891d063ecac8cc8ddebbcee56",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -31,7 +55,7 @@
   "instance": "hybrid",
   "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
   "dependency_locks_sha256": {
-    "signal_ops": "a9c943104935b0456d7439c7b50ae124b27abebbe4003decf6afc4cceb67cbde"
+    "signal_ops": "357cc2885af19821a028914f749ef5a89a27d05b952113e0633e02d075dae938"
   },
   "bindings": {
     "signal_ops": {

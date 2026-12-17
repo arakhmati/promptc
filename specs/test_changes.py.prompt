@@ -1,0 +1,16 @@
+Test: test_changes.py
+  Behavior:
+    Check semantic differences against a local Git commit. Distinguish
+    signature, visibility, behavior, strategy and example edits. Include
+    untracked prompts and deleted declarations. Exercise isolated Python
+    regeneration and automatic selection with a mock provider. Preserve
+    unrelated source and locks on failure and cover native brace parsing.
+    Check diagnostics for public field changes and refuse to accept a
+    scoped edit that would silently record an unrelated behavior edit.
+  Examples:
+    Given:
+      changed: "double"
+      unrelated: "triple"
+    Expect:
+      regenerated: ["double"]
+      preserve_bytes: ["triple"]

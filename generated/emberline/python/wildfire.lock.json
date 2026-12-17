@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "forecast": {
+      "signature": "693eafa0963d37e67fdd4e7877a12d064a4a4bb3524aaaacb5e68a65d7b38da8",
+      "behavior": "3c28a701ca8393ce8134807040b7e778d00b983b9fb3eb8bfb69051fab64898a",
+      "examples": "d885d4e147f1a1e57846dcd09b2b480634c390e7c103317b2b8d573e5fd31e1b",
+      "strategy": "0ec0d8f0a9ef4ea0eb0b7182dc2297fddd645401b75d7e913876a6b0c664416f",
+      "contract": "94b31cde4d90426c617ba822672615e7102cb9a78fff7a6cd40e968f11725653",
+      "implementation": "f1da4a3520e7afc7d8ec473748e0e641b1b8e8b1d71d0fcf615f57a094a2d991",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "package": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "87a46b4d03b9255a7eb83d3d990f9704882a16cf4200c1998c0cd7aaa1bb6680",
     "behavior": "d9912f8545c7cd0f37392fac8099693280cd561bffaee9bf455f5e1ece1c8591",
     "examples": "69068047eedb02fa57803049393eee8d65768e287b8bcceaed3bad4913203cf7",
@@ -9,14 +24,14 @@
     },
     "checks": "808d294b08c0fa487baf7321d1078ed6995ac32f57fcd3b412c6b7a773498f92"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Python",
   "source": "wildfire.prompt",
   "output": "wildfire.py",
   "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
   "output_sha256": "201c704b5cdcd9777734cf6e037c8a8f19546957c8b8cb5ccf33996fc68d7be6",
-  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
   "settings": {
     "version": "3.12",
     "guidance": "Use nested lists for the public API. NumPy is optional for large forecasts."

@@ -137,7 +137,7 @@ def contract_parts(tree):
     """A changed example or complexity note does not change the public ABI."""
     api = deepcopy(tree)
     examples, behavior = {}, {}
-    for group in ("classes", "functions"):
+    for group in ("classes", "traits", "functions"):
         for name, decl in api.get(group, {}).items():
             examples[name] = decl.pop("examples", [])
             behavior[name] = decl.pop("behavior", "")

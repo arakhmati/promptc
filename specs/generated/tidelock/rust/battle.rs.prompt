@@ -1,0 +1,39 @@
+Source: generated/tidelock/rust/battle.rs
+  Behavior:
+    Implement the two pure functions of src/battle.prompt with the Rust
+    standard library. Use owned vectors of i64, one vector per dimension,
+    and keep all helpers private.
+
+    For compute_influence, take a rectangular terrain and a list of
+    [team,x,y] rows. Accumulate a radius-three Manhattan diamond around
+    each unit on its own team plane. Use signed coordinates and clip to
+    the supplied dimensions. Apply ridge rounding and water masking
+    after summation. Return the two planes in team, row, column order.
+
+    For advance, accept a flat frame, flat group,x,y orders and an i64 tick
+    count. Initialize empty frames with the shared terrain rules, relay
+    ownership, rallies and 300 unit slots described in the contract.
+    Preserve the 922-word layout on output. Return immediately for zero
+    steps or a finished match. Apply valid orders once in input order.
+    Flood walkable cells from each rally with a queue and reuse the six
+    distance fields through the batch. Break shortest-path ties north,
+    east, south, west. Keep units within radius two stationary.
+
+    Compute influence once from all moved positions each tick. Reuse the
+    same planes for damage and relay control. Respawn casualties by id.
+    Adjust relay meters, score and stop on the first winning tick.
+  Examples:
+    Given:
+      terrain: [[0,1,0]]
+      units: [[1,0,0],[1,2,0]]
+    Expect:
+      result: [[[0,0,0]],[[6,3,6]]]
+
+    Given:
+      frame: []
+      orders: [3,24,16,1,15,2]
+      steps: 1
+    Expect:
+      tick: 1
+      player_rallies: [[24,16],[24,16],[24,16]]
+      frame_length: 922

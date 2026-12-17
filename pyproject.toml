@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptc"
+version = "1.0.0"
+description = "Typed English contracts and reviewable implementation snapshots"
+requires-python = ">=3.11"
+
+[project.scripts]
+promptc = "promptc:main"
+
+[tool.setuptools]
+py-modules = [
+    "promptc", "promptc_api", "promptc_bindings", "promptc_changes",
+    "promptc_effects", "promptc_language", "promptc_native_api",
+    "promptc_native_sources", "promptc_packages", "promptc_plan",
+    "promptc_project", "promptc_trials", "promptc_tune", "promptc_types",
+]

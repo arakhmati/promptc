@@ -1,0 +1,33 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "main": {
+      "inputs": {},
+      "effects": [
+        "Read input",
+        "Write output"
+      ],
+      "returns": "none",
+      "behavior": "Serve one local Tidelock simulation request on standard input.\nRead whitespace-separated integers. The first two give the number\nof ticks and count of player orders. Read that many group,x,y\ntriples followed by either an empty frame or 922 state integers.\nUse battle.advance and print its returned frame as one JSON array.\nZero ticks on an empty frame yields tick 0, winner -1 and two zero scores.",
+      "examples": [],
+      "ownership": {}
+    }
+  },
+  "package": "tidelock",
+  "uses": [
+    "battle"
+  ],
+  "imports": {
+    "battle": {
+      "package": "tidelock",
+      "alias": "battle",
+      "members": [
+        "advance"
+      ]
+    }
+  },
+  "visibility": {
+    "main": "public"
+  }
+}

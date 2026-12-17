@@ -1,0 +1,199 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "compute_influence": {
+      "inputs": {
+        "terrain": "Tensor[integer, H, W]",
+        "units": "List[List[integer]]"
+      },
+      "returns": "Tensor[integer, 2, H, W]",
+      "behavior": "Build a fresh influence plane for each team. Each unit is a triple of\nteam (zero or one), column x and row y. It contributes four minus its\nManhattan distance at every cell up to distance three. Overlap adds.\nKeep full strength on plains (0), halve the total rounding down on\nridges (1) and zero the total on water (2). Clip at map boundaries.",
+      "complexity": "Linear in the number of cells and the number of units.",
+      "examples": [
+        {
+          "given": {
+            "terrain": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "units": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                1
+              ]
+            ]
+          },
+          "expect": {
+            "result": [
+              [
+                [
+                  4,
+                  1,
+                  0
+                ],
+                [
+                  3,
+                  2,
+                  1
+                ]
+              ],
+              [
+                [
+                  1,
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  3,
+                  4
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "terrain": [
+              [
+                0,
+                1,
+                0
+              ]
+            ],
+            "units": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                1,
+                2,
+                0
+              ]
+            ]
+          },
+          "expect": {
+            "result": [
+              [
+                [
+                  0,
+                  0,
+                  0
+                ]
+              ],
+              [
+                [
+                  6,
+                  3,
+                  6
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "pure": true,
+      "parameters": [
+        "H",
+        "W"
+      ]
+    },
+    "advance": {
+      "inputs": {
+        "frame": "List[integer]",
+        "orders": "List[integer]",
+        "steps": "integer"
+      },
+      "returns": "List[integer]",
+      "behavior": "Simulate zero through four ticks of a single-player battle. An empty\nframe starts a match. Never change a finished frame or the inputs.\nFrame words in order are tick, winner (-1 while active), two scores,\nthree owner/meter pairs, six x/y rallies, then 300 x/y/health triples\nin entity id order. Scores, tick and meters start at zero.\nThe map is 48 columns by 32 rows. North decreases y. A cell is a\nridge when (31*x+17*y+7*x*y) mod 23 is below 3, otherwise plain.\nWater overrides columns 15,16,31,32 except rows 4..8,14..17,23..27.\nRelays at (12,6), (24,16), (35,25) start neutral (-1). They are also\nthe computer's three permanent rallies. The player starts at (10,6),\n(10,16), (10,25). Each team has 150 units. Unit i within each team\nspawns at x=1+i mod 10, y=8+floor(i/10), health 5. Mirror x to 47-x\nfor the computer. Group is team*3 plus i mod 3.\n\nApply orders as group,x,y triples once before the first step. A group\nfrom 0 through 2 selects a player rally and 3 selects all three.\nIgnore water and out-of-bounds targets. In each step move every unit\noutside radius two of its rally one tile toward it on a shortest\nwalkable path. Break ties north, east, south, west. Units can overlap.\nCompute both influence planes from moved positions. Damage is one\nwhen enemy influence is positive and either matches or exceeds\nfriendly influence or the current tick is divisible by three.\nImmediately respawn casualties in their original slots.\n\nAdd the difference in team influence (player minus computer) at each\nrelay, limited to [-3,3], to its meter. Keep meters in [-30,30].\nCapture at +30 for the player or -30 for the computer. Neutralize a\ncaptured relay when its meter reaches or crosses zero. Award one\npoint per owned relay. Increment the tick. At 450 points the higher\nscore wins and team zero wins ties. Stop on that tick.",
+      "examples": [],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "package": "tidelock",
+  "visibility": {
+    "compute_influence": "public",
+    "advance": "public"
+  },
+  "type_refs": {
+    "Tensor[integer, H, W]": {
+      "name": "Tensor",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        },
+        {
+          "name": "H",
+          "arguments": []
+        },
+        {
+          "name": "W",
+          "arguments": []
+        }
+      ]
+    },
+    "List[List[integer]]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "List",
+          "arguments": [
+            {
+              "name": "integer",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "Tensor[integer, 2, H, W]": {
+      "name": "Tensor",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        },
+        {
+          "name": "2",
+          "arguments": []
+        },
+        {
+          "name": "H",
+          "arguments": []
+        },
+        {
+          "name": "W",
+          "arguments": []
+        }
+      ]
+    },
+    "List[integer]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

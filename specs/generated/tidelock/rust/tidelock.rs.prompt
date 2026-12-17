@@ -1,0 +1,20 @@
+Source: generated/tidelock/rust/tidelock.rs
+  Behavior:
+    Implement src/tidelock.prompt as one Rust standard-library command.
+    Read a request of whitespace-separated integers from standard input.
+    Take the step count and number of orders, then three words per order.
+    Pass the remaining state words, the flat orders and the step count to
+    the sibling battle module's advance function. Print the flat integer
+    vector as a JSON array followed by a newline. Keep diagnostics off
+    standard output.
+  Examples:
+    Given:
+      stdin: "0 0\n"
+    Expect:
+      length: 922
+      prefix: [0,-1,0,0,-1,0,-1,0,-1,0]
+    Given:
+      stdin: "1 1\n3 24 16\n"
+    Expect:
+      tick: 1
+      player_rallies: [[24,16],[24,16],[24,16]]

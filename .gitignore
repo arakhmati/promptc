@@ -4,7 +4,12 @@ __pycache__/
 .env
 .DS_Store
 relay.html
+/Tidelock.html
+/Emberline.html
 build/
 *.so
 *.pyd
 generated/**/tmp-promptc-*/
+
+*.egg-info/
+dist/

@@ -1,5 +1,7 @@
 Script: promptc_native_sources.py
   Behavior:
+    Also support a Rust 2021 or 2024 no_std library object with a
+    no_mangle C ABI function, panic abort and position-independent code.
     Resolve each native module to a source filename in manifest order.
     Use .c for C, .S for assembly and .cu for CUDA. Validate module names,
     language options and text guidance without checking the machine.

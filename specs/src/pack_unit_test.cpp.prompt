@@ -1,0 +1,11 @@
+Test: src/pack_unit_test.cpp
+  Behavior:
+    Read 3 signed integers in declaration order and call tide_pack
+    from battle.abi.h. Print just its numeric result.
+  Examples:
+    Given:
+      x: 1
+      y: 2
+      hp: 3
+    Expect:
+      result: 197121

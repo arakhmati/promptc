@@ -1,0 +1,64 @@
+{
+  "functions": {
+    "main": {
+      "signature": "ae092e0322b3e18edcd8fd5fe6868a23fc3879dcf30f143f1bc5f526ff5aa6f3",
+      "behavior": "c9f3e8d73a3ef6ba1862355ca32bb70207f461682f7ea304f9311719055f1ffa",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "4cb956a45cdac1ce1599cdcc326611f0eca30a6b7249aff62b089c33c3e920a6",
+      "implementation": "f6b152e93c3f92d5eff2c1afaaf75a267e3fcb052bfda0208be65defa749d446",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "package": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "behavior": "7164223150344ac3f244d5d9f399d720658c71b54c8839c2b854f054522bc37a",
+    "examples": "e343b376e24e47f7aa484aab8e3e95dc0ba3bda7fe5ea86998d494a939973a10",
+    "target": "d4d5f7faca989cc6e46b46655262798818e94b5153ca1352533559db0033814b",
+    "file_prompts": {
+      "generated/tidelock/hybrid/tidelock.py": "c76e09a8c3b18757c3ea078aa0ad7a6a5e06ebea8166ae28abb6259f11b41b89"
+    },
+    "checks": "90c54d201d322be4ce81a2f6ae15f1ef5ca67a68b86d81959a424f8060bb479f"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "tidelock.prompt",
+  "output": "tidelock.py",
+  "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
+  "output_sha256": "ad44279fd4481fc850273adfcd0740d278b8c651801849fdbe78ccca51cec340",
+  "compiler_sha256": "6b7858149fefcb2a12307b66c7094957a9e3fce891d063ecac8cc8ddebbcee56",
+  "settings": {
+    "version": "3.11",
+    "guidance": ""
+  },
+  "contract_tests_sha256": null,
+  "example_count": 0,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "hybrid",
+  "instance_sha256": "239456f93efaf9693c800b4ab4e753d2f96d854d3c65e20761692f5883bab9c2",
+  "support_sha256": {
+    "tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
+    "tidelock.js": "9ec3db0dcead68c1f96aee3b66ed5efb1731f1e5580ecfbe220285d66c360846",
+    "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
+  },
+  "dependency_locks_sha256": {
+    "battle": "7c263bbb95661861e327a947b4c0f9e673f0d63b939f602e84ebfd17fbc96c57"
+  },
+  "bindings": {
+    "battle": {
+      "via": "pybind11",
+      "prompt": "bindings/battle.prompt",
+      "prompt_sha256": "2ac05a72e8c8eddb64523b7e4232845f848c55fc9d91035a0e34933bb65bdb4f",
+      "wrapper_sha256": "eb4109bc744c7a18c71d4c24386b8f343098f5976ac5af19cbdd9f2c295779ba"
+    }
+  }
+}

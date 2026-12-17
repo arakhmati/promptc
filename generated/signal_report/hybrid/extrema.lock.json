@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "extrema": {
+      "signature": "5f0e632cf6a3916a2da5256f2a6834dc36e1bc5f74a2e089325e7dcb29b36797",
+      "behavior": "c83ca816878f1ea19b353496f3fce3b1ede2a8766b7fa9087f1a2ace560e84dd",
+      "examples": "e4679b1c8990af1b6c668e168aed7c0aa920da29cbb5408cca5d82ea6de3decb",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "77fdd94131c6bf3201dd23df0de82153d304543df29fa210784366dfb9c74749",
+      "implementation": "6d9c58755cb984ad98e64c60b13707c8aa312e260ff531380163534514805c67",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "d60637fce11e1acdae8c5d55e945dcf11ad4ae964643f7b77e9f8a592a3ca40d",
+    "package": "4c1bbbf36f89e5c0d6111867e02a98c6bbf9e230ecc9df442fbfdf835a3d8893",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "4c1bbbf36f89e5c0d6111867e02a98c6bbf9e230ecc9df442fbfdf835a3d8893",
     "behavior": "f013798d33b69fa03a6cf5e912e4d3c411e71ff51beddc7105dd05f997c04dbe",
     "examples": "10863bd62432e68d5da2c80ab47b901252b175bd3558d0e1c16c8b526135eca8",
@@ -10,14 +25,14 @@
     },
     "checks": "0e6ac4e334ff899d8839eb44ac448d68f186951a2edef2c291de6fa77a12b662"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "C",
   "source": "extrema.prompt",
   "output": "extrema.c",
   "source_sha256": "79cc1fb863d84109d8ae1274d2e260a5c1991cad6b2708af70a73c212b0b32f4",
   "output_sha256": "63dfd07a03beb70e38f08364132a1b7bd16d15568a373fc40d8b8d136ea04e4b",
-  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
   "settings": {
     "language": "c",
     "standard": "c11"

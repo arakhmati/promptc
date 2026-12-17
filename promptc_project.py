@@ -38,6 +38,7 @@ class Project:
     instance_hash: str = ""
     module: str = ""
     private: bool = False
+    packages: dict | None = None
 
     @classmethod
     def find(cls, source):
@@ -67,7 +68,7 @@ class Project:
             raise ValueError(f"Unknown instance {self.name}/{name}. Expected {path}")
         data = path.read_bytes()
         config = tomllib.loads(data.decode("utf-8"))
-        selected = replace(self, config=config, instance=name,
+        selected = replace(self, config=config, instance=name, packages=self.package_specs(),
                            instance_hash=hashlib.sha256(data).hexdigest())
         selected._validate_graph(self.config["projects"][self.name])
         return selected
@@ -99,7 +100,7 @@ class Project:
             raise ValueError("Unknown binding caller")
         for module, slug in modules.items():
             lang = language(slug)
-            if (module in private) != (lang in OBJECTS):
+            if lang != "Rust" and (module in private) != (lang in OBJECTS):
                 raise ValueError(f"Declare C, assembly and CUDA modules as private: {module}")
             if lang in OBJECTS:
                 self.options(lang, {})
@@ -115,7 +116,7 @@ class Project:
                 if (src, dest) == ("Python", "C++") and link.get("via") == "pybind11":
                     if set(link) != {"via", "prompt"} or not isinstance(link["prompt"], str) or not link["prompt"].endswith(".prompt"):
                         raise ValueError(f"Specify a binding prompt for {dep}")
-                elif src == "C++" and dest in OBJECTS and link.get("via") == "c-abi":
+                elif src == "C++" and dep in private and link.get("via") == "c-abi":
                     if set(link) != {"via", "symbol"} or not re.fullmatch(r"[A-Za-z_]\w*", str(link["symbol"])):
                         raise ValueError(f"Specify a C ABI symbol for {dep}")
                     if targets.get("cpp", {}).get("layout", "split") != "split":
@@ -185,8 +186,21 @@ class Project:
                     raise ValueError(f"No public binding for {module} -> {name}")
         return result
 
+    def is_native(self, name):
+        return any(group.get(name, {}).get("via") == "c-abi"
+                   for group in (self.config or {}).get("bindings", {}).values())
+
+    def object_options(self, name):
+        target = self.target_for(name, None)
+        options = self.options(target, {})
+        if target == "Rust":
+            from promptc_native_sources import validate
+            options = {"language": "rust", **options}
+            validate({name: options})
+        return options
+
     def native_targets(self, caller):
-        return {name: self.options(self.target_for(name, None), {})
+        return {name: self.object_options(name)
                 for name, edge in self.edges(caller).items() if edge["via"] == "c-abi"}
 
     def native_caller(self, name):
@@ -253,8 +267,19 @@ class Project:
                 options[requirement] = table[requirement]
         return options
 
+    def package_specs(self):
+        return self.packages if self.packages is not None else (self.config or {}).get("dependencies", {})
+
+    def is_package(self, name):
+        return name in self.package_specs()
+
     def dependency(self, source, name):
         sibling = source.with_name(name + ".prompt")
+        if self.is_package(name):
+            if sibling.exists():
+                raise ValueError(f"Package {name} conflicts with a sibling module")
+            from promptc_packages import package_source
+            return package_source(self, name)
         if name == "stl" and not sibling.exists():
             local = self.root / "stl/stl.prompt"
             return local if local.exists() else Path(__file__).resolve().parent / "stl/stl.prompt"

@@ -21,7 +21,7 @@ PYTHON = [sys.executable, "-B"]
 SOURCE_SUFFIXES = {
     ".py", ".pyw", ".sh", ".bash", ".zsh", ".fish", ".ps1", ".bat", ".cmd",
     ".rs", ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx",
-    ".cu", ".cuh", ".s", ".asm", ".html", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx",
+    ".cu", ".cuh", ".s", ".asm", ".html", ".wgsl", ".js", ".mjs", ".cjs", ".ts", ".jsx", ".tsx",
     ".rb", ".pl", ".lua", ".r", ".psm1", ".ksh", ".tcl", ".awk", ".go", ".java", ".swift", ".zig",
 }
 IGNORED_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", ".mypy_cache",
@@ -49,7 +49,7 @@ def check_files(root):
                       and not (instance_dir and name.startswith(promptc.STAGING_PREFIX))]
         for filename in files:
             path = (Path(parent) / filename).relative_to(root)
-            if path == Path("relay.html"):  # Local export produced by the game.
+            if path.as_posix() in {"relay.html", "Tidelock.html", "Emberline.html"}:
                 continue
             if path.parts[0] == "generated":
                 generated.add(path)

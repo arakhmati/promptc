@@ -11,8 +11,9 @@ import sys
 from promptc_native_api import _NON_CODE
 
 
-_SUFFIXES = {"c": ".c", "assembly": ".S", "cuda": ".cu"}
+_SUFFIXES = {"c": ".c", "assembly": ".S", "cuda": ".cu", "rust": ".rs"}
 _DEFAULTS = {
+    "rust": {"edition": "2021"},
     "c": {"standard": "c11"},
     "assembly": {"arch": "x86_64", "abi": "sysv"},
     "cuda": {"standard": "c++17", "arch": "native"},
@@ -43,6 +44,8 @@ def validate(spec: dict) -> tuple[str, ...]:
             raise ValueError(f"Unsupported C standard for {name}")
         if lang == "assembly" and (options["arch"], options["abi"]) != ("x86_64", "sysv"):
             raise ValueError(f"Expected x86_64 architecture and sysv ABI for {name}")
+        if lang == "rust" and options["edition"] not in ("2021", "2024"):
+            raise ValueError("Native Rust requires edition 2021 or 2024")
         if lang == "cuda":
             if options["standard"] not in ("c++14", "c++17", "c++20"):
                 raise ValueError(f"Unsupported CUDA C++ standard for {name}")
@@ -65,7 +68,9 @@ def check_symbol(language: str, symbol: str, source: bytes, header: bytes, calle
     signature = rf"\b(?!return\b)\w+(?:\s+|\s*[*&]\s*){call}[^;{{}}]*\)\s*(?:noexcept\s*)?"
     if not re.search(signature + ";", code(header)):
         raise ValueError(f"Missing declaration of {symbol} in the C header")
-    if language == "assembly":
+    if language == "rust":
+        defined = re.search(rf"#\[\s*(?:unsafe\()?no_mangle\)?\s*\]\s*pub\s+(?:unsafe\s+)?extern\s+fn\s+{call}", code(source))
+    elif language == "assembly":
         asm = re.sub(r"#[^\n]*", "", code(source))
         exported = re.search(rf"(?m)^\s*\.glob(?:l|al)\s+{symbol}\s*$", asm)
         defined = exported and re.search(rf"(?m)^\s*{symbol}\s*:", asm)
@@ -87,6 +92,10 @@ def _tool(variable, default):
 def _object_command(name, settings, folder):
     lang = settings["language"]
     options = _DEFAULTS[lang] | settings
+    if lang == "rust":
+        cmd = [*_tool("RUSTC", "rustc"), "--crate-type=lib", "--emit=obj", "-Cpanic=abort",
+               "-Crelocation-model=pic", "-O", "--edition=" + options["edition"]]
+        return [*cmd, str(folder / (name + ".rs")), "-o", str(folder / (name + ".o"))]
     if lang == "cuda":
         cmd = [*_tool("NVCC", "nvcc"), f"-std={options['standard']}", f"-arch={options['arch']}",
                "-O2", "-Xcompiler=-fPIC", "-Xcompiler=-fvisibility=hidden"]

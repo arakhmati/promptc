@@ -1,5 +1,65 @@
 {
+  "functions": {
+    "slide": {
+      "signature": "09da798c906b318d8859e3f18c032ba824d823caad9aef16d36aef7d2f5ad086",
+      "behavior": "507497dde30bdb046b57167e0c30393a24e8621fccf04532e4a97efe6813b278",
+      "examples": "b7df1a25c10fd1fe2247fb31c5c30161663fc988c8504ad12bcaf28e8d793f49",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "e60054e2d4b3e1b4f2f7174d89e3be8c0a7788a667ffca34bf00a2d8184c71d7",
+      "implementation": "fb5a6b0992fe5a28ee5e65e16658812cd24d983f6c4f30ec78413015ca5c9215",
+      "scope": "function"
+    },
+    "spawn": {
+      "signature": "228d058222c85e154d3ed9c523f4e1df502dd977d00d1ba157c87a7686bfa183",
+      "behavior": "00495a86413f47ba4b015a19ca0959b4588996c97bdea18c89ed33cc2bba51a1",
+      "examples": "9b6d23c980474cc1dce50414b1901cdedcc94441d2fec5adacc8064ecf21d036",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "cd684cdb2c0fb38978b7fef349a5699f5eccb67eb3102a841a87f97c8fde3409",
+      "implementation": "27e417924763907617fed43724532d36f8de0f950510a06dbf344d7906a3caa1",
+      "scope": "function"
+    },
+    "reset": {
+      "signature": "392aab3cb04c2df6740c8da4d579b5c1ee0acced1b1b8945e2b5172a188ee2d0",
+      "behavior": "c207d1e177bfef6bbdbfa0e94c0699313227debb7d07e9c10fc2a0432eb1802e",
+      "examples": "81f3a598bf0f7ef2bc2bd235b826a66f93c77529e120b1aca26d531ad1194f79",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "289521b84e79712f69f87e6d21d2337dccfa5a2046b546851b0d3b5a7f10dd28",
+      "implementation": "5dbdfd63dd6ca5bd1c9ee3f57f9eb4cb45d55f290b9f84ab6a930edc8ac05d15",
+      "scope": "function"
+    },
+    "status": {
+      "signature": "e6f6094bf9ab9b5070a9c86c5c63c032d979be4141d95c3f038cc5a2d930c4be",
+      "behavior": "94d8345020049e883c0694c598135c9b6629b2c0c29bd33a5cb3b6426ae1d6a1",
+      "examples": "265b5c9d443ea64ca34f7ee6115222a9f44cf8b264405d4256d9b9436ee04a8d",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "0ab8fdf4bcb5efd98035708d9df16caeeeee1b888db259ac930ebb702ed3435b",
+      "implementation": "034e7726c503e4a50c5067de110572b2412ae609ab77d68fa80658f620b95b5b",
+      "scope": "function"
+    },
+    "move": {
+      "signature": "8026ff84d06a94fd191e8e7ec1b8141756f4de2c3e47c9f9568fef515d0e5f73",
+      "behavior": "b1a29f2294d3b916f7a4c3549097b1f878a55eaad9fb69d1e1ae08417b634b3c",
+      "examples": "9465b8987583c705c5f64e3ca017654b237bb9db1153dc94aa99a40949605534",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "98f5a6b36fc9e6aa1bdc32776ec479db0d869de79e6915682db99af136179b96",
+      "implementation": "e21d3b0eb92149d7a0ed07514c40cf9399a629a833d6ac043e788b646b6ea042",
+      "scope": "function"
+    },
+    "main": {
+      "signature": "cfb40588c47d4230c1def781a3e0bcb7c84fec84eac30f237e42650064472149",
+      "behavior": "da8206758df7af27f6073a3340ee85a6e7549b9bf9c4079b8df703057aa53928",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "782d048661ef5deefc137636b1de893457ffa98aa494e33ca5421a2ddd541c4c",
+      "implementation": "7963e6105cf37b974e8a5a9c8d704c272d788e0285bf56d388ba4d30b94f56f0",
+      "scope": "file"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "6ee551883518969cc308386a64d474ac6310f2f4aa86f06308ba35f4457678c1",
+    "package": "6ee551883518969cc308386a64d474ac6310f2f4aa86f06308ba35f4457678c1",
+    "other_behavior": "f340017386134f767d71cf243443fe8bd5d8061001176ef5b320ef592aacf4ec",
     "api": "6ee551883518969cc308386a64d474ac6310f2f4aa86f06308ba35f4457678c1",
     "behavior": "7314c2ebbb070d90ee1c8e2ed1ed0d1e6a63bc7a678d04483eb8418b64f9fd64",
     "examples": "0ac45c7dc20ea4a2b77624b241298da14873704ffbc9c508fd6bea097e3769fc",
@@ -10,14 +70,14 @@
     },
     "checks": "46812b6afa6a2484af0f0932a516fed1eba15534cac631b98e147cd606d49d13"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "C++",
   "source": "2048.prompt",
   "output": "2048.cpp",
   "source_sha256": "95cb05f1599f77b8273dedc5118f0fe415c5bb7634fc4e7e9f83aec8340ee494",
   "output_sha256": "7963e6105cf37b974e8a5a9c8d704c272d788e0285bf56d388ba4d30b94f56f0",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

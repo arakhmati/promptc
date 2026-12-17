@@ -1,0 +1,38 @@
+Module: library
+Package: tidelock
+
+Internal Pure Function damage:
+  Inputs:
+    friendly: int64
+    enemy: int64
+    tick: int64
+  Returns: int64
+  Behavior:
+    Return one if enemy strength is positive and either matches or
+    exceeds friendly strength or tick is divisible by three. Otherwise
+    return zero.
+  Examples:
+    Given:
+      friendly: 5
+      enemy: 2
+      tick: 3
+    Expect:
+      result: 1
+    Given:
+      friendly: 6
+      enemy: 3
+      tick: 1
+    Expect:
+      result: 0
+    Given:
+      friendly: 2
+      enemy: 3
+      tick: 1
+    Expect:
+      result: 1
+    Given:
+      friendly: 0
+      enemy: 0
+      tick: 0
+    Expect:
+      result: 0

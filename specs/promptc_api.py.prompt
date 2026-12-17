@@ -23,6 +23,10 @@ Script: promptc_api.py
     declared names through dir and __all__. Preserve internal access to
     helpers. Permit clients to update declared variables and prevent them
     from deleting declarations or replacing functions and constants.
+
+    Include traits in explicit re-exports and access checks. Check the
+    declared methods of Python trait interfaces and report missing methods
+    or an absent interface.
   Examples:
     Given:
       provider: "tickets"

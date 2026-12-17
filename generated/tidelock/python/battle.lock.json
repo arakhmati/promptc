@@ -1,0 +1,57 @@
+{
+  "functions": {
+    "compute_influence": {
+      "signature": "c5e2c068b850771682323b3e46aca977d344b8fe9f129faf9ddec66a9da50fa4",
+      "behavior": "6c7ee59396b66a7b622be0df890859e807026e94f983d38b0042afc7e692c0a1",
+      "examples": "9641eabf735f3fb0a8a44f48d2b19b9aeb99142bab0b5cd571b6380b0d98fcd7",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c735f13df4116a31507af0476b5d8aa81ac7964d249b9924967694ee304a02c6",
+      "implementation": "9b43b6d1a942418297380f54fe23c12eaf1a823e9a0df4f326d507528e4761f3",
+      "scope": "function"
+    },
+    "advance": {
+      "signature": "f35b51f4131ee57d866e63acedd1f7ec44e51b889f039d63df0eaa426bcbd1fc",
+      "behavior": "6bab687862b7b7bab7ffb0eeb51850e0ddac76acc26b8b5e1d811f2e62960f6a",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "cf958c97dfe3ba24429d485f92e178d0b75af585775598f55405084a9eacb08c",
+      "implementation": "16bebd9c0757afcd456cab18a0b1c2f5262da3912fc9b7f5b81f794ce181a3d6",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "package": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "behavior": "4f1555338c19f4782d497bf8ea3e14b010db547cbe868be89e964121e0f471ff",
+    "examples": "82f7ef5be4aa3d6e19395ee1338e877dc046c3e7d30ea047bf7cdd68e0aaf299",
+    "target": "1acaac2695a207a176711e5f1ccbdee2342c9d0f38b2c5c6a03642fd82acf19e",
+    "file_prompts": {
+      "generated/tidelock/python/battle.py": "296ee3319e64051e44b4a03d4bb17c2cab9c240b1bd843477d9614917fbcb8b4"
+    },
+    "checks": "c4d7fe2bb236e1528c5a400f61adb0414f71cf724659d9c160fd5073982e29d1"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "battle.prompt",
+  "output": "battle.py",
+  "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
+  "output_sha256": "f11588a43b5bbf5abdd73ac8d8c9a624c713de7e551a67410634297fbbd1e62f",
+  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
+  "settings": {
+    "version": "3.11",
+    "guidance": ""
+  },
+  "contract_tests_sha256": "da052b0c2d81351caa09839506d490d647764f0e4f289b5144f926bf8f833c81",
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "python",
+  "instance_sha256": "43bc5ee7bb184452aee17b980c3f7fbf11ea5832551f05102645912ee3b1d35e"
+}

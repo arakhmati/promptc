@@ -1,0 +1,56 @@
+{
+  "functions": {
+    "pressure": {
+      "signature": "addf3cb5b02304afb5803e38aeafc0fbbd39838d6dadb24a90dfaac58710c204",
+      "behavior": "110b152e7dad212be4aaf6b9e58af76856985e271145d3153d0c13657f38ea29",
+      "examples": "9ddb9e5326df7f1719f6ed13e504dd1b13ef103d3c54c387443ae6b4ae095826",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "182364029bf1b396e84ec62b76a3ac86fb85a47453688bf9eced3399af321fad",
+      "implementation": "5aa47da949ece82f519044f1aabc961bb73c9a8350b752a8e376150e43e057f1",
+      "scope": "file"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "1fe4471c080d233421792e2ab9b68a3f7c713a2590c800130ead19fac02cc7cd",
+    "package": "82a8a747404a4f60d90e5d36b52b5ade691a2bbbf2200aa720f6faad56f469f4",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "82a8a747404a4f60d90e5d36b52b5ade691a2bbbf2200aa720f6faad56f469f4",
+    "behavior": "a6c78d192f1a9ed54a71c36ee20e808885b98524e130a44339e73681009b8de8",
+    "examples": "6d284cbb7a23f5c5cbbc17a02a64baacf01db45bceba217e9fae6b3770846f30",
+    "target": "cd2b08ee7a9fe9e1db9d08fefa72d87c483c5b7daf575dd32fa34c1d79911020",
+    "file_prompts": {
+      "generated/tidelock/hybrid/pressure.S": "91e3194a973303d283cbcf463bd1eac8b268f7f43ffbbdc8d7ab3cd3b0232cb1",
+      "generated/tidelock/hybrid/battle.abi.h": "d30c6f8ba6bbbb045a237c6d571ccd44f7ae569840af44ef0a5cd2a2c530417b"
+    },
+    "checks": "247f6d37a8bcd124ca27ab04e87938258766bca76d8a33b1798edc9eafd6e28f"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "Assembly",
+  "source": "pressure.prompt",
+  "output": "pressure.S",
+  "source_sha256": "d7b9ac8a77e82ac91f502ce2a15464e5e1232365cf1a9cb9b10072237fdd491f",
+  "output_sha256": "5aa47da949ece82f519044f1aabc961bb73c9a8350b752a8e376150e43e057f1",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
+  "settings": {
+    "language": "assembly",
+    "arch": "x86_64",
+    "abi": "sysv"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "hybrid",
+  "instance_sha256": "239456f93efaf9693c800b4ab4e753d2f96d854d3c65e20761692f5883bab9c2",
+  "abi_header": "battle.abi.h",
+  "abi_header_sha256": "047adff0a51e97aad47488150ba0b124926095744aaeea762e4f0dc02ee00cd3",
+  "symbol": "tide_clamp",
+  "support_sha256": {
+    "pressure_test.cpp": "089cce6347427db2c0ca366e4b3ba649ac7bb4e141d7cf1c63a1c6cc4a1f1150"
+  }
+}

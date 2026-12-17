@@ -115,6 +115,7 @@ def _check_library(text, tree, rust, filename):
         patterns = {
             "functions": r"\bpub\s+(?:(?:async|const|unsafe|extern)\s+)*fn\s+{name}\b",
             "classes": r"\bpub\s+(?:struct|type)\s+{name}\b",
+            "traits": r"\bpub\s+(?:unsafe\s+)?trait\s+{name}\b",
             "variants": r"\bpub\s+(?:enum|type)\s+{name}\b",
             "variables": r"\bpub\s+static\s+(?:mut\s+)?{name}\s*:",
             "constants": r"\bpub\s+(?:const|static)\s+{name}\s*:",
@@ -123,6 +124,7 @@ def _check_library(text, tree, rust, filename):
         patterns = {
             "functions": r"\b{name}\s*\(",
             "classes": r"\b(?:class|struct|using)\s+{name}\b|\btypedef\b.+\b{name}\s*$",
+            "traits": r"\b(?:concept|class|struct)\s+{name}\b",
             "variants": r"\b(?:class|struct|enum|union|using)\s+{name}\b|\btypedef\b.+\b{name}\s*$",
             "variables": r"\b{name}\s*(?:=|$)",
             "constants": r"\b(?:const|constexpr|constinit)\b[^=;]*\b{name}\s*(?:=|$)",

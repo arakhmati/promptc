@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "fire_grid": {
+      "signature": "ea6960485464de6a2bc2ee8f4be763a41adbf2f2d0834b622c665ed2512b0c0c",
+      "behavior": "f3d7e4901778c0b49401cc82992e11604e9f6546299cb3ee4458cf80c0e644b2",
+      "examples": "159540a602a1b1dd2e299d1b41906dda2bda243af54e204bea1b0440f9b06118",
+      "strategy": "847d337fe1cc82aceebd43bbcf33b1bd29a9a2e866fdda4d02c8d2441be6efd0",
+      "contract": "0545a037cbe5dc20cf94ee231a8fe87f0a0bebf09ed8b963944ba5006e980efb",
+      "implementation": "0aa03bf39497f5720c0859e9a9dc434650f60087000770f9756fa403a72f189f",
+      "scope": "function"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "b2942a29d5fce11e89da78e3f52333d212eb03452116b82f6c68f66c2fb04aec",
+    "package": "eff60fcf609952044d530d47a77b4c4c1ef2930f05dfc8a9930e5f6b5ad3059c",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "eff60fcf609952044d530d47a77b4c4c1ef2930f05dfc8a9930e5f6b5ad3059c",
     "behavior": "a0acc7d7deb0bd52542786de2addd127bc6ed9c604f3b9f96d4bd3cac13cad46",
     "examples": "93ee27660ee5963a6ce8f2ce8f4075db7c1e84bebfca30b80b45a186814a5172",
@@ -10,14 +25,14 @@
     },
     "checks": "9257f99ccc0f6520572e6f6b5c173b658835f9c0006ff1e4e8e093db6872c88c"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "CUDA",
   "source": "fire_grid.prompt",
   "output": "fire_grid.cu",
   "source_sha256": "e90ee9e490d0c275e040fe03535055f6fbb3d0c9524638055602b814efffaec5",
   "output_sha256": "9140bb6da97b3df96f5704840ae38fcf497c1abb20bc555428251d23caf3a7a7",
-  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
   "settings": {
     "language": "cuda",
     "standard": "c++17",

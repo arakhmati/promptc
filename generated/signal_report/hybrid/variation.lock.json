@@ -1,5 +1,20 @@
 {
+  "functions": {
+    "variation": {
+      "signature": "e9d09b38a334d18b050330c4a88aff2858502e2b5662aec3d7ef34ed8d29495f",
+      "behavior": "f462a088ae4ac18abe0d63b361e057791af594eb77424e2423e129eb417aff9d",
+      "examples": "8c641170d0d6763d39c76505dd32858ca3b75fcd782c0daff7ad53d7eed03590",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "e8bb22c2c5dd619c9555730ca1ef76874b2d7c38a4df3307cc6cd26fe99710da",
+      "implementation": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
+      "scope": "file"
+    }
+  },
   "inputs": {
+    "packages": {},
+    "public": "d60637fce11e1acdae8c5d55e945dcf11ad4ae964643f7b77e9f8a592a3ca40d",
+    "package": "e959ab79b90bc9bcde9ba972ca1ae28e115d26cf3373cf1569fdbb330ccb67be",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "e959ab79b90bc9bcde9ba972ca1ae28e115d26cf3373cf1569fdbb330ccb67be",
     "behavior": "fe518be94e956f38cf9a954b949d6bd15545c91336e1de1f8b5777c30ac0f060",
     "examples": "ec0356ab605b77d12d58d73a13ba14966bbd3226c68908de5d4cd9b3c136227b",
@@ -10,14 +25,14 @@
     },
     "checks": "fe345dcfbb94e648512b5138bfc522717e42432242961f2a24400df5597bae47"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Assembly",
   "source": "variation.prompt",
   "output": "variation.S",
   "source_sha256": "396443d1bb26da5921914e790bfdeebf9cc60533991e9d8fe13604c5905138c6",
   "output_sha256": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
-  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
+  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
   "settings": {
     "language": "assembly",
     "arch": "x86_64",

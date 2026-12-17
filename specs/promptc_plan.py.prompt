@@ -1,5 +1,9 @@
 Script: promptc_plan.py
   Behavior:
+    Track pinned package artifacts and caller-visible API hashes so a
+    private change does not require rewriting public consumers. Identify
+    functions suitable for scoped regeneration on behavior edits and
+    distinguish Rust object modules from portable Rust implementations.
     Plan modules in dependency order without invoking any implementation.
     Compare source locks with API, behavior, implementation guidance,
     examples, target options, tests, assets, bindings and provider choices.

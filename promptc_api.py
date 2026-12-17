@@ -2,7 +2,7 @@
 import ast
 
 
-TYPE_GROUPS = ("classes", "variants")
+TYPE_GROUPS = ("classes", "variants", "traits")
 GROUPS = (*TYPE_GROUPS, "functions", "constants", "variables")
 
 
@@ -11,12 +11,14 @@ def public_names(tree):
 
 
 def public_members(tree, name):
-    """Return the declared members of a class or variant, or None for an unknown type."""
+    """Return the declared members of a class, trait or variant."""
     if name in tree.get("classes", {}):
         cls = tree["classes"][name]
         return {key for group in ("fields", "properties", "methods") for key in cls.get(group, {})}
     if name in tree.get("variants", {}):
         return set(tree["variants"][name]["cases"])
+    if name in tree.get("traits", {}):
+        return set(tree["traits"][name]["methods"])
     return None
 
 
@@ -138,12 +140,21 @@ def check_python_api(module, tree, deps, filename):
 
     # A variant can be a class, a typed mapping or a named union alias. Its
     # representation is private. Only the name and its tagged values are public.
+    traits = set(tree.get("traits", {}))
     variants = set(tree.get("variants", {}))
     for node in module.body:
         if isinstance(node, ast.FunctionDef) and node.name in tree.get("functions", {}):
             check_signature(node, tree["functions"][node.name])
         if isinstance(node, ast.ClassDef):
             variants.discard(node.name)
+            if node.name in traits:
+                traits.remove(node.name)
+                methods = {item.name: item for item in node.body if isinstance(item, ast.FunctionDef)}
+                for key, signature in tree["traits"][node.name]["methods"].items():
+                    method = methods.get(key)
+                    if not method or len(method.args.args) != len(signature["inputs"]) + 1:
+                        reject(node, f"Missing or incorrect trait method {node.name}.{key}")
+                    check_signature(method, signature)
             if node.name in tree.get("classes", {}):
                 check_class(node, tree["classes"][node.name])
         elif hasattr(ast, "TypeAlias") and isinstance(node, ast.TypeAlias):
@@ -152,6 +163,8 @@ def check_python_api(module, tree, deps, filename):
             variants.difference_update(t.id for t in targets(node) if isinstance(t, ast.Name))
     if variants:
         raise ValueError(f"{filename}: missing public variant(s) {', '.join(sorted(variants))}")
+    if traits:
+        raise ValueError(f"{filename}: missing trait(s) {', '.join(sorted(traits))}")
 
     declared = {**tree.get("constants", {}), **tree.get("variables", {})}
     values = {}

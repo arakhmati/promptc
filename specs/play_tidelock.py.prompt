@@ -1,0 +1,16 @@
+Script: play_tidelock.py
+  Behavior:
+    Launch a single-player Tidelock match on loopback. Serve the template
+    with its dedicated script embedded and support an offline HTML export.
+    Translate JSON game state to and from the engine's packed 922 integers.
+    Validate moves and frame coordinates before invoking a backend. Accept
+    only loopback play. Select Python by default. Allow explicit Rust,
+    C++ or hybrid builds and use the selected engine for POST /step.
+  Examples:
+    Given:
+      state: null
+      steps: 0
+      orders: []
+    Expect:
+      tick: 0
+      units: 300

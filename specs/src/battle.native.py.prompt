@@ -1,0 +1,8 @@
+Test: src/battle.native.py
+  Behavior:
+    Run the native battle test client and require its success marker.
+  Examples:
+    Given:
+      output: "ok"
+    Expect:
+      success: true

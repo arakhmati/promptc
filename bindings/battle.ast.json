@@ -1,0 +1,11 @@
+{
+  "binding": "battle",
+  "description": "Advance Tidelock with the native simulation.",
+  "functions": {
+    "advance": "advance"
+  },
+  "arguments": "named",
+  "release_gil": [
+    "advance"
+  ]
+}

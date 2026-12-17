@@ -1,5 +1,10 @@
 {
+  "functions": {},
   "inputs": {
+    "packages": {},
+    "public": "592e7294ba4b6782b5b3ddf48e622f5cbaa2e8fab68556fc6874c8f105f0b8c5",
+    "package": "592e7294ba4b6782b5b3ddf48e622f5cbaa2e8fab68556fc6874c8f105f0b8c5",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
     "api": "439e7de531ec1187ced223c6e3fee3ee95048d5b197eb2601f6d7cf05acea8ab",
     "behavior": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "examples": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -9,14 +14,14 @@
     },
     "checks": "6aa07cb062614a0343df53c3116ce49324d05521d2b98eaf80f4979aa872c8f6"
   },
-  "format": 5,
+  "format": 6,
   "validation": "source-only",
   "target": "Rust",
   "source": "stl.prompt",
   "output": "stl.rs",
   "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
   "output_sha256": "838e80c1f17218200fc3a0d3b7ba131d06d43d79b50b7436831bd448bfa45ccc",
-  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
+  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -35,10 +40,10 @@
     "stl.rules.py": "8277f9173e46ab9d9d0e459d481249a94f555e9a3ed8fc190dbca56d48ffbe4d"
   },
   "dependency_locks_sha256": {
-    "linked_list": "b324e65e9948dac6ef8738fce12749193fb1bfdb06117f57a774e4019c69df76",
-    "stack": "26293289969a5e869e90b1d9911b1d06d5150f6e77085e06fa9e460e4f4957b4",
-    "deque": "65c3cbf79b20d0fb5543702d962586414798364a0462056c31a8b9c4f0144168",
-    "queue": "7cc54f83c783c7065547afa7970f83bf115cc09fd1cc9943ff5d32d0df340385",
-    "binary_search_tree": "baa420d8b66bea6c08ae301f0857cc378f38d1195a06c011aaa0ebad0716e49e"
+    "linked_list": "0c945c604930fc71a31af9ef3cacaa3b0614111cb24e18363fc1be190395cc3c",
+    "stack": "51ec788a79281dbee3e3c778984e4bd85c2194ed610dca9b5b3eecaef3075498",
+    "deque": "5dce0251341d54086bfce522b7fe254205b5a09c6663f7a04048baa92932fee9",
+    "queue": "abc7c03c9d45f8f28aca813b0394cbebe978636456ca35f5c80e351f36792731",
+    "binary_search_tree": "3548938cdb87a2aa5cc9e1361c116a9d109aa0d09b334a7e95bdbb98a14b9456"
   }
 }

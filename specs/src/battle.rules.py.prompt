@@ -1,0 +1,11 @@
+Test: src/battle.rules.py
+  Behavior:
+    Exercise initialization, move ordering, collision with water, initial
+    positions, preservation of inputs and a complete CPU match. Verify
+    terminal frames remain frozen.
+  Examples:
+    Given:
+      frame: []
+      steps: 0
+    Expect:
+      length: 922

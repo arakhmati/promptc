@@ -1,0 +1,14 @@
+Source: generated/tidelock/python/battle.py
+  Behavior:
+    Implement battle.prompt on CPU in Python. Use a fresh two-plane
+    influence tensor and breadth-first rally distance fields. Use stable
+    unit indices for health, groups and respawns. Handle zero steps,
+    orders and match termination without modifying caller-owned values.
+  Examples:
+    Given:
+      frame: []
+      steps: 0
+      orders: []
+    Expect:
+      length: 922
+      prefix: [0,-1,0,0]

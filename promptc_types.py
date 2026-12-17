@@ -23,7 +23,7 @@ FIXED_SCALARS = {
 }
 
 BUILTIN_ARITY = {
-    "text": 0, "boolean": 0, "none": 0, "Random": 0, "any": 0, "json": 0,
+    "text": 0, "Path": 0, "boolean": 0, "none": 0, "Random": 0, "any": 0, "json": 0,
     "Optional": 1, "List": 1, "Tuple": 1, "Iterator": 1, "TypeOf": 1, "Pair": 2, "Map": 2,
     **dict.fromkeys(NUMERIC, 0),
     "Array": 2, "Set": 1, "Buffer": 1, "MutableView": 1, "Reference": 1,
@@ -31,7 +31,7 @@ BUILTIN_ARITY = {
 # Older modules already declare classes named View and variants named Result.
 # Resolve their arity in the declaring scope, after imports are available.
 _CONTEXTUAL = {"View": 1, "Result": 2}
-_LITERALS = {"text": (str,), "integer": (int,), "boolean": (bool,), "none": (type(None),),
+_LITERALS = {"text": (str,), "Path": (str,), "integer": (int,), "boolean": (bool,), "none": (type(None),),
              "real": (int, float), "Random": (dict,)}
 
 
@@ -47,7 +47,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
     dimensions = {}
     parameters = {}
     for module, source in sources.items():
-        for group in ("classes", "variants"):
+        for group in ("classes", "variants", "traits"):
             for name, item in source.get(group, {}).items():
                 parameters[module, name] = item["parameters"]
 
@@ -244,12 +244,58 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 ref = declared[key]
         return ref
 
-    def declarations(items, name, bindings):
-        return {k: resolve(v, f"{name}.{k}", bindings) for k, v in items.items()}
+    def declarations(items, name, bindings, owner=""):
+        return {k: resolve(v, f"{name}.{k}", bindings, owner) for k, v in items.items()}
 
-    def signature(fn, name, bindings):
-        return (declarations(fn["inputs"], name, bindings),
-                resolve(fn["returns"], f"{name} return", bindings))
+    def signature(fn, name, bindings, owner=""):
+        inputs = declarations(fn["inputs"], name, bindings, owner)
+        for key, mode in fn.get("ownership", {}).items():
+            ref = inputs[key]
+            if mode in ("mutate", "take") and ref.name in ("View", "Reference") and (
+                    ref.module, ref.name) not in parameters:
+                raise ValueError(f"{name}.{key}: cannot {mode} a read-only {ref.name}")
+        return inputs, resolve(fn["returns"], f"{name} return", bindings, owner)
+
+    def check_modifies(fn, name, inputs):
+        for path in fn.get("modifies", ()):
+            root, *fields = path.split(".")
+            where = f"{name} Modifies {path}"
+            if root in inputs:
+                ref = inputs[root]
+            elif root in tree.get("variables", {}):
+                ref = resolve(tree["variables"][root]["type"], where, {})
+            else:
+                raise ValueError(f"{where}: expected an input or a module variable")
+            for field in fields:
+                while ref.name == "Optional":
+                    ref = ref.args[0]
+                if ref.name not in sources[ref.module].get("classes", {}):
+                    raise ValueError(f"{where}: {ref.name} has no writable fields")
+                declared = members(ref, where)
+                if field not in declared:
+                    raise ValueError(f"{where}: unknown or read-only field {field} on {ref.name}")
+                ref = declared[field]
+
+    def check_implements(name, cls, bindings):
+        for raw in cls.get("implements", ()):
+            ref = resolve(raw, f"{name} Implements", bindings)
+            trait = sources[ref.module].get("traits", {}).get(ref.name)
+            if not trait:
+                raise ValueError(f"{name} Implements {raw}: expected a trait")
+            params = dict(zip(trait["parameters"], ref.args))
+            for method, required in trait["methods"].items():
+                where = f"{name}.{method} implementing {raw}"
+                supplied = cls["methods"].get(method)
+                if not supplied:
+                    raise ValueError(f"{where}: missing method")
+                if required.get("pure") and not supplied.get("pure"):
+                    raise ValueError(f"{where}: expected a Pure method")
+                actual = signature(supplied, where, bindings)
+                expected = signature(required, where, params, ref.module)
+                if actual != expected or list(actual[0]) != list(expected[0]):
+                    raise ValueError(f"{where}: method signature does not match the trait")
+                if supplied.get("ownership") != required.get("ownership"):
+                    raise ValueError(f"{where}: parameter ownership does not match the trait")
 
     def defaults_for(name, declared):
         defaults = tree.get("defaults", {}).get(name, {})
@@ -297,8 +343,12 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 raise ValueError(f"{name}: missing constant value")
     for name, item in tree.get("variants", {}).items():
         declarations(item["cases"], name, abstract(item["parameters"]))
+    for name, item in tree.get("traits", {}).items():
+        for key, fn in item["methods"].items():
+            signature(fn, f"{name}.{key}", abstract(item["parameters"]))
     for name, fn in tree.get("functions", {}).items():
         inputs, returns = signature(fn, name, abstract(fn.get("parameters", [])))
+        check_modifies(fn, name, inputs)
         defaults = defaults_for(name, inputs)
         for i, case in enumerate(fn["examples"], 1):
             dimensions.clear()
@@ -311,13 +361,21 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                     given = {key: given}
             check_fields({**defaults, **given}, inputs, defaults, where)
             for path, value in case["expect"].items():
-                check(value, result_type(returns, path, where), f"{where}.{path}")
+                if path.startswith("after."):
+                    key, _, field = path[6:].partition(".")
+                    if key not in inputs:
+                        raise ValueError(f"{where}: unknown input {key} in {path}")
+                    expected = result_type(inputs[key], field or "result", where)
+                else:
+                    expected = result_type(returns, path, where)
+                check(value, expected, f"{where}.{path}")
     for name, item in tree.get("classes", {}).items():
         bindings = abstract(parameters["", name])
         defaults_for(name, declarations(item["fields"], name, bindings))
         declarations(item["properties"], name, bindings)
         for method, fn in item["methods"].items():
             signature(fn, f"{name}.{method}", bindings)
+        check_implements(name, item, bindings)
         for i, case in enumerate(item["examples"], 1):
             dimensions.clear()
             method_example(name, item["methods"], case, f"{name} example {i}")

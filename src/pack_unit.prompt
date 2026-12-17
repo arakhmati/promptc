@@ -1,0 +1,25 @@
+Module: library
+Package: tidelock
+
+Internal Pure Function pack_unit:
+  Inputs:
+    x: int64
+    y: int64
+    hp: int64
+  Returns: int64
+  Behavior:
+    Encode the three byte-sized values x, y and hp in that order from
+    the least significant byte of an integer. Zero the high bytes.
+  Examples:
+    Given:
+      x: 1
+      y: 2
+      hp: 3
+    Expect:
+      result: 197121
+    Given:
+      x: 47
+      y: 31
+      hp: 5
+    Expect:
+      result: 335663

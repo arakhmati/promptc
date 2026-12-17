@@ -1,0 +1,22 @@
+Module: library
+Package: tidelock
+
+Internal Pure Function pressure:
+  Inputs:
+    difference: int64
+  Returns: int64
+  Behavior:
+    Clamp the influence difference to the closed interval [-3,3].
+  Examples:
+    Given:
+      difference: 9
+    Expect:
+      result: 3
+    Given:
+      difference: -8
+    Expect:
+      result: -3
+    Given:
+      difference: 1
+    Expect:
+      result: 1

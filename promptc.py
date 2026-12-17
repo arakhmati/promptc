@@ -27,7 +27,7 @@ from promptc_api import check_python_api, interface, public_names, python_public
 from promptc_types import BUILTIN_ARITY, validate
 from promptc_language import import_line, imports_for, surface, strategy, parse_strategy
 
-VERSION = "0.7.0"
+VERSION = "1.0.0"
 
 INSTRUCTION = """Implement the AST as one Python standard-library module.
 Return raw source only. Preserve the declared names, fields, argument order
@@ -107,6 +107,7 @@ def spell_type(ref, target):
         "Rust": ("f64", "Vec", "std::collections::BTreeMap", "Iterator", "dyn Any", "TypeId"),
         "C++": ("double", "std::vector", "std::map", "iterator", "std::any", "std::type_index"),
     }[target])))
+    names["Path"] = {"Python": "str", "Rust": "std::path::PathBuf", "C++": "std::filesystem::path"}[target]
     name = ref["name"].removeprefix("stl.")
     args = [spell_type(item, target) for item in ref["arguments"]]
     if name in FIXED_SCALARS[target]:
@@ -150,6 +151,7 @@ def spell_type(ref, target):
 
 def parse(source):
     """Parse the declaration grammar. Behavior stays ordinary English."""
+    from promptc_effects import set_modes, split_mode
     lines = [(i, line.rstrip()) for i, line in enumerate(source.splitlines(), 1)
              if line.strip()]
     if not lines:
@@ -178,17 +180,22 @@ def parse(source):
             raise error(f"Expected {header.strip()}")
         pos += 1
 
-    def fields(indent, *, data=False, paths=False, owner=None):
+    def fields(indent, *, data=False, paths=False, owner=None, ownership=None):
         nonlocal pos
         values = {}
         key = IDENT + (rf"(?:\.{IDENT})*" if paths else "")
         while peek() and peek().startswith(" " * indent):
             if owner and peek().startswith(" " * indent + "Property "):
                 break
-            match = re.fullmatch(" " * indent + rf"({key}): +(.+)", peek())
+            mode, line = None, peek()[indent:]
+            if ownership is not None:
+                mode, line = split_mode(line)
+            match = re.fullmatch(rf"({key}): +(.+)", line)
             if not match:
                 raise error("Expected an indented name and value")
             name, value = match.groups()
+            if mode:
+                ownership[name] = mode
             if name in values:
                 raise error(f"Duplicate field {name}")
             if data:
@@ -301,20 +308,24 @@ def parse(source):
             pure, method, parameters, returns = match.groups()
             if method in result:
                 raise error(f"Duplicate method {method}")
-            inputs = {}
+            inputs, ownership = {}, {}
             for param in split_types(parameters) if parameters else ():
+                mode, param = split_mode(param)
                 key, _, value = param.partition(":")
                 if not re.fullmatch(IDENT, key) or key in inputs or not value.strip():
                     raise error(f"Invalid method parameter {param}")
                 inputs[key] = annotation(value.strip())
+                if mode:
+                    ownership[key] = mode
             result[method] = {"inputs": inputs, "returns": annotation(returns)}
             if pure:
                 result[method]["pure"] = True
+            set_modes(result[method], ownership, error)
             pos += 1
         return result
 
     def declare(name, visibility):
-        if any(name in tree.get(g, {}) for g in ("classes", "variants", "functions", "variables", "constants")):
+        if name in tree.get("visibility", {}):
             raise error(f"Duplicate declaration {name}")
         tree.setdefault("visibility", {})[name] = visibility.lower()
 
@@ -340,9 +351,9 @@ def parse(source):
             tree.setdefault(kind.lower() + "s", {})[name] = item
             pos += 1
             continue
-        head = re.fullmatch(rf"(Class|Variant|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", declaration)
+        head = re.fullmatch(rf"(Class|Trait|Variant|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", declaration)
         if not head:
-            raise error("Expected a Class, Variant, Function, Pure Function, Constant or Variable declaration")
+            raise error("Expected a Class, Trait, Variant, Function, Pure Function, Constant or Variable declaration")
         kind, name, params = head.groups()
         params = [p.strip() for p in params.split(",")] if params else []
         if len(set(params)) != len(params) or any(not re.fullmatch(IDENT, p) for p in params):
@@ -357,7 +368,24 @@ def parse(source):
                 tag: annotation(value, name, tag) for tag, value in cases.items()
             }}
             continue
+        if kind == "Trait":
+            trait = {"parameters": params}
+            if peek() == "  Behavior:":
+                trait["behavior"] = behavior(name)
+            trait["methods"] = methods()
+            if not trait["methods"]:
+                raise error(f"Expected at least one method in trait {name}")
+            tree.setdefault("traits", {})[name] = trait
+            continue
         if kind == "Class":
+            traits = []
+            if (peek() or "").startswith("  Implements: "):
+                traits = list(split_types(peek().split(": ", 1)[1]))
+                if len(traits) != len(set(traits)):
+                    raise error(f"Duplicate trait in {name}")
+                for trait in traits:
+                    annotation(trait)
+                pos += 1
             public_fields, properties = {}, {}
             if peek() == "  Fields:":
                 pos += 1
@@ -373,6 +401,8 @@ def parse(source):
                     "behavior": behavior(name) if peek() == "  Behavior:" else "",
                     "methods": methods() if peek() == "  Methods:" else {},
                     "examples": examples(name)}
+            if traits:
+                item["implements"] = traits
             overlap = (public_fields.keys() | properties.keys()) & item["methods"].keys()
             if overlap:
                 raise error(f"Duplicate class member {name}.{sorted(overlap)[0]}")
@@ -383,17 +413,36 @@ def parse(source):
             tree["classes"][name] = item
             continue
         take("  Inputs:")
-        inputs = fields(4, owner=name)
-        if not peek() or not peek().startswith("  Returns: "):
+        ownership = {}
+        fn = {"inputs": fields(4, owner=name, ownership=ownership)}
+        while (peek() or "").startswith(("  Returns: ", "  Modifies:", "  Effects:")):
+            header, _, value = peek().strip().partition(":")
+            key = header.lower()
+            if key in fn:
+                raise error(f"Duplicate {header} in {name}")
+            if header == "Returns":
+                fn[key] = annotation(value.strip(), name, "returns")
+                pos += 1
+                continue
+            if kind == "Pure Function":
+                raise error(f"Pure Function {name} cannot declare {header}")
+            if value:
+                items = [v.strip() for v in value.split(",")]
+                pos += 1
+            else:
+                items = [v.strip() for v in behavior(name, header).splitlines() if v.strip()]
+            if not all(items) or len(set(items)) != len(items):
+                raise error(f"Expected distinct {header} entries in {name}")
+            fn[key] = items
+        if "returns" not in fn:
             raise error(f"Missing Returns in {name}")
-        returns = annotation(peek().split(": ", 1)[1].strip(), name, "returns")
-        pos += 1
-        fn = {"inputs": inputs, "returns": returns, "behavior": behavior(name)}
+        fn["behavior"] = behavior(name)
         if peek() == "  Complexity:":
             fn["complexity"] = behavior(name, "Complexity")
         fn["examples"] = examples(name)
         if kind == "Pure Function":
             fn["pure"] = True
+        set_modes(fn, ownership, error)
         if params:
             fn["parameters"] = params
         tree["functions"][name] = fn
@@ -518,9 +567,11 @@ def _run_examples(tree, candidate):
             try:
                 args, scripts = _arguments(module, tree, fn["inputs"], case["given"],
                                            tree.get("defaults", {}).get(name))
-                result = _call_example(getattr(module, name), args, fn.get("pure"))
+                from promptc_effects import call_checked
+                result = call_checked(_call_example, getattr(module, name), args, fn)
                 for path, expected in case["expect"].items():
-                    actual = _select(result, path)
+                    actual = (_select(dict(zip(fn["inputs"], args)), path[6:])
+                              if path.startswith("after.") else _select(result, path))
                     if json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
                         raise ValueError(f"{path}: expected {expected!r}, got {actual!r}")
                 if any(s.choices or s.draws for s in scripts):
@@ -680,6 +731,8 @@ def check(code, tree, filename="<generated>", dependencies=None):
         func = declarations.get(name)
         if not isinstance(func, ast.FunctionDef) or [a.arg for a in func.args.args] != list(fn["inputs"]):
             raise ValueError(f"Wrong function signature {name}")
+    from promptc_effects import check_effects
+    check_effects(module, tree, filename, dependencies or {})
     pure = {name: fn for name, fn in tree["functions"].items() if fn.get("pure")}
     variables = set(tree.get("variables", {}))
     for dep, spec in (dependencies or {}).items():
@@ -723,7 +776,7 @@ def generate(args, tree, modules, rules, extras, target, options):
     feedback = getattr(args, "feedback", None)
     if target not in SLUG:
         instruction = f"Implement one module in {target}. Preserve the declared API. Return raw source only."
-    elif target in OBJECTS:
+    elif target in OBJECTS or "symbol" in options:
         instruction = (f"Implement the {target} module in a single source file. Return raw source only. "
                        "Match the exact C ABI in the private header. Use the configured symbol.")
     elif target != "Python":
@@ -750,7 +803,11 @@ def generate(args, tree, modules, rules, extras, target, options):
             if path and (path == rules or path.suffix in (".rs", ".cpp")):
                 instruction += (f"\nMatch the interface used by this test client ({path.name}). "
                                 "Do not include the client in the response.\n" + path.read_text(encoding="utf-8"))
-    instruction += "\n" + PURITY_INSTRUCTION
+    from promptc_effects import guidance
+    instruction += "\n" + PURITY_INSTRUCTION + guidance(tree, target, spell_type, parse_type)
+    if "edit_functions" in options:
+        instruction += ("\nEdit only the listed functions in the supplied current source."
+                        " Preserve signatures and helpers outside the edit list. Return the full original file format.")
     instruction += ("\nFollow the AST visibility map. Expose public names to all callers, internal names"
                     " only within the named package and private names only inside this module."
                     " Access only the supplied interfaces of direct dependencies.")
@@ -795,7 +852,7 @@ def support_files(src, target, tree):
     suite = src.with_name(src.stem + "_test" + ext)
     rules = next((p for p in (src.with_suffix(".rules.py"), src.with_name("rules.py"))
                   if p.is_file() and p != src.with_suffix(".py")), None)
-    pages = [p for p in (src.with_suffix(".template.html"), src.with_suffix(".js")) if p.is_file()]
+    pages = [p for p in (src.with_suffix(".template.html"), src.with_suffix(".js"), src.with_suffix(".wgsl")) if p.is_file()]
     if target == "Python":
         return rules, [suite] if suite.is_file() else [], pages
     adapter = src.with_suffix(".native.py")
@@ -967,11 +1024,15 @@ def run():
         _run_examples(json.load(sys.stdin.buffer), Path(sys.argv[2]))
         return
 
+    from promptc_packages import package_command, default_source
+    if package_command(sys.argv[1:]):
+        return
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--version", action="version", version="promptc " + VERSION)
-    cli.add_argument("action", choices=["plan", "sync", "compare", "benchmark", "tune", "ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
+    cli.add_argument("action", choices=["new", "add", "install", "lock", "diff", "generate", "plan", "sync", "compare", "benchmark", "tune", "ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
     cli.add_argument("source", nargs="?", help="prompt path, or a type expression for type")
-    cli.add_argument("--function", help="print a single function with ast")
+    cli.add_argument("--function", help="select a function for ast or scoped regeneration")
+    cli.add_argument("--helper", action="append", default=[], help="additional existing helper to regenerate")
     selection = cli.add_mutually_exclusive_group()
     selection.add_argument("--target", type=str.lower, help="python, rust, cpp, c, assembly, cuda or all")
     selection.add_argument("--instance", "--profile", help="named project instance, or all")
@@ -981,8 +1042,14 @@ def run():
     cli.add_argument("--attempts", type=int, default=3, help="maximum local model attempts, including the first")
     cli.add_argument("--retry-fixture", type=Path, action="append", default=[], help="next response for offline repair")
     cli.add_argument("--apply", action="store_true", help="test and publish the best tuning candidate")
-    cli.add_argument("--json", action="store_true", help="print a machine-readable plan")
+    cli.add_argument("--json", action="store_true", help="print a machine-readable plan or diff")
     args = cli.parse_args()
+    if args.action == "diff":
+        from promptc_changes import report
+        report(args.source or "HEAD", args.json)
+        return
+    if args.action == "generate":
+        args.action = "regenerate" if args.fixture or args.function else "sync"
     if not 1 <= args.attempts <= 10:
         cli.error("Choose between 1 and 10 attempts")
     if args.retry_fixture and not args.fixture:
@@ -990,11 +1057,13 @@ def run():
     if args.apply and args.action != "tune":
         cli.error("--apply requires tune")
     if args.json and args.action != "plan":
-        cli.error("--json requires plan")
+        cli.error("--json requires plan or diff")
     if args.instance and args.action in ("type", "ast"):
         cli.error("Type expressions and syntax trees are independent of instances")
-    if args.function and args.action != "ast":
-        cli.error("--function is available for ast")
+    if args.function and args.action not in ("ast", "regenerate"):
+        cli.error("--function requires ast, generate or regenerate")
+    if args.helper and (not args.function or args.action != "regenerate"):
+        cli.error("--helper requires a scoped regeneration")
     experimental = args.target and args.target not in (*TARGETS, "all")
     if experimental:
         if args.action not in ("build", "regenerate") or not (args.model or args.fixture):
@@ -1010,11 +1079,13 @@ def run():
             cli.error("Specify a type, e.g. 'Queue[text]'")
         if TARGETS.get(args.target) in OBJECTS:
             cli.error("Private native modules take their exact types from the C ABI header")
-        ref = parse_type(args.source)
+        from promptc_effects import split_mode, parameter_type
+        mode, value = split_mode(args.source)
+        ref = parse_type(value)
         for target in ([TARGETS[args.target]] if args.target in TARGETS else SPELLINGS):
-            print(target, spell_type(ref, target))
+            print(target, parameter_type(spell_type(ref, target), mode, target))
         return
-    src = Path(args.source) if args.source else None
+    src = Path(args.source) if args.source else default_source(Path.cwd())
     if src is None:
         prompts = list(Path(".").glob("*.prompt"))
         if len(prompts) != 1:
@@ -1122,7 +1193,8 @@ def run():
             print(json.dumps(items, indent=2))
         else:
             for row in items:
-                print("{instance:12} {module:22} {target:10} {action:12} {reason}".format(**row))
+                scope = " (" + ", ".join(row["functions"]) + ")" if row["functions"] else ""
+                print("{instance:12} {module:22} {target:10} {action:12} {reason}".format(**row) + scope)
         return
     for selected, host in chosen:
         target = selected.target_for(src.stem, host)
@@ -1151,6 +1223,12 @@ def run():
             if args.action == "sync":
                 continue
         if args.action == "regenerate":
+            if args.function:
+                if args.function not in root.tree["functions"] or selected.is_native(src.stem):
+                    raise ValueError("Select a declared portable function for scoped regeneration")
+                if any(not n.isidentifier() or n in root.tree["functions"] for n in args.helper):
+                    raise ValueError("Helpers must be undeclared function names")
+                args.edit_functions = [args.function, *args.helper]
             repair(root, selected, target, args)
         else:
             build(root, args.action, target, {}, selected, args)
@@ -1188,7 +1266,8 @@ def load_module(src, cache=None, parents=()):
     for name, dep in deps.items():
         if dep.project.private:
             raise ValueError(f"{name} is private to an instance. Use the public API of its caller.")
-    imports = imports_for(tree, {name: mod.api for name, mod in deps.items()}, aliases=True)
+    imports = imports_for(tree, {name: surface(mod.api) if project.is_package(name) else mod.api
+                                 for name, mod in deps.items()}, aliases=True)
     if not legacy:
         for name in public_names(surface(tree, tree)):
             if name.startswith("_"):
@@ -1201,7 +1280,8 @@ def load_module(src, cache=None, parents=()):
 
 def compiler_hash(target, mixed, native=False):
     parts = ["promptc.py", "promptc_project.py", "promptc_types.py", "promptc_api.py",
-             "promptc_language.py", "promptc_plan.py", "promptc_trials.py", "promptc_tune.py"]
+             "promptc_language.py", "promptc_plan.py", "promptc_trials.py", "promptc_tune.py",
+             "promptc_effects.py", "promptc_changes.py", "promptc_packages.py"]
     if target != "Python":
         parts.append("promptc_native_api.py")
     if mixed:
@@ -1357,7 +1437,9 @@ def synchronize(root, project, host, args):
             for path in paths:
                 backup[path] = path.read_bytes() if path.is_file() else None
             if step.action == "regenerate":
-                repair(mod, selected, target, args)
+                request = copy(args)
+                request.edit_functions = step.functions
+                repair(mod, selected, target, request)
             else:
                 action = "accept-authored"
                 if step.action == "relock" and json.loads(lock.read_bytes()).get("validation") == "source-only":
@@ -1381,7 +1463,9 @@ def build(mod, action, target, modules, project, args=None):
         project.selection(target, mod.legacy)
     options = project.options(target, tree)
     native = project.native_targets(src.stem)
-    is_object = target in OBJECTS
+    is_object = project.is_native(src.stem)
+    if is_object:
+        options = project.object_options(src.stem)
     deps = dict(mod.deps)
     if native:
         if target != "C++" or tree.get("module") != "library":
@@ -1398,6 +1482,9 @@ def build(mod, action, target, modules, project, args=None):
         dep_target = project.target_for(name, target)
         if name in modules and modules[name].target != dep_target:
             raise ValueError(f"Conflicting language choices for {name}")
+        if name not in modules and project.is_package(name):
+            from promptc_packages import external_dependency
+            modules[name] = external_dependency(project, name, dep, dep_target)
         if name not in modules:
             selected = dep.project
             if selected.name:
@@ -1462,6 +1549,24 @@ def build(mod, action, target, modules, project, args=None):
         native_files = ((abi.name, abi_data),)
         context["abi_header"] = {abi.name: abi_data.decode("utf-8")}
     if action == "regenerate":
+        edits = getattr(args, "edit_functions", ())
+        if edits:
+            if not output.is_file() or not lock.is_file():
+                raise ValueError("Scoped regeneration requires an existing snapshot")
+            previous = output.read_bytes()
+            latest = json.loads(lock.read_bytes())
+            if latest["output_sha256"] != digest(previous):
+                raise ValueError("Snapshot local edits before scoped regeneration")
+            from promptc_changes import revisions
+            current = revisions(tree, previous, target, guidance)
+            pinned_functions = latest.get("functions", {})
+            if (current.keys() != pinned_functions.keys() or any(
+                    any(current[n][part] != pinned_functions[n].get(part)
+                        for part in ("signature", "behavior", "strategy"))
+                    for n in current.keys() - set(edits))):
+                raise ValueError("Changes outside the selected functions require a full regeneration")
+            context["edit_functions"] = list(edits)
+            context["current_source"] = previous.decode()
         if split:
             header_name = output.with_suffix(".hpp").relative_to(project.root)
             spec = project.root / "specs" / (str(header_name) + ".prompt")
@@ -1484,14 +1589,21 @@ def build(mod, action, target, modules, project, args=None):
                 provider["attempts"] = args.attempt
         if split:
             code, header = split_response(code)
+        if edits:
+            from promptc_changes import splice
+            if split:
+                header = output.with_suffix(".hpp").read_bytes()
+            code = splice(previous, code, target, edits)
     else:
         code = output.read_bytes()
         if split:
             header = output.with_suffix(".hpp").read_bytes()
     from promptc_plan import inputs
+    from promptc_changes import revisions
     record = {
+        "functions": revisions(tree, code, target, guidance, symbol if is_object else None),
         "inputs": inputs(mod, project, target, output, rules, extras, assets),
-        "format": 5, "validation": level, "target": target, "source": src.name, "output": output.name,
+        "format": 6, "validation": level, "target": target, "source": src.name, "output": output.name,
         "source_sha256": digest(mod.source), "output_sha256": digest(code),
         "compiler_sha256": compiler_hash(target, bool(bindings), bool(native or is_object)), "settings": options,
         "contract_tests_sha256": digest(rules.read_bytes()) if rules else None,
@@ -1593,8 +1705,12 @@ def build(mod, action, target, modules, project, args=None):
         print("Accepted", output)
 
 
-if __name__ == "__main__":
+def main():
     try:
         run()
     except (ValueError, KeyError, OSError, SyntaxError, subprocess.SubprocessError) as error:
         sys.exit(diagnostic(error))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+Package: tidelock
+Uses:
+  tidelock.battle: advance
+
+Public Function main:
+  Inputs:
+  Effects:
+    Read input
+    Write output
+  Returns: none
+  Behavior:
+    Serve one local Tidelock simulation request on standard input.
+    Read whitespace-separated integers. The first two give the number
+    of ticks and count of player orders. Read that many group,x,y
+    triples followed by either an empty frame or 922 state integers.
+    Use battle.advance and print its returned frame as one JSON array.
+    Zero ticks on an empty frame yields tick 0, winner -1 and two zero scores.
