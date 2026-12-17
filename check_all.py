@@ -1,5 +1,6 @@
 """Run python3 check_all.py to check all published examples and the standard library."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -18,29 +19,34 @@ PYTHON = [sys.executable, "-B"]
 
 
 def driver(action, src, *selection):
-    subprocess.run([*PYTHON, ROOT / "promptc.py", action, src, *(selection or ["--target", "all"])],
+    subprocess.run([*PYTHON, ROOT / "promptc.py", action, src, *selection],
                    cwd=ROOT, check=True)
 
 
-def check_prompt(src):
+def check_prompt(src, source_only):
     print(f"Checking {src.relative_to(ROOT)}", flush=True)
     tree = promptc.parse(src.read_text(encoding="utf-8"))
     if {"language", "targets"} & tree.keys() or promptc.legacy_targets(src.read_text(encoding="utf-8")):
         raise ValueError(f"{src} still declares a compilation target")
-    if set(promptc.Project.find(src).selection("all", [])) != LANGUAGES:
-        raise ValueError("The example project must test Python, Rust and C++")
     snapshot = src.with_suffix(".ast.json")
     saved = json.loads(snapshot.read_bytes())
     if json.dumps(saved, sort_keys=True) != json.dumps(tree, sort_keys=True):
         raise ValueError(f"Stale AST in {snapshot}. Refresh with promptc.py ast {src}")
-    driver("verify", src)
-    driver("test", src)
-    return promptc.example_count(tree)
+    if "binding" in tree:
+        driver("check", src)
+        return 0, 0
+    project = promptc.Project.find(src)
+    if {language for _, language in project.instances(None, "all", [])} != LANGUAGES:
+        raise ValueError(f"Expected Python, Rust and C++ instances for {src}")
+    driver("verify", src, "--instance", "all")
+    if not source_only:
+        driver("test", src, "--target", "all")
+    return promptc.example_count(tree), len(project.instances("all", None, []))
 
 
 def check_relay():
-    driver("build", RELAY)
-    build = ROOT / "build"
+    driver("build", RELAY, "--target", "all")
+    build = ROOT / "build" / "relay"
     binary = "relay.exe" if os.name == "nt" else "relay"
     programs = {
         "python": [*PYTHON, build / "python" / "relay.py"],
@@ -64,8 +70,8 @@ def check_relay():
 def check_mixed():
     host = ROOT / "src/similarity.prompt"
     for action in ("verify", "test", "build"):
-        driver(action, host, "--profile", "accelerated")
-    driver("build", host)
+        driver(action, host, "--instance", "accelerated")
+    driver("build", host, "--target", "all")
     # Exercise the installed extension and the host in a fresh interpreter.
     for folder, native in (("accelerated", True), ("python", False)):
         probe = """
@@ -79,27 +85,34 @@ assert not hasattr(vectors, 'check_size') and not hasattr(vectors, 'detail')
 assert similarity.squared_distance([1, 2], [4, 6]) == 25
 print("Verified import", vectors.__file__)
 """
-        subprocess.run([*PYTHON, "-I", "-c", probe, ROOT / "build" / folder, str(native)],
+        subprocess.run([*PYTHON, "-I", "-c", probe, ROOT / "build" / "similarity" / folder, str(native)],
                        check=True, timeout=15)
 
 
 def main():
-    tests = unittest.defaultTestLoader.discover(str(ROOT))
-    result = unittest.TextTestRunner().run(tests)
-    if not result.wasSuccessful():
-        sys.exit(1)
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--source-only", action="store_true",
+                     help="Check ASTs, public APIs, bindings and hashes without executing implementations")
+    args = cli.parse_args()
+    if not args.source_only:
+        tests = unittest.defaultTestLoader.discover(str(ROOT))
+        result = unittest.TextTestRunner().run(tests)
+        if not result.wasSuccessful():
+            sys.exit(1)
     sources = []
-    for folder in ("stl", "src"):
+    for folder in ("stl", "src", "bindings"):
         found = sorted((ROOT / folder).rglob("*.prompt"))
         if not found:
             raise ValueError(f"No .prompt files found in {folder}/")
         sources.extend(found)
-    cases = sum(check_prompt(src) for src in sources)
-    check_relay()
-    check_mixed()
-    print(f"Checked {len(sources)} prompts, {len(sources) * len(LANGUAGES)} snapshots "
-          f"and {cases} examples across {len(LANGUAGES)} languages "
-          f"({cases * len(LANGUAGES)} example runs), plus the mixed Python/C++ profile.")
+    checks = [check_prompt(src, args.source_only) for src in sources]
+    cases = sum(count for count, _ in checks)
+    snapshots = sum(instances for _, instances in checks)
+    print(f"Verified {len(sources)} ASTs, {snapshots} source snapshots and {cases} example specifications.")
+    if not args.source_only:
+        check_relay()
+        check_mixed()
+        print(f"Ran {cases} examples in each of {len(LANGUAGES)} languages and checked the mixed instance.")
 
 
 if __name__ == "__main__":

@@ -1,32 +1,11 @@
 {
-  "structs": {},
-  "functions": {},
-  "module": "library",
-  "type_refs": {
-    "Optional[Element]": {
-      "name": "Optional",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    },
-    "List[Element]": {
-      "name": "List",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    }
-  },
-  "types": {
+  "classes": {
     "Deque": {
       "parameters": [
         "Element"
       ],
+      "fields": {},
+      "properties": {},
       "behavior": "Start empty. Push, pop or peek at either end in constant time on average.\nPopping removes the indicated element. Both peeks and pops return nothing\non an empty deque. Return items from front to back.",
       "methods": {
         "push_front": {
@@ -153,8 +132,30 @@
             ]
           }
         }
-      ],
-      "kind": "class"
+      ]
+    }
+  },
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
     }
   }
 }

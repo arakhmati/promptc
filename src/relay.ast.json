@@ -1,26 +1,62 @@
 {
-  "structs": {
+  "classes": {
     "Room": {
-      "rows": "Tuple[text]",
-      "name": "text"
+      "parameters": [],
+      "fields": {
+        "rows": "Tuple[text]",
+        "name": "text"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Position": {
-      "cell": "integer"
+      "parameters": [],
+      "fields": {
+        "cell": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Drive": {
-      "sign": "integer"
+      "parameters": [],
+      "fields": {
+        "sign": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Intent": {
-      "cell": "integer"
+      "parameters": [],
+      "fields": {
+        "cell": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Run": {
-      "amber": "integer",
-      "blue": "integer",
-      "moves": "integer",
-      "gate_open": "boolean",
-      "won": "boolean"
+      "parameters": [],
+      "fields": {
+        "amber": "integer",
+        "blue": "integer",
+        "moves": "integer",
+        "gate_open": "boolean",
+        "won": "boolean"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     }
   },
+  "variants": {},
   "functions": {
     "rooms": {
       "inputs": {},

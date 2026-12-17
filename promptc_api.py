@@ -2,23 +2,34 @@
 import ast
 
 
-GROUPS = ("structs", "types", "functions", "constants", "variables")
+TYPE_GROUPS = ("classes", "variants")
+GROUPS = (*TYPE_GROUPS, "functions", "constants", "variables")
 
 
 def public_names(tree):
     return set(tree.get("exports", [])) | {name for group in GROUPS for name in tree.get(group, {})}
 
 
+def public_members(tree, name):
+    """Return the declared members of a class or variant, or None for an unknown type."""
+    if name in tree.get("classes", {}):
+        cls = tree["classes"][name]
+        return {key for group in ("fields", "properties", "methods") for key in cls.get(group, {})}
+    if name in tree.get("variants", {}):
+        return set(tree["variants"][name]["cases"])
+    return None
+
+
 def interface(tree, deps):
     """Expand only explicitly re-exported types for a downstream type check."""
     result = dict(tree)
     for name in tree.get("exports", []):
-        providers = [(other, group) for other in deps.values() for group in ("structs", "types")
+        providers = [(other, group) for other in deps.values() for group in TYPE_GROUPS
                      if name in other.get(group, {})]
         if len(providers) != 1 or any(name in tree.get(group, {}) for group in GROUPS):
             raise ValueError(f"Expected exactly one imported type for export {name}")
         dep, group = providers[0]
-        for key in (group, "struct_parameters", "properties", "defaults"):
+        for key in (group, "defaults"):
             if name in dep.get(key, {}):
                 result[key] = {**result.get(key, {}), name: dep[key][name]}
     return result
@@ -81,25 +92,69 @@ def check_python_api(module, tree, deps, filename):
             if isinstance(stmt, ast.Return):
                 check_scalar(stmt.value, spec["returns"], f"{func.name} return")
 
+    def targets(node):
+        if isinstance(node, ast.Assign):
+            return node.targets
+        if isinstance(node, ast.AnnAssign):
+            return [node.target]
+        return []
+
+    def check_class(node, info):
+        properties = info.get("properties", {})
+        expected = {**info.get("fields", {}), **properties}
+        provided = set()
+
+        def field(name, stmt):
+            if name in expected:
+                provided.add(name)
+                check_scalar(getattr(stmt, "annotation", None), expected[name], f"{node.name}.{name}", True)
+                check_scalar(stmt.value, expected[name], f"{node.name}.{name}")
+
+        for part in node.body:
+            for target in targets(part):
+                if isinstance(target, ast.Name):
+                    field(target.id, part)
+            if not isinstance(part, ast.FunctionDef):
+                continue
+            if part.name in info.get("methods", {}):
+                check_signature(part, info["methods"][part.name])
+            if part.name in properties and any(
+                isinstance(d, ast.Name) and d.id == "property" for d in part.decorator_list
+            ):
+                provided.add(part.name)
+                check_scalar(part.returns, properties[part.name], f"{node.name}.{part.name}", True)
+            if part.name == "__init__" and part.args.args:
+                receiver = part.args.args[0].arg
+                for stmt in part.body:
+                    for target in targets(stmt):
+                        if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                                and target.value.id == receiver):
+                            field(target.attr, stmt)
+        missing = expected.keys() - provided
+        if missing:
+            reject(node, f"Missing public members of {node.name}: {sorted(missing)}")
+
+    # A variant can be a class, a typed mapping or a named union alias. Its
+    # representation is private. Only the name and its tagged values are public.
+    variants = set(tree.get("variants", {}))
     for node in module.body:
-        if isinstance(node, ast.FunctionDef) and node.name in tree["functions"]:
+        if isinstance(node, ast.FunctionDef) and node.name in tree.get("functions", {}):
             check_signature(node, tree["functions"][node.name])
         if isinstance(node, ast.ClassDef):
-            info = tree.get("types", {}).get(node.name, {})
-            fields = tree["structs"].get(node.name, info.get("fields", {}))
-            for part in node.body:
-                if isinstance(part, ast.FunctionDef) and part.name in info.get("methods", {}):
-                    check_signature(part, info["methods"][part.name])
-                if isinstance(part, ast.AnnAssign) and isinstance(part.target, ast.Name):
-                    field = part.target.id
-                    if field in fields:
-                        check_scalar(part.annotation, fields[field], f"{node.name}.{field}", True)
+            variants.discard(node.name)
+            if node.name in tree.get("classes", {}):
+                check_class(node, tree["classes"][node.name])
+        elif hasattr(ast, "TypeAlias") and isinstance(node, ast.TypeAlias):
+            variants.discard(node.name.id)
+        elif variants and getattr(node, "value", None) is not None:
+            variants.difference_update(t.id for t in targets(node) if isinstance(t, ast.Name))
+    if variants:
+        raise ValueError(f"{filename}: missing public variant(s) {', '.join(sorted(variants))}")
 
     declared = {**tree.get("constants", {}), **tree.get("variables", {})}
     values = {}
     for item in module.body:
-        targets = item.targets if isinstance(item, ast.Assign) else [item.target] if isinstance(item, ast.AnnAssign) else []
-        for target in targets:
+        for target in targets(item):
             if not isinstance(target, ast.Name) or target.id not in declared:
                 continue
             name = target.id
@@ -121,15 +176,6 @@ def check_python_api(module, tree, deps, filename):
     if missing:
         raise ValueError(f"{filename}: missing declared value(s) {', '.join(sorted(missing))}")
 
-    for node in module.body:
-        if isinstance(node, ast.ClassDef):
-            names = {m.name for m in node.body if isinstance(m, ast.FunctionDef)}
-            names.update(m.target.id for m in node.body if isinstance(m, ast.AnnAssign)
-                         and isinstance(m.target, ast.Name))
-            required = set(tree.get("properties", {}).get(node.name, {}))
-            required.update(tree.get("types", {}).get(node.name, {}).get("fields", {}))
-            if required - names:
-                reject(node, f"Missing public members of {node.name}: {sorted(required - names)}")
     if not deps:
         return
 
@@ -162,6 +208,12 @@ def check_python_api(module, tree, deps, filename):
                 return symbols.get(expr.id)
             if isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name) and expr.value.id in aliases:
                 return aliases[expr.value.id], expr.attr
+            if isinstance(expr, ast.Attribute) and (ref := self.origin(expr.value)):
+                dep, name = ref
+                cls = deps[dep].get("classes", {}).get(name, {})
+                result = cls.get("fields", {}).get(expr.attr) or cls.get("properties", {}).get(expr.attr)
+                if result:
+                    return dep, result.split("[")[0]
             if isinstance(expr, ast.Subscript):
                 return self.origin(expr.value)
             if isinstance(expr, ast.Call):
@@ -208,12 +260,12 @@ def check_python_api(module, tree, deps, filename):
             elif ref := self.origin(node.value):
                 dep, name = ref
                 spec = deps[dep]
-                if name in spec.get("structs", {}) or name in spec.get("types", {}):
-                    cls = spec.get("types", {}).get(name, {})
-                    fields = set(spec.get("structs", {}).get(name, {})) | set(cls.get("fields", {}))
-                    members = fields | set(cls.get("methods", {})) | set(spec.get("properties", {}).get(name, {}))
-                    if node.attr not in members:
-                        reject(node, f"{dep}.{name}.{node.attr} is private or undeclared")
+                members = public_members(spec, name)
+                if members is not None and node.attr not in members:
+                    reject(node, f"{dep}.{name}.{node.attr} is private or undeclared")
+                if (members is not None and isinstance(node.ctx, (ast.Store, ast.Del))
+                        and node.attr not in spec.get("classes", {}).get(name, {}).get("fields", {})):
+                    reject(node, f"{dep}.{name}.{node.attr} is not a writable public field")
             self.generic_visit(node)
 
         def visit_Call(self, node):
@@ -227,6 +279,8 @@ def check_python_api(module, tree, deps, filename):
                 dep, name = ref
                 signature = deps[dep].get("functions", {}).get(name)
                 if signature:
+                    if signature.get("positional_only") and node.keywords:
+                        reject(node, f"{dep}.{name} takes positional arguments only")
                     for key, expr in zip(signature["inputs"], node.args):
                         check_scalar(expr, signature["inputs"][key], f"{dep}.{name}.{key}")
                     for kw in node.keywords:

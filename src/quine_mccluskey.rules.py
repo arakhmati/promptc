@@ -1,4 +1,4 @@
-"""Offline reference checks. Run python -I src/quine_mccluskey.rules.py generated/python/quine_mccluskey.py."""
+"""Offline reference checks. Run python -I src/quine_mccluskey.rules.py generated/quine_mccluskey/python/quine_mccluskey.py."""
 
 import importlib.util
 import sys

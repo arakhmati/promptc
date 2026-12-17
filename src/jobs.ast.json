@@ -1,9 +1,17 @@
 {
-  "structs": {
+  "classes": {
     "Scheduler": {
-      "pending": "BinarySearchTree[integer, Queue[text]]"
+      "parameters": [],
+      "fields": {
+        "pending": "BinarySearchTree[integer, Queue[text]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     }
   },
+  "variants": {},
   "functions": {
     "schedule": {
       "inputs": {

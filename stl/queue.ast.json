@@ -1,32 +1,11 @@
 {
-  "structs": {},
-  "functions": {},
-  "module": "library",
-  "type_refs": {
-    "Optional[Element]": {
-      "name": "Optional",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    },
-    "List[Element]": {
-      "name": "List",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    }
-  },
-  "types": {
+  "classes": {
     "Queue": {
       "parameters": [
         "Element"
       ],
+      "fields": {},
+      "properties": {},
       "behavior": "Start empty. Enqueue at the back. Dequeue from the front, oldest first.\nBoth operations take constant time on average. Front peeks without removing.\nAn empty queue has no front and dequeuing it returns nothing.\nReturn items in the order they would leave.",
       "methods": {
         "enqueue": {
@@ -135,8 +114,30 @@
             ]
           }
         }
-      ],
-      "kind": "class"
+      ]
+    }
+  },
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
     }
   }
 }

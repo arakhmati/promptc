@@ -1,8 +1,9 @@
 """Check direct native imports and declarations. Compilers still check native syntax and types."""
 
+from pathlib import Path
 import re
 
-from promptc_api import public_names
+from promptc_api import public_members, public_names
 
 
 # Keep words in comments and strings out of the name checks. Rust lifetimes are
@@ -82,7 +83,11 @@ def _check_access(text, dependencies, rust, filename):
             continue
         if "*" in path:
             raise ValueError(f"{filename}: import public names explicitly instead of {module}::*")
-        if name not in public[module] or name.startswith("_") or "detail" in path[1:]:
+        members = public_members(dependencies[module], name)
+        if rust and name in dependencies[module].get("classes", {}):
+            members.update(("new", "default"))
+        hidden = len(path) > 2 and members is not None and path[2] not in members
+        if name not in public[module] or name.startswith("_") or "detail" in path[1:] or hidden:
             raise ValueError(f"{filename}: {'::'.join([module, *path[1:]])} is private or undeclared")
 
 
@@ -109,35 +114,48 @@ def _check_library(text, tree, rust, filename):
     if rust:
         patterns = {
             "functions": r"\bpub\s+(?:(?:async|const|unsafe|extern)\s+)*fn\s+{name}\b",
-            "types": r"\bpub\s+(?:struct|type|enum|union|trait)\s+{name}\b",
+            "classes": r"\bpub\s+(?:struct|type)\s+{name}\b",
+            "variants": r"\bpub\s+(?:enum|type)\s+{name}\b",
             "variables": r"\bpub\s+static\s+(?:mut\s+)?{name}\s*:",
             "constants": r"\bpub\s+(?:const|static)\s+{name}\s*:",
         }
     else:
         patterns = {
             "functions": r"\b{name}\s*\(",
-            "types": r"\b(?:class|struct|enum|union|using)\s+{name}\b|\btypedef\b.+\b{name}\s*$",
+            "classes": r"\b(?:class|struct|using)\s+{name}\b|\btypedef\b.+\b{name}\s*$",
+            "variants": r"\b(?:class|struct|enum|union|using)\s+{name}\b|\btypedef\b.+\b{name}\s*$",
             "variables": r"\b{name}\s*(?:=|$)",
             "constants": r"\b(?:const|constexpr|constinit)\b[^=;]*\b{name}\s*(?:=|$)",
         }
-    patterns["structs"] = patterns["types"]
     for group, pattern in patterns.items():
         for name in tree.get(group, {}):
             if name in tree.get("exports", ()):
                 continue  # A facade can re-export this type through a header or a pub use.
             required = re.compile(pattern.format(name=re.escape(name)), re.DOTALL)
             if not any(required.search(header) for header in headers):
-                raise ValueError(f"{filename}: missing public {group[:-1]} {name}")
+                kind = "class" if group == "classes" else group[:-1]
+                raise ValueError(f"{filename}: missing public {kind} {name}")
 
 
 def check_native(code: bytes, tree: dict, dependencies: dict[str, dict],
-                 target: str, filename: str) -> None:
-    """Reject references outside a direct dependency's declared public interface."""
+                 target: str, filename: str, *, header: bytes | None = None) -> None:
+    """Check access in both C++ files. Only the header can publish a split API."""
     rust = target == "Rust"
     text = _NON_CODE.sub(" ", code.decode("utf-8"))
     if rust:
         text = re.sub(r"\br#(?=\w)", "", text)
     if dependencies:
         _check_access(text, dependencies, rust, filename)
-    if tree.get("module") == "library":
+    if header is not None:
+        if rust:
+            raise ValueError(f"{filename}: separate headers are available only for C++")
+        # The C++ process entry point belongs to the executable, not its public header.
+        if tree.get("module") != "library" and "main" in tree.get("functions", {}):
+            _check_library(text, {"functions": {"main": {}}}, False, filename)
+            tree = {**tree, "functions": {k: v for k, v in tree["functions"].items() if k != "main"}}
+        filename = str(Path(filename).with_suffix(".hpp"))
+        text = _NON_CODE.sub(" ", header.decode("utf-8"))
+        if dependencies:
+            _check_access(text, dependencies, rust, filename)
+    if header is not None or tree.get("module") == "library":
         _check_library(text, tree, rust, filename)

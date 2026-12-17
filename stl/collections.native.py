@@ -71,7 +71,7 @@ def client(tree, language):
              '#include "stl.hpp"\n#include <cstdint>\n#include <string>\n#include <cassert>\n'
              'using namespace promptc; int main() {']
     count = 0
-    for name, decl in tree["types"].items():
+    for name, decl in tree["classes"].items():
         for case in decl["examples"]:
             given = case["given"]
             literal, arguments = given["type"].split("[", 1)

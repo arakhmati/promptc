@@ -17,16 +17,17 @@ RUST = shutil.which(os.environ.get("RUSTC", "rustc"))
 LANGUAGES = "Language: Python, Rust, C++\n"
 TYPES = """Module: library
 
-Type Lookup[Key, Value]:
+Class Lookup[Key, Value]:
   Behavior:
     Associate a key with a value.
   Methods:
     put(pair: Pair[Key, Value], label: text) -> none
     Pure get(key: Key) -> Optional[Value]
 
-Struct Request[Element]:
-  jobs: stl.Queue[Pair[text, Element]]
-  note: a short explanation for the reader
+Class Request[Element]:
+  Fields:
+    jobs: stl.Queue[Pair[text, Element]]
+    note: a short explanation for the reader
 
 Pure Function get[Element]:
   Inputs:
@@ -61,9 +62,9 @@ class PortableDriverTests(TemporaryDriver):
         self.assertNotIn("language", ast)
         self.assertNotIn("targets", ast)
         self.assertEqual(ast["module"], "library")
-        self.assertEqual(ast["struct_parameters"]["Request"], ["Element"])
-        self.assertEqual(ast["structs"]["Request"]["note"], "a short explanation for the reader")
-        lookup = ast["types"]["Lookup"]
+        self.assertEqual(ast["classes"]["Request"]["parameters"], ["Element"])
+        self.assertEqual(ast["classes"]["Request"]["fields"]["note"], "a short explanation for the reader")
+        lookup = ast["classes"]["Lookup"]
         self.assertEqual(lookup["parameters"], ["Key", "Value"])
         self.assertEqual(lookup["methods"]["put"]["inputs"], {"pair": "Pair[Key, Value]", "label": "text"})
         self.assertNotIn("pure", lookup["methods"]["put"])
@@ -84,7 +85,7 @@ class PortableDriverTests(TemporaryDriver):
 
     def test_pure_method_examples_protect_the_receiver_and_console(self):
         self.src.write_text("""Language: Python
-Type Box[Element]:
+Class Box[Element]:
   Behavior:
     Store one item. Read it without changing the box.
   Methods:
@@ -197,7 +198,7 @@ Function main:
         library = self.project / "stl"
         library.mkdir()
         (library / "stl.prompt").write_text(LANGUAGES + """Module: library
-Type Queue[Element]:
+Class Queue[Element]:
   Behavior:
     Remove items in arrival order.
   Methods:

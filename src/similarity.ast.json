@@ -1,5 +1,6 @@
 {
-  "structs": {},
+  "classes": {},
+  "variants": {},
   "functions": {
     "squared_distance": {
       "inputs": {

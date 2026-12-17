@@ -1,0 +1,29 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "jobs.prompt",
+  "output": "jobs.cpp",
+  "source_sha256": "2e35fac4119569327e18ac7387edd3f47a156656fc49d464c35f06f316319333",
+  "output_sha256": "8f547e3b0d5b078e779e793d2fc055583536c2db7d189cca2ef91ab01f779aeb",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "73fe9565c964d9c752dfec1bfeadc9445a49bb39928c35d868570d759ae8a125",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "jobs",
+  "instance": "cpp",
+  "instance_sha256": "2b7d2d23c73e1c3b8b8e619f4238889b7108ff60ba2b625931cbfa3719bc9a35",
+  "header": "jobs.hpp",
+  "header_sha256": "c6157e90d89cabfff3aa8c405ddde0004f3a3b476d05ebe52039b510e7d1c61b",
+  "dependency_locks_sha256": {
+    "stl": "5e97a2fa1b903a32a7af22c30e4cd803b24fbeadbd31cdb40278a51152f7be47"
+  }
+}

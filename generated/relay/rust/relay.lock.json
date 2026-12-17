@@ -1,0 +1,30 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "relay.prompt",
+  "output": "relay.rs",
+  "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
+  "output_sha256": "4714b1f1eaa125be13f3a867ce6c8b93ad8b57734e1ebdb96ef76459661dcd25",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results."
+  },
+  "contract_tests_sha256": "70c7149b8a764c6d9863ec93332d0936a40754ceb540c373b33f551c6712305d",
+  "example_count": 12,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "relay",
+  "instance": "rust",
+  "instance_sha256": "724c2a2a0e84f84e12140ea9df44e8a3e198d2858341428daa63724bc8cbdbe2",
+  "support_sha256": {
+    "relay.rules.py": "6d22e909ebd4f5e558483efb5b8e45b0f53a56be9bf0730dee066438840af837",
+    "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
+  },
+  "dependency_locks_sha256": {
+    "ecs": "98875ea517f9cb8a8356188774c9515536818d4d783e458285975f6c5d892115"
+  }
+}

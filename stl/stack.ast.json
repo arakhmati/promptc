@@ -1,32 +1,11 @@
 {
-  "structs": {},
-  "functions": {},
-  "module": "library",
-  "type_refs": {
-    "Optional[Element]": {
-      "name": "Optional",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    },
-    "List[Element]": {
-      "name": "List",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    }
-  },
-  "types": {
+  "classes": {
     "Stack": {
       "parameters": [
         "Element"
       ],
+      "fields": {},
+      "properties": {},
       "behavior": "Start empty. Push onto the top. Pop the most recent element.\nTop peeks at that same element. An empty stack has no top and popping it\nreturns nothing. Return items from top to bottom.",
       "methods": {
         "push": {
@@ -132,8 +111,30 @@
             ]
           }
         }
-      ],
-      "kind": "class"
+      ]
+    }
+  },
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
     }
   }
 }

@@ -1,7 +1,8 @@
 Uses: stl
 
-Struct Scheduler:
-  pending: BinarySearchTree[integer, Queue[text]]
+Class Scheduler:
+  Fields:
+    pending: BinarySearchTree[integer, Queue[text]]
 
 Pure Function schedule:
   Inputs:

@@ -1,0 +1,23 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "ecs.prompt",
+  "output": "ecs.py",
+  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "output_sha256": "72adaace32504e30272ac18a2493c9f5e3dec62d5f2cc8f502c6b68e863c1ed1",
+  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library."
+  },
+  "contract_tests_sha256": "cf4b84793bf81bf0d67ff170e943b718ad9b0b3c31344e7027fff64ca8a3ca70",
+  "example_count": 7,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "relay",
+  "instance": "python",
+  "instance_sha256": "99c8959a34df31805a3022d625bdd9542be17c584cd34b41cb449a50ebace2eb"
+}

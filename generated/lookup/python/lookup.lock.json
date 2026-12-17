@@ -1,0 +1,23 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "lookup.prompt",
+  "output": "lookup.py",
+  "source_sha256": "756fd06bba08e5569c6e4d2d9ae55776cb39d26c661d2c01deec030acbf4b4ba",
+  "output_sha256": "3cf2a5b2838607881a0efb3c0da227f0fecbe7d95e3dcd98a9b7ef90d1c7872a",
+  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "lookup",
+  "instance": "python",
+  "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60"
+}

@@ -1,25 +1,30 @@
 Uses: ecs
 Requires: files, browser
 
-Struct Room:
-  rows: Tuple[text]  # Equal-length rows from top to bottom.
-  name: text = "Practice"  # Room title.
+Class Room:
+  Fields:
+    rows: Tuple[text]  # Equal-length rows from top to bottom.
+    name: text = "Practice"  # Room title.
 
-Struct Position:
-  cell: integer  # Count from zero across each row, starting at the top left.
+Class Position:
+  Fields:
+    cell: integer  # Count from zero across each row, starting at the top left.
 
-Struct Drive:
-  sign: integer  # Horizontal steering multiplier, 1 for amber and -1 for blue.
+Class Drive:
+  Fields:
+    sign: integer  # Horizontal steering multiplier, 1 for amber and -1 for blue.
 
-Struct Intent:
-  cell: integer  # Proposed destination for this turn.
+Class Intent:
+  Fields:
+    cell: integer  # Proposed destination for this turn.
 
-Struct Run:
-  amber: integer  # Cell occupied by the amber courier.
-  blue: integer  # Cell occupied by the blue courier.
-  moves: integer  # Count only turns that changed a position.
-  gate_open: boolean  # True while a courier stands on a switch.
-  won: boolean  # True when both couriers occupy their own docks at once.
+Class Run:
+  Fields:
+    amber: integer  # Cell occupied by the amber courier.
+    blue: integer  # Cell occupied by the blue courier.
+    moves: integer  # Count only turns that changed a position.
+    gate_open: boolean  # True while a courier stands on a switch.
+    won: boolean  # True when both couriers occupy their own docks at once.
 
 Pure Function rooms:
   Inputs:

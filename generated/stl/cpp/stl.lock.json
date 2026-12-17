@@ -1,0 +1,35 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "stl.prompt",
+  "output": "stl.hpp",
+  "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
+  "output_sha256": "61828c6f27d4e42a6002f1a7e4895266b0fbf8a0236c6fa995533c51f37fb30f",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "header-only"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 0,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "stl",
+  "instance": "cpp",
+  "instance_sha256": "2fe00bee298fc3edc4ad290d5195f7596490d7e5391698e3e2945fce3a0e5ffd",
+  "support_sha256": {
+    "stl_test.cpp": "b6bd780e5ccb87c6a40e8101d7c76843d01a36fb7e83a3f47b5fb96480e58510",
+    "stl.rules.py": "8277f9173e46ab9d9d0e459d481249a94f555e9a3ed8fc190dbca56d48ffbe4d"
+  },
+  "dependency_locks_sha256": {
+    "linked_list": "b6a779f8eaa229e08901fc4dce72010606e9e27834aa9c2b9b36dd7a5a1d24ae",
+    "stack": "4aa882f9878070522e2c5c1c17f4fd88e0f15d4c3b98ae35f27c6a000d6cd03e",
+    "deque": "83b2042140126dd5107d104c6b0708294fd442b49b10a371f85dfb50243190f4",
+    "queue": "04f9b57c15bfe1cbb5dae783053d684fd67b42293f6d24d181e68f9210183662",
+    "binary_search_tree": "7394e56b4132cc4bd28433fac7a8f6bc1f93892ce372a4e8b1ea93f161956956"
+  }
+}

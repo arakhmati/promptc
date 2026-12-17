@@ -1,0 +1,24 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "queue.prompt",
+  "output": "queue.hpp",
+  "source_sha256": "f6b9a4d8a9dab95ffcc7bcd82f0bd1a73ec80268fe083df843cc28b68ae4dcdf",
+  "output_sha256": "bc61602d87486a8838c9fcd87e080905f86ccf5d83fd85c866146c4016ee1404",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "header-only"
+  },
+  "contract_tests_sha256": "6eae61d5b3b007f36cebf2b7cad8ab05e0635b31ce67bb6e49b7b5cb7a4300af",
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "stl",
+  "instance": "cpp",
+  "instance_sha256": "2fe00bee298fc3edc4ad290d5195f7596490d7e5391698e3e2945fce3a0e5ffd"
+}

@@ -2,6 +2,8 @@
 
 import ast
 from importlib import metadata
+import json
+import keyword
 import os
 from pathlib import Path
 import re
@@ -29,9 +31,99 @@ def version() -> str:
 def _identifier(name):
     if name.startswith("_"):
         raise ValueError(f"Public binding names cannot start with an underscore: {name}")
-    if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name):
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", name) or keyword.iskeyword(name):
         raise ValueError(f"Invalid C++ binding identifier {name!r}")
     return name
+
+
+_GROUPS = ("functions", "classes", "constants")
+
+
+def parse_binding(text: str) -> dict:
+    """Read an explicit allowlist. A missing group exports nothing in this binding."""
+    lines = [(i, line.rstrip()) for i, line in enumerate(text.splitlines(), 1) if line.strip()]
+    header = re.fullmatch(r"Binding (\w+):", lines[0][1]) if lines else None
+    if not header:
+        raise ValueError("Expected Binding module_name:")
+    result = {"binding": _identifier(header[1])}
+    seen = set()
+    exported = set()
+    group = None
+    for number, line in lines[1:]:
+        if group and line.startswith("    "):
+            item = re.fullmatch(r"    (\w+)(?: as (\w+))?", line)
+            if not item or (item[2] and group != "functions"):
+                raise ValueError(f"Line {number}: expected a public name under {group.title()}")
+            name = _identifier(item[1])
+            alias = _identifier(item[2] or name)
+            if name in result[group] or alias in exported:
+                raise ValueError(f"Line {number}: duplicate binding for {name} as {alias}")
+            result[group][name] = alias
+            exported.add(alias)
+            continue
+        key, sep, value = line.partition(":")
+        if not sep or key not in ("  Description", "  Arguments", "  Release GIL",
+                                    "  Functions", "  Classes", "  Constants"):
+            raise ValueError(f"Line {number}: unknown binding directive {line.strip()}")
+        key = key.strip().lower().replace(" ", "_")
+        if key in seen:
+            raise ValueError(f"Line {number}: duplicate binding directive {key}")
+        seen.add(key)
+        value = value.strip()
+        group = None
+        if key in _GROUPS:
+            if value:
+                raise ValueError(f"Line {number}: list {key} on indented lines")
+            group = key
+            result[key] = {}
+        elif key == "arguments":
+            if value not in ("named", "positional"):
+                raise ValueError(f"Line {number}: expected named or positional arguments")
+            result[key] = value
+        elif key == "description":
+            if not value or not value.isprintable():
+                raise ValueError(f"Line {number}: expected a description")
+            result[key] = value
+        else:
+            names = [_identifier(s.strip()) for s in value.split(",")]
+            if len(names) != len(set(names)):
+                raise ValueError(f"Line {number}: duplicate name in Release GIL")
+            result[key] = names
+    for key in _GROUPS:
+        if key in result and not result[key]:
+            raise ValueError(f"Empty {key} in binding")
+    if not exported:
+        raise ValueError("List at least one public function, class or constant to bind")
+    result.setdefault("arguments", "named")
+    result.setdefault("release_gil", [])
+    for name in result["release_gil"]:
+        if name not in result.get("functions", {}):
+            raise ValueError(f"Release GIL must name a selected source function: {name}")
+    return result
+
+
+def bound_interface(name: str, tree: dict, binding: dict) -> dict:
+    """Return the Python-facing names for caller checks and extension examples."""
+    if binding["binding"] != name:
+        raise ValueError(f"Expected Binding {name}, got {binding['binding']}")
+    if tree.get("module") != "library":
+        raise ValueError("Python bindings require Module: library")
+    public = {"module": "library"}
+    defaults = {}
+    for group in _GROUPS:
+        public[group] = {}
+        for original, alias in binding.get(group, {}).items():
+            if original not in tree.get(group, {}):
+                raise ValueError(f"{name}.{original} is not among the declared public {group}")
+            item = tree[group][original]
+            if group == "functions" and binding["arguments"] == "positional":
+                item = {**item, "positional_only": True}
+            public[group][alias] = item
+            if original in tree.get("defaults", {}):
+                defaults[alias] = tree["defaults"][original]
+    if defaults:
+        public["defaults"] = defaults
+    return public
 
 
 def _cpp_type(text, records, where):
@@ -56,19 +148,27 @@ def _cpp_type(text, records, where):
         raise ValueError(f"Unsupported binding type {text!r} in {where}") from exc
 
 
-def render(name: str, tree: dict) -> bytes:
-    """Emit only declared library exports. Never inspect or expose header helpers."""
+def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
+    """Emit declared exports. A binding can select a subset and rename functions."""
     _identifier(name)
+    if binding is not None:
+        tree = bound_interface(name, tree, binding)
     if tree.get("module") != "library":
         raise ValueError("Python bindings require Module: library")
-    for group, label in (("variables", "mutable variables"), ("types", "classes"),
-                         ("struct_parameters", "generic structs"), ("properties", "properties"),
+    for group, label in (("variables", "mutable variables"), ("variants", "variants"),
                          ("exports", "re-exports"), ("defaults", "default arguments or fields")):
         if tree.get(group):
             raise ValueError(f"Python bindings do not support {label}: {', '.join(tree[group])}")
 
-    structs = tree.get("structs", {})
-    records = {key: f"::{name}::{_identifier(key)}" for key in structs}
+    classes = tree.get("classes", {})
+    for key, decl in classes.items():
+        for field, label in (("parameters", "generic classes"), ("methods", "classes with methods"),
+                             ("properties", "properties")):
+            if decl.get(field):
+                raise ValueError(f"Python bindings do not support {label}: {key}")
+    records = {key: f"::{name}::{_identifier(key)}" for key in classes}
+    options = binding or {}
+    originals = {alias: source for source, alias in options.get("functions", {}).items()}
 
     def arguments(owner, params):
         types, keywords = [], []
@@ -83,7 +183,10 @@ def render(name: str, tree: dict) -> bytes:
         "#include <string>", "#include <utility>", "#include <vector>",
         f'#include "{name}.hpp"', "", f"PYBIND11_MODULE({name}, m) {{",
     ]
-    for key, fields in structs.items():
+    if "description" in options:
+        lines.append(f'    m.doc() = {json.dumps(options["description"], ensure_ascii=False)};')
+    for key, cls in classes.items():
+        fields = cls["fields"]
         record = records[key]
         types, keywords = arguments(key, fields)
         lines.append(f'    pybind11::class_<{record}>(m, "{key}")')
@@ -102,15 +205,20 @@ def render(name: str, tree: dict) -> bytes:
         if fn.get("parameters"):
             raise ValueError(f"Python bindings do not support generic function {key}")
         types, keywords = arguments(key, fn["inputs"])
+        original = _identifier(originals.get(key, key))
+        if fn.get("positional_only"):
+            keywords = ""
+        if original in options.get("release_gil", []):
+            keywords += ", pybind11::call_guard<pybind11::gil_scoped_release>()"
         params = ", ".join(f"{kind} a{i}" for i, kind in enumerate(types))
         args = ", ".join(f"a{i}" for i in range(len(types)))
         result = "void" if fn["returns"] == "none" else _cpp_type(fn["returns"], records, key)
         lines.extend([f'    m.def("{key}", []({params}) -> {result} {{',
-                      f"        return ::{name}::{key}({args});", f"    }}{keywords});"])
+                      f"        return ::{name}::{original}({args});", f"    }}{keywords});"])
     return ("\n".join(lines) + "\n}\n").encode()
 
 
-def compile_extension(source: Path, name: str, standard: str) -> Path:
+def compile_extension(source: Path, name: str, standard: str, implementation: Path | None = None) -> Path:
     """Compile beside the wrapper using the active interpreter's headers and ABI."""
     _identifier(name)
     if sys.platform not in ("linux", "darwin"):
@@ -129,5 +237,8 @@ def compile_extension(source: Path, name: str, standard: str) -> Path:
     if sys.platform == "darwin":
         cmd += ["-undefined", "dynamic_lookup"]
     cmd.extend(f"-I{path}" for path in dict.fromkeys([pybind11.get_include(), *includes]))
-    subprocess.run([*cmd, str(source), "-o", str(output)], check=True, timeout=120)
+    cmd.append(str(source))
+    if implementation is not None:
+        cmd.append(str(implementation))
+    subprocess.run([*cmd, "-o", str(output)], check=True, timeout=120)
     return output

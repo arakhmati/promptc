@@ -1,18 +1,22 @@
 Module: library
 
-Struct Entity:
-  unique_id: integer  # Identifies the entity within a world.
+Class Entity:
+  Fields:
+    unique_id: integer  # Identifies the entity within a world.
 
-Struct EntityComponentDatabase:
-  next_id: integer = 0
-  entities: Map[Entity, Map[TypeOf[any], any]] = {}  # Read-only rows keyed by component type.
+Class EntityComponentDatabase:
+  Fields:
+    next_id: integer = 0
+    entities: Map[Entity, Map[TypeOf[any], any]] = {}  # Read-only rows keyed by component type.
 
-Struct AddedEntity:
-  ecdb: EntityComponentDatabase
-  entity: Entity
+Class AddedEntity:
+  Fields:
+    ecdb: EntityComponentDatabase
+    entity: Entity
 
-Struct Systems:
-  groups: Tuple[Pair[integer, Tuple[any]]] = []  # Each priority has its own group of systems.
+Class Systems:
+  Fields:
+    groups: Tuple[Pair[integer, Tuple[any]]] = []  # Each priority has its own group of systems.
 
 Pure Function create_ecdb:
   Inputs:

@@ -1,34 +1,23 @@
-[project]
-name = "promptc-examples"
-version = "0.2.0"
-
-[build]
-targets = ["python", "rust", "cpp"]
+[workspace]
 default = "python"
 
-[targets.python]
-version = "3.12"
-guidance = """
-Use dataclasses, type annotations and the standard library.
-Use keyword arguments for ECS callbacks and support unpacking added entities.
-"""
-capabilities = ["graphics", "keyboard", "files", "browser"]
-graphics = "Tkinter"
+[projects.2048]
+modules = ["2048"]
 
-[targets.rust]
-edition = "2024"
-guidance = "Prefer safe Rust, borrowing inputs and owning results."
-capabilities = ["graphics", "keyboard", "files", "browser"]
-graphics = "Use the staged Tk display with a native game engine."
+[projects.quine_mccluskey]
+modules = ["quine_mccluskey"]
 
-[targets.cpp]
-standard = "c++23"
-guidance = "Prefer RAII, value semantics and standard library containers. Avoid unnecessary allocations."
-capabilities = ["graphics", "keyboard", "files", "browser"]
-graphics = "Use the staged Tk display with a native game engine."
+[projects.relay]
+modules = ["ecs", "relay"]
 
-[profiles.accelerated]
-target = "python"
+[projects.similarity]
+modules = ["vectors", "similarity"]
 
-[profiles.accelerated.bindings]
-vectors = { target = "cpp", via = "pybind11" }
+[projects.jobs]
+modules = ["jobs"]
+
+[projects.stl]
+modules = ["linked_list", "stack", "deque", "queue", "binary_search_tree", "stl"]
+
+[projects.lookup]
+modules = ["lookup"]

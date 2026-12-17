@@ -8,8 +8,8 @@ from promptc_native_api import check_native
 LIBRARY = {
     "module": "library",
     "functions": {"scale": {}},
-    "structs": {"Point": {}},
-    "types": {"Buffer": {}},
+    "classes": {"Point": {"fields": {"x": "integer"}}, "Buffer": {}},
+    "variants": {"Hit": {"cases": {"Found": "Point", "Miss": "none"}}},
     "variables": {"COUNT": {"type": "integer"}},
     "constants": {"LIMIT": {"type": "integer", "value": 5}},
 }
@@ -38,10 +38,17 @@ class NativeAccessTests(unittest.TestCase):
     def test_reject_undeclared_qualified_access(self):
         for target in ("Rust", "C++"):
             for path in ("geometry::helper", "geometry::_cache", "geometry :: detail :: compute",
-                         "geometry /* note */ :: secret", "geometry::Point::detail::internal"):
+                         "geometry /* note */ :: secret", "geometry::Point::detail::internal",
+                         "geometry::Point::hidden", "geometry::Hit::Undeclared"):
                 with self.subTest(target=target, path=path):
                     with self.assertRaisesRegex(ValueError, "client: geometry::.*private"):
                         self.check(f"{path}();", target)
+
+    def test_variant_cases_are_qualified(self):
+        self.check("use geometry::Hit::{Found, Miss};")
+        self.check("geometry::Hit::Found(p);", "C++")
+        with self.assertRaisesRegex(ValueError, "geometry::Hit::Hidden"):
+            self.check("use geometry::Hit::{Found, Hidden};")
 
     def test_rust_groups_and_aliases(self):
         for source in (
@@ -108,6 +115,7 @@ class LibraryInterfaceTests(unittest.TestCase):
         check_native(b"""
             pub struct Point(pub i64);
             pub struct Buffer<T>(Vec<T>);
+            pub enum Hit { Found(Point), Miss }
             pub static mut COUNT: usize = 0;
             pub const LIMIT: usize = 5;
             fn helper(x: i64) -> i64 { x }
@@ -117,6 +125,7 @@ class LibraryInterfaceTests(unittest.TestCase):
             namespace geometry {
             struct Point { int x; };
             template<typename T> class Buffer {};
+            using Hit = std::variant<Point, std::monostate>;
             inline int COUNT = 0;
             constexpr int LIMIT = 5;
             namespace detail { int helper(int x) { return x; } }
@@ -125,12 +134,33 @@ class LibraryInterfaceTests(unittest.TestCase):
         """, LIBRARY, {}, "C++", "geometry.hpp")
 
     def test_missing_declarations(self):
-        for group in ("functions", "types", "structs", "variables", "constants"):
+        for group in ("functions", "classes", "variants", "variables", "constants"):
             for target in ("Rust", "C++"):
                 with self.subTest(group=group, target=target):
                     tree = {"module": "library", group: {"absent": {}}}
                     with self.assertRaisesRegex(ValueError, "missing public .* absent"):
                         check_native(b"// absent", tree, {}, target, "empty")
+
+    def test_cpp_public_declarations_come_from_header(self):
+        tree = {"module": "library", "functions": {"length": {}}, "classes": {"Line": {}}}
+        cpp = b'#include "line.hpp"\nint length(Line line) { return geometry::scale(line.size); }'
+        hpp = b"struct Line { int size; }; int length(Line line);"
+        deps = {"geometry": LIBRARY}
+        check_native(cpp, tree, deps, "C++", "line.cpp", header=hpp)
+        for body, header, error in (
+            (cpp, b"struct Line { int size; };", "line.hpp: missing public function length"),
+            (cpp, hpp + b"using Alias = geometry::Hidden;", "line.hpp: geometry::Hidden"),
+            (cpp.replace(b"scale", b"hidden"), hpp, "line.cpp: geometry::hidden"),
+        ):
+            with self.subTest(error=error), self.assertRaisesRegex(ValueError, error):
+                check_native(body, tree, deps, "C++", "line.cpp", header=header)
+
+    def test_cpp_entry_point_lives_in_implementation(self):
+        tree = {"functions": {"main": {}, "value": {}}}
+        check_native(b"int main() { return value(); }", tree, {}, "C++", "app.cpp", header=b"int value();")
+        self.assertIn("main", tree["functions"])
+        with self.assertRaisesRegex(ValueError, "app.cpp: missing public function main"):
+            check_native(b"", tree, {}, "C++", "app.cpp", header=b"int value();")
 
     def test_private_definitions_or_calls_do_not_satisfy_a_library_function(self):
         for target, source in (

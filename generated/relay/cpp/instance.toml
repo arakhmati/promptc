@@ -1,0 +1,8 @@
+[instance]
+target = "cpp"
+
+[targets.cpp]
+standard = "c++23"
+layout = "split"
+guidance = "Prefer RAII, value semantics and standard library containers."
+capabilities = ["files", "browser"]

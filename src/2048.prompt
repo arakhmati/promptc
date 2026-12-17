@@ -2,21 +2,25 @@ Requires: graphics, keyboard
 
 Constant WIN_TILE: integer = 2048
 
-Struct Board:
-  cells: Tuple[Tuple[integer]]  # immutable 4 by 4 grid, with zero for an empty cell
+Class Board:
+  Fields:
+    cells: Tuple[Tuple[integer]]  # immutable 4 by 4 grid, with zero for an empty cell
 
-Struct Direction:
-  value: text  # one of left, right, up, down
+Class Direction:
+  Fields:
+    value: text  # one of left, right, up, down
 
-Struct MoveResult:
-  board: Board
-  changed: boolean
-  score_delta: integer
+Class MoveResult:
+  Fields:
+    board: Board
+    changed: boolean
+    score_delta: integer
 
-Struct GameState:
-  board: Board
-  score: integer
-  continued: boolean
+Class GameState:
+  Fields:
+    board: Board
+    score: integer
+    continued: boolean
 
 Pure Function slide:
   Inputs:

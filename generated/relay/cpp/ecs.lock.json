@@ -1,0 +1,30 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "ecs.prompt",
+  "output": "ecs.cpp",
+  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "output_sha256": "d099f3bbecfddf428d5c49a694bc7b9f638cf32543a2cca842e1b61f2c82d7e4",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "a84eb19c189a7cf666cebd99069680a07aae127982e96d6fedf55ac477a0102a",
+  "example_count": 7,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "relay",
+  "instance": "cpp",
+  "instance_sha256": "85244ea9706d526c8e3d2cc9d2bd2e193fe4692bda8021b33e772131cd8b7abf",
+  "header": "ecs.hpp",
+  "header_sha256": "a3ef223180ed83f4cf51966724617565f4895e26c7a5281fc783bbf95c4ae201",
+  "support_sha256": {
+    "ecs_test.cpp": "9ed5a11e25b773e64d66430e14038300ffcad736f43cdb8caa36a58f375faeca",
+    "ecs.rules.py": "cf4b84793bf81bf0d67ff170e943b718ad9b0b3c31344e7027fff64ca8a3ca70"
+  }
+}

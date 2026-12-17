@@ -15,9 +15,10 @@ from unittest.mock import patch
 DRIVER = Path(__file__).resolve().with_name("promptc.py")
 SPEC = """Language: Python
 
-Struct Summary:
-  count: integer
-  total: integer
+Class Summary:
+  Fields:
+    count: integer
+    total: integer
 
 Function summarize:
   Inputs:
@@ -83,6 +84,13 @@ class DriverTests(unittest.TestCase):
             {"given": {"values": [2, -1, 5]}, "expect": {"total": 6}},
         ])
 
+    def test_class_is_the_single_declaration_for_fields_and_methods(self):
+        self.src.write_text(SPEC.replace("Class", "Struct"))
+        self.assertIn("Use Class", self.cli("ast", ok=False))
+        self.src.write_text(SPEC.replace(
+            "    total: integer", "    total: integer\n  Methods:\n    Pure total() -> integer"))
+        self.assertIn("Duplicate class member", self.cli("ast", ok=False))
+
     def test_incomplete_example_is_rejected(self):
         self.src.write_text(SPEC + EXAMPLES.rsplit("    Expect:", 1)[0], encoding="utf-8")
         self.cli("ast", ok=False)
@@ -108,7 +116,7 @@ class DriverTests(unittest.TestCase):
         self.assertNotIn("pure", functions["report"])
 
     def test_invalid_purity_declarations(self):
-        for source in (PURE.replace("Struct", "Pure Struct"), PURE.replace("Pure", "Pure Pure"),
+        for source in (PURE.replace("Class", "Pure Class"), PURE.replace("Pure", "Pure Pure"),
                        PURE + SPEC[SPEC.index("Function"):]):
             with self.subTest(source=source):
                 self.src.write_text(source)

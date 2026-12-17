@@ -1,32 +1,11 @@
 {
-  "structs": {},
-  "functions": {},
-  "module": "library",
-  "type_refs": {
-    "Optional[Element]": {
-      "name": "Optional",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    },
-    "List[Element]": {
-      "name": "List",
-      "arguments": [
-        {
-          "name": "Element",
-          "arguments": []
-        }
-      ]
-    }
-  },
-  "types": {
+  "classes": {
     "LinkedList": {
       "parameters": [
         "Element"
       ],
+      "fields": {},
+      "properties": {},
       "behavior": "Start empty. Each node links to the next. Work at the front in constant time.\nLook at the first element with front. Take it out with pop_front.\nBoth return nothing when the list is empty. List the items from front to back.",
       "methods": {
         "push_front": {
@@ -124,8 +103,30 @@
             ]
           }
         }
-      ],
-      "kind": "class"
+      ]
+    }
+  },
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
     }
   }
 }

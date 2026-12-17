@@ -23,10 +23,9 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
     sources = {"": tree, **dependencies}
     parameters = {}
     for module, source in sources.items():
-        for name in source.get("structs", {}):
-            parameters[module, name] = source.get("struct_parameters", {}).get(name, [])
-        for name, item in source.get("types", {}).items():
-            parameters[module, name] = item.get("parameters", [])
+        for group in ("classes", "variants"):
+            for name, item in source.get(group, {}).items():
+                parameters[module, name] = item["parameters"]
 
     def imported(name, where):
         matches = [mod for mod in dependencies if (mod, name) in parameters and not name.startswith("_")]
@@ -73,17 +72,19 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
             raise ValueError(f"{where}: {exc}") from exc
         return visit(ref)
 
-    def fields(ref, where, properties=False):
-        # Expand records only when inspecting a value or path, so recursive types terminate.
+    def members(ref, where, *, path=False):
+        # Resolve one level at a time so recursive classes and variants terminate.
         source = sources[ref.module]
-        raw = source.get("structs", {}).get(ref.name)
-        if raw is None:
-            raw = source.get("types", {}).get(ref.name, {}).get("fields")
-        if raw is None:
+        if ref.name in source.get("classes", {}):
+            item = source["classes"][ref.name]
+            raw = item["fields"]
+            if path:
+                raw = raw | item["properties"]
+        elif ref.name in source.get("variants", {}):
+            raw = source["variants"][ref.name]["cases"]
+        else:
             return None
         bindings = dict(zip(parameters[ref.module, ref.name], ref.args))
-        if properties:
-            raw = raw | source.get("properties", {}).get(ref.name, {})
         return {k: resolve(v, f"{where}.{k}", bindings, ref.module) for k, v in raw.items()}
 
     def check_fields(data, declared, defaults, where):
@@ -124,12 +125,19 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 map_key(key, args[0], where)
                 check(item, args[1], f"{where}[{key!r}]")
             return
-        if isinstance(value, dict):
-            declared = fields(ref, where)
-            if declared is not None:
-                defaults = sources[module].get("defaults", {}).get(name, {})
-                check_fields(value, declared, defaults, where)
-                return
+        if name in sources[module].get("variants", {}):
+            if not isinstance(value, dict) or len(value) != 1:
+                raise ValueError(f"{where}: expected exactly one case of {name}, got {value!r}")
+            tag, payload = next(iter(value.items()))
+            cases = members(ref, where)
+            if tag not in cases:
+                raise ValueError(f"{where}: unknown case {tag} of {name}")
+            check(payload, cases[tag], f"{where}.{tag}")
+            return
+        if isinstance(value, dict) and name in sources[module].get("classes", {}):
+            defaults = sources[module].get("defaults", {}).get(name, {})
+            check_fields(value, members(ref, where), defaults, where)
+            return
         if type(value) not in _LITERALS.get(name, ()):
             raise ValueError(f"{where}: expected {name}, got {value!r}")
 
@@ -145,7 +153,7 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 map_key(key, ref.args[0], where)
                 ref = ref.args[1]
             else:
-                declared = fields(ref, where, properties=True)
+                declared = members(ref, where, path=True)
                 if not declared or key not in declared:
                     raise ValueError(f"{where}: unknown result field {path} on {ref.name}")
                 ref = declared[key]
@@ -200,10 +208,8 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
                 check(item["value"], ref, name)
             elif group == "constants":
                 raise ValueError(f"{name}: missing constant value")
-    for name, items in tree.get("structs", {}).items():
-        bindings = abstract(parameters["", name])
-        defaults_for(name, declarations(items, name, bindings))
-        declarations(tree.get("properties", {}).get(name, {}), name, bindings)
+    for name, item in tree.get("variants", {}).items():
+        declarations(item["cases"], name, abstract(item["parameters"]))
     for name, fn in tree.get("functions", {}).items():
         inputs, returns = signature(fn, name, abstract(fn.get("parameters", [])))
         defaults = defaults_for(name, inputs)
@@ -212,14 +218,16 @@ def validate(tree: dict, dependencies: dict[str, dict], parse_type) -> None:
             given = case["given"]
             if len(inputs) == 1:
                 key, ref = next(iter(inputs.items()))
-                if key not in given and (given or key not in defaults) and fields(ref, where) is not None:
+                if (key not in given and (given or key not in defaults)
+                        and ref.name in sources[ref.module].get("classes", {})):
                     given = {key: given}
             check_fields(given, inputs, defaults, where)
             for path, value in case["expect"].items():
                 check(value, result_type(returns, path, where), f"{where}.{path}")
-    for name, item in tree.get("types", {}).items():
+    for name, item in tree.get("classes", {}).items():
         bindings = abstract(parameters["", name])
-        defaults_for(name, declarations(item.get("fields", {}), name, bindings))
+        defaults_for(name, declarations(item["fields"], name, bindings))
+        declarations(item["properties"], name, bindings)
         for method, fn in item["methods"].items():
             signature(fn, f"{name}.{method}", bindings)
         for i, case in enumerate(item["examples"], 1):

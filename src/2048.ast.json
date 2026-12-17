@@ -1,22 +1,51 @@
 {
-  "structs": {
+  "classes": {
     "Board": {
-      "cells": "Tuple[Tuple[integer]]"
+      "parameters": [],
+      "fields": {
+        "cells": "Tuple[Tuple[integer]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Direction": {
-      "value": "text"
+      "parameters": [],
+      "fields": {
+        "value": "text"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "MoveResult": {
-      "board": "Board",
-      "changed": "boolean",
-      "score_delta": "integer"
+      "parameters": [],
+      "fields": {
+        "board": "Board",
+        "changed": "boolean",
+        "score_delta": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "GameState": {
-      "board": "Board",
-      "score": "integer",
-      "continued": "boolean"
+      "parameters": [],
+      "fields": {
+        "board": "Board",
+        "score": "integer",
+        "continued": "boolean"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     }
   },
+  "variants": {},
   "functions": {
     "slide": {
       "inputs": {

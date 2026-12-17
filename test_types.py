@@ -7,14 +7,16 @@ from promptc import parse, parse_type
 from promptc_types import validate
 
 
-RECORDS = """Struct Box[T]:
-  payload: T
-  tag: text = "new"
-  next: Optional[Box[T]] = null
-  Property count: integer
+RECORDS = """Class Box[T]:
+  Fields:
+    payload: T
+    tag: text = "new"
+    next: Optional[Box[T]] = null
+    Property count: integer
 
-Struct View:
-  box: Box[List[Tuple[integer]]]
+Class View:
+  Fields:
+    box: Box[List[Tuple[integer]]]
 
 Pure Function inspect:
   Inputs:
@@ -29,6 +31,27 @@ Pure Function inspect:
       box.payload: [[1, 2]]
       box.count: 2
       box.next: null
+"""
+
+LOOKUP = """Variant Lookup[Value]:
+  Found: Value
+  Missing: none
+
+Pure Function first:
+  Inputs:
+    items: List[integer]
+  Returns: Lookup[integer]
+  Behavior:
+    Return the first item when present, otherwise report that it is missing.
+  Examples:
+    Given:
+      items: [42]
+    Expect:
+      result: {"Found": 42}
+    Given:
+      items: []
+    Expect:
+      result: {"Missing": null}
 """
 
 LEDGER = """Class Ledger[Key, Value]:
@@ -74,17 +97,21 @@ class TypeTests(unittest.TestCase):
                 self.check(RECORDS.replace(old, new, 1))
 
     def test_public_types_resolve_in_their_declaring_module(self):
-        data = parse("""Struct Token:
-  id: integer
-Struct Entry[T]:
-  owner: Token
-  item: T
-Struct _Hidden:
-  secret: text
+        data = parse("""Class Token:
+  Fields:
+    id: integer
+Class Entry[T]:
+  Fields:
+    owner: Token
+    item: T
+Class _Hidden:
+  Fields:
+    secret: text
 """)
         source = """Uses: data
-Struct Token:
-  label: text
+Class Token:
+  Fields:
+    label: text
 Function copy:
   Inputs:
     entry: Entry[Token]
@@ -108,6 +135,92 @@ Function copy:
                 self.check(f"Uses: data\nVariable example: {name}", data=data)
         with self.assertRaisesRegex(ValueError, "Missing"):
             self.check("Uses: data\nExports: Missing", data=data)
+
+    def test_variant_results_require_one_typed_case(self):
+        self.check(LOOKUP)
+        for old, new, error in (
+            ('{"Found": 42}', '42', "exactly one case"),
+            ('{"Found": 42}', '{}', "exactly one case"),
+            ('{"Found": 42}', '{"Found": 42, "Missing": null}', "exactly one case"),
+            ('{"Found": 42}', '{"Unknown": 42}', "unknown case Unknown"),
+            ('{"Found": 42}', '{"Found": false}', "Found.*expected integer"),
+            ('{"Missing": null}', '{"Missing": 0}', "Missing.*expected none"),
+            ("Returns: Lookup[integer]", "Returns: Lookup", "Lookup expects 1"),
+            ("Returns: Lookup[integer]", "Returns: Lookup[text, text]", "Lookup expects 1"),
+            ("Found: Value", "Found: MissingType", "Lookup.Found.*MissingType"),
+        ):
+            with self.subTest(value=new), self.assertRaisesRegex(ValueError, error):
+                self.check(LOOKUP.replace(old, new))
+
+    def test_imported_variant_arguments_and_partial_expectations(self):
+        data = parse("""Class Token:
+  Fields:
+    id: integer
+Variant Result[T]:
+  Ok: T
+  Error: Token
+""")
+        source = """Uses: data
+Class Token:
+  Fields:
+    label: text
+Pure Function copy:
+  Inputs:
+    item: Result[Token]
+  Returns: data.Result[Token]
+  Behavior:
+    Preserve the result.
+  Examples:
+    Given:
+      item: {"Ok": {"label": "a"}}
+    Expect:
+      Ok.label: "a"
+    Given:
+      item: {"Error": {"id": 9}}
+    Expect:
+      Error.id: 9
+"""
+        self.check(source, data=data)
+        self.check("Uses: data\nExports: Result", data=data)
+        for old, new, error in (
+            ('"label": "a"', '"label": 0', "item.Ok.label.*expected text"),
+            ('"id": 9', '"id": true', "item.Error.id.*expected integer"),
+            ("Ok.label", "Ok.id", "unknown result field Ok.id"),
+            ("Error.id", "Bad.id", "unknown result field Bad.id"),
+        ):
+            with self.subTest(value=new), self.assertRaisesRegex(ValueError, error):
+                self.check(source.replace(old, new), data=data)
+
+    def test_recursive_variant_with_nested_payloads(self):
+        source = """Variant Tree[T]:
+  Leaf: T
+  Branch: List[Tree[T]]
+Class Forest:
+  Fields:
+    root: Tree[integer] = {"Branch": [{"Leaf": 2}]}
+Constant EMPTY: Tree[text] = {"Branch": []}
+"""
+        self.check(source)
+        with self.assertRaisesRegex(ValueError, r"root default\.Branch\[0\].Leaf.*integer"):
+            self.check(source.replace('"Leaf": 2', '"Leaf": "x"'))
+
+    def test_variant_payloads_use_concrete_method_types(self):
+        source = """Variant Lookup[T]:
+  Found: T
+  Missing: none
+Class Cache[Value]:
+  Methods:
+    Pure find(key: text) -> Lookup[Value]
+  Examples:
+    Given:
+      type: "Cache[integer]"
+      calls: [["find", "x"]]
+    Expect:
+      results: [{"Found": 7}]
+"""
+        self.check(source)
+        with self.assertRaisesRegex(ValueError, "find result.Found.*expected text"):
+            self.check(source.replace("Cache[integer]", "Cache[text]"))
 
     def test_method_calls_bind_all_type_parameters(self):
         self.check(LEDGER)
@@ -147,7 +260,7 @@ Pure Function apply[T]:
             ("Variable f: Callable", "return type"),
             ("Variable maybe: Optional[Invalid]", "Invalid"),
             ("Variable queue: Queue[integer]", "Queue"),
-            ("Struct Box[T]:\n  value: T[integer]", "type parameter"),
+            ("Class Box[T]:\n  Fields:\n    value: T[integer]", "type parameter"),
         ):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, error):
                 self.check(source)

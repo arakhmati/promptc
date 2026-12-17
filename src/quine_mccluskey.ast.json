@@ -1,17 +1,35 @@
 {
-  "structs": {
+  "classes": {
     "Problem": {
-      "width": "integer",
-      "ones": "Tuple[integer]",
-      "dont_cares": "Tuple[integer]"
+      "parameters": [],
+      "fields": {
+        "width": "integer",
+        "ones": "Tuple[integer]",
+        "dont_cares": "Tuple[integer]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Solution": {
-      "primes": "Tuple[text]",
-      "essentials": "Tuple[text]",
-      "terms": "Tuple[text]",
-      "expression": "text"
+      "parameters": [],
+      "fields": {
+        "primes": "Tuple[text]",
+        "essentials": "Tuple[text]",
+        "terms": "Tuple[text]",
+        "expression": "text"
+      },
+      "properties": {
+        "term_count": "integer",
+        "literal_count": "integer"
+      },
+      "behavior": "",
+      "methods": {},
+      "examples": []
     }
   },
+  "variants": {},
   "functions": {
     "prime_implicants": {
       "inputs": {
@@ -273,12 +291,6 @@
   "defaults": {
     "Problem": {
       "dont_cares": []
-    }
-  },
-  "properties": {
-    "Solution": {
-      "term_count": "integer",
-      "literal_count": "integer"
     }
   }
 }

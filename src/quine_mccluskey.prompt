@@ -1,15 +1,17 @@
-Struct Problem:
-  width: integer  # positive number of Boolean variables
-  ones: Tuple[integer]  # minterm numbers where the function must be one
-  dont_cares: Tuple[integer] = []  # minterm numbers where either output is acceptable
+Class Problem:
+  Fields:
+    width: integer  # positive number of Boolean variables
+    ones: Tuple[integer]  # minterm numbers where the function must be one
+    dont_cares: Tuple[integer] = []  # minterm numbers where either output is acceptable
 
-Struct Solution:
-  primes: Tuple[text]  # all useful prime implicant masks
-  essentials: Tuple[text]  # primes that are the sole cover for some required minterm
-  terms: Tuple[text]  # prime masks chosen for the minimum sum of products
-  expression: text  # the chosen sum of products
-  Property term_count: integer
-  Property literal_count: integer
+Class Solution:
+  Fields:
+    primes: Tuple[text]  # all useful prime implicant masks
+    essentials: Tuple[text]  # primes that are the sole cover for some required minterm
+    terms: Tuple[text]  # prime masks chosen for the minimum sum of products
+    expression: text  # the chosen sum of products
+    Property term_count: integer
+    Property literal_count: integer
 
 Pure Function prime_implicants:
   Inputs:

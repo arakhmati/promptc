@@ -1,0 +1,29 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "vectors.prompt",
+  "output": "vectors.cpp",
+  "source_sha256": "f5103510b28090ac7fdbf026ed0f8e848e4ba5ca4bd65c9e260fbf73f42604c1",
+  "output_sha256": "018585a7f76b97bc0c8160041bc2979d67fea8f55f5c5e4cc2a69443cb7663c7",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "4a77cc1b8f8aaa2c4bf5e5598b0bfb2fdaef03eb0342930ab6ff2ac15c4a4c10",
+  "example_count": 6,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "similarity",
+  "instance": "accelerated",
+  "instance_sha256": "cdf6620efcf817b3f721fa079c04166fcdc78e9df1fe86d9da1a688652e5e5b9",
+  "header": "vectors.hpp",
+  "header_sha256": "d155c86f9cb29cd9c1c54a70d16e5438e53923e6014166af9cc683fcdd052ee9",
+  "support_sha256": {
+    "vectors_test.cpp": "40ba462059e6692f69091c329ef6f65c987e49c3b262c6af230b7966a834137c"
+  }
+}

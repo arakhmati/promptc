@@ -1,10 +1,12 @@
 """Exercise a provider, its client and the published Python module through the CLI."""
 
+import ast
 import json
 import subprocess
 import sys
 import unittest
 
+from promptc_api import check_python_api, interface, public_names
 from test_portable import TemporaryDriver
 
 
@@ -12,9 +14,10 @@ PROVIDER = """Module: library
 Variable count: integer = 0
 Constant LIMIT: integer = 5
 
-Struct Ticket:
-  number: integer
-  Property valid: boolean
+Class Ticket:
+  Fields:
+    number: integer
+    Property valid: boolean
 
 Class Counter:
   Fields:
@@ -104,6 +107,53 @@ def reserve(size):
 """
 
 
+class SourceApiTests(unittest.TestCase):
+    def test_class_fields_may_be_initialized_inside_a_constructor(self):
+        api = {"classes": {"Number": {"fields": {"value": "integer"}}}}
+        code = "class Number:\n    def __init__(self, x):\n        self.value = x\n        self.extra = 3"
+        check_python_api(ast.parse(code), api, {}, "numbers")
+        with self.assertRaisesRegex(ValueError, "Number.value: expected integer"):
+            check_python_api(ast.parse(code.replace("= x", "= 'bad'")), api, {}, "numbers")
+        with self.assertRaisesRegex(ValueError, "numbers.Number.extra is private"):
+            check_python_api(ast.parse("import numbers\nnumbers.Number(2).extra"), {}, {"numbers": api}, "client")
+
+    def test_public_class_and_variant_reexports(self):
+        provider = {
+            "classes": {"Ticket": {"fields": {"number": "integer"}, "properties": {"valid": "boolean"}}},
+            "defaults": {"Ticket": {"number": 1}},
+            "variants": {"Lookup": {"parameters": ["T"], "cases": {"Found": "T", "Missing": "none"}}},
+            "functions": {"secretary": {}},
+        }
+        facade = interface({"exports": ["Ticket", "Lookup"]}, {"tickets": provider})
+        self.assertEqual(public_names(facade), {"Ticket", "Lookup"})
+        self.assertEqual(facade["defaults"]["Ticket"]["number"], 1)
+        self.assertIn("Missing", facade["variants"]["Lookup"]["cases"])
+        prefix = "from api import Lookup as Result, Ticket\n"
+        check_python_api(ast.parse(prefix + "Result.Found(Ticket(1).number)"), {}, {"api": facade}, "client")
+        for suffix, error in (
+            ("Result.Other(1)", "api.Lookup.Other is private"),
+            ("from api import Found", "api.Found is private"),
+            ("t = Ticket(1)\nt.valid = False", "api.Ticket.valid is not a writable public field"),
+        ):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, error):
+                check_python_api(ast.parse(prefix + suffix), {}, {"api": facade}, "client")
+
+    def test_python_variant_name_must_exist(self):
+        tree = {"variants": {"Result": {"cases": {"Yes": "integer", "No": "none"}}}}
+        for src in ("class Result(dict): pass", "Result = dict[str, int | None]"):
+            check_python_api(ast.parse(src), tree, {}, "provider")
+        with self.assertRaisesRegex(ValueError, "missing public variant.*Result"):
+            check_python_api(ast.parse("class Other: pass"), tree, {}, "provider")
+
+    def test_binding_positional_arguments(self):
+        deps = {"fast": {"functions": {"twice": {
+            "inputs": {"n": "integer"}, "returns": "integer", "positional_only": True,
+        }}}}
+        check_python_api(ast.parse("import fast\nfast.twice(2)"), {}, deps, "caller")
+        with self.assertRaisesRegex(ValueError, "fast.twice takes positional arguments only"):
+            check_python_api(ast.parse("from fast import twice as f\nf(n=2)"), {}, deps, "caller")
+
+
 class PublicApiTests(TemporaryDriver):
     def setUp(self):
         super().setUp()
@@ -124,10 +174,10 @@ class PublicApiTests(TemporaryDriver):
         tree = json.loads(self.cli("ast", self.provider))
         self.assertNotIn("language", tree)
         self.assertEqual(tree["defaults"]["issue"], {"step": 1})
-        self.assertEqual(tree["types"]["Counter"]["fields"], {"value": "integer"})
-        self.assertEqual(tree["properties"]["Ticket"], {"valid": "boolean"})
+        self.assertEqual(tree["classes"]["Counter"]["fields"], {"value": "integer"})
+        self.assertEqual(tree["classes"]["Ticket"]["properties"], {"valid": "boolean"})
         self.assertIn("Ticket", self.cli("check", self.provider))
-        self.src.write_text("Uses: tickets\nStruct Order:\n  first: tickets.Ticket\n  tally: Counter\n")
+        self.src.write_text("Uses: tickets\nClass Order:\n  Fields:\n    first: tickets.Ticket\n    tally: Counter\n")
         self.cli("check", self.src)
         for kind in ("tickets.Missing", "tickets.Ticket[integer]", "unknown"):
             with self.subTest(kind=kind):
@@ -210,6 +260,8 @@ for action in (lambda: getattr(tickets, "clamp"), lambda: getattr(tickets, "cach
             ("count: int = 0", "count = False", "expected integer, got boolean"),
             ("LIMIT = 5", "LIMIT = 5\nLIMIT = 6", "Reassigned constant LIMIT"),
             ("def valid(", "def hidden(", "Missing public members of Ticket"),
+            ("def valid(self):", "def valid(self) -> int:", "expected boolean, got integer"),
+            ("number: int", "number: str", "expected integer, got text"),
             ("value: int = 0", "stored: int = 0", "Missing public members of Counter"),
             ("def read(", "def inspect(", "Counter.read"),
             ("def issue(", "def make(", "signature issue"),

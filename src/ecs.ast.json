@@ -1,20 +1,49 @@
 {
-  "structs": {
+  "classes": {
     "Entity": {
-      "unique_id": "integer"
+      "parameters": [],
+      "fields": {
+        "unique_id": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "EntityComponentDatabase": {
-      "next_id": "integer",
-      "entities": "Map[Entity, Map[TypeOf[any], any]]"
+      "parameters": [],
+      "fields": {
+        "next_id": "integer",
+        "entities": "Map[Entity, Map[TypeOf[any], any]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "AddedEntity": {
-      "ecdb": "EntityComponentDatabase",
-      "entity": "Entity"
+      "parameters": [],
+      "fields": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     },
     "Systems": {
-      "groups": "Tuple[Pair[integer, Tuple[any]]]"
+      "parameters": [],
+      "fields": {
+        "groups": "Tuple[Pair[integer, Tuple[any]]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
     }
   },
+  "variants": {},
   "functions": {
     "create_ecdb": {
       "inputs": {},
