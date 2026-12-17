@@ -1,0 +1,235 @@
+{
+  "language": "Python",
+  "structs": {
+    "Problem": {
+      "width": "positive integer giving the number of Boolean variables",
+      "ones": "tuple of minterm numbers where the function must be one",
+      "dont_cares": "tuple of minterm numbers where either output is fine, empty by default"
+    },
+    "Solution": {
+      "primes": "tuple of all useful prime implicant masks",
+      "essentials": "tuple of primes that are the sole cover for some required minterm",
+      "terms": "tuple of prime masks chosen for the minimum sum of products",
+      "expression": "text showing the chosen sum of products"
+    }
+  },
+  "functions": {
+    "prime_implicants": {
+      "inputs": {
+        "problem": "Problem"
+      },
+      "returns": "tuple of masks",
+      "behavior": "Read each minterm as a binary number of the given width, most significant\nbit first. The two input sets are disjoint. All unlisted rows are zeros.\nA mask fixes a bit with 0 or 1 and uses a dash for either value.\n\nUse Quine-McCluskey tabulation. Start with the ones and don't-cares together.\nCombine every pair with matching dash positions that differs in one fixed\nbit. Replace that bit with a dash. A mask can participate in several pairs.\nKeep uncombined masks as primes and repeat with the distinct combined masks\nuntil no more pairs combine. Keep don't-care-only masks available for merging,\nbut report only primes that cover at least one required one.\nReturn distinct masks in lexicographic order with dash before 0 before 1.",
+      "examples": [
+        {
+          "given": {
+            "width": 3,
+            "ones": [
+              4,
+              6
+            ]
+          },
+          "expect": {
+            "result": [
+              "1-0"
+            ]
+          }
+        },
+        {
+          "given": {
+            "width": 3,
+            "ones": [
+              0
+            ],
+            "dont_cares": [
+              1,
+              2,
+              3,
+              7
+            ]
+          },
+          "expect": {
+            "result": [
+              "0--"
+            ]
+          }
+        }
+      ]
+    },
+    "minimize": {
+      "inputs": {
+        "problem": "Problem"
+      },
+      "returns": "Solution",
+      "behavior": "Build a prime implicant chart with a column for each required one.\nMark a prime essential if it is the only prime covering any column.\nInclude every essential and find an exact minimum cover of the remaining\ncolumns. Terms may overlap. Don't-cares never need to be covered.\n\nPrefer fewer terms, then fewer literals in total. Each fixed bit counts\nas one literal. For a tie, choose the lexicographically first sorted tuple\nof masks. Use the same order as prime_implicants for every output tuple.\nRender the chosen terms with format_sop. The solution also exposes two\nread-only properties. term_count counts the selected masks and literal_count\ncounts their fixed bits. Private helpers are welcome.\n\nWith no required ones, return empty tuples and the expression 0.",
+      "examples": [
+        {
+          "given": {
+            "width": 3,
+            "ones": [
+              1,
+              3,
+              7
+            ],
+            "dont_cares": [
+              5
+            ]
+          },
+          "expect": {
+            "expression": "C"
+          }
+        },
+        {
+          "given": {
+            "width": 3,
+            "ones": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "expect": {
+            "essentials": [],
+            "term_count": 3,
+            "literal_count": 6,
+            "terms": [
+              "-01",
+              "01-",
+              "1-0"
+            ],
+            "expression": "B'C + A'B + AC'"
+          }
+        },
+        {
+          "given": {
+            "width": 4,
+            "ones": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "dont_cares": [
+              5,
+              12
+            ]
+          },
+          "expect": {
+            "essentials": [
+              "00--"
+            ],
+            "terms": [
+              "0-0-",
+              "00--"
+            ],
+            "literal_count": 4
+          }
+        },
+        {
+          "given": {
+            "width": 4,
+            "ones": [
+              0,
+              1,
+              2,
+              5,
+              6,
+              7,
+              11
+            ]
+          },
+          "expect": {
+            "term_count": 4,
+            "literal_count": 13
+          }
+        },
+        {
+          "given": {
+            "width": 2,
+            "ones": [],
+            "dont_cares": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "expect": {
+            "primes": [],
+            "essentials": [],
+            "terms": [],
+            "expression": "0"
+          }
+        },
+        {
+          "given": {
+            "width": 2,
+            "ones": [
+              1
+            ],
+            "dont_cares": [
+              0,
+              2,
+              3
+            ]
+          },
+          "expect": {
+            "terms": [
+              "--"
+            ],
+            "literal_count": 0,
+            "expression": "1"
+          }
+        }
+      ]
+    },
+    "format_sop": {
+      "inputs": {
+        "terms": "tuple of masks"
+      },
+      "returns": "text",
+      "behavior": "Name the variables A through Z from left to right, then X26, X27 and so on.\nWrite a variable for 1, append an apostrophe for 0, and omit it for a dash.\nWrite literals together and join products with \" + \" in the supplied order.\nAn empty sum is 0. A product made entirely of dashes makes the sum 1.",
+      "examples": [
+        {
+          "given": {
+            "terms": [
+              "1-0",
+              "-01"
+            ]
+          },
+          "expect": {
+            "result": "AC' + B'C"
+          }
+        },
+        {
+          "given": {
+            "terms": []
+          },
+          "expect": {
+            "result": "0"
+          }
+        },
+        {
+          "given": {
+            "terms": [
+              "---"
+            ]
+          },
+          "expect": {
+            "result": "1"
+          }
+        }
+      ]
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Read the width from the command line. Accept space-separated minterms\nafter --ones and --dc. An omitted list is empty. Print the expression.\nWith --details also show the prime, essential and selected masks.\nImporting the module leaves the command line alone. Use only the Python\nstandard library.",
+      "examples": []
+    }
+  }
+}
