@@ -1,0 +1,25 @@
+Module: library
+
+Class LinkedList[Element]:
+  Behavior:
+    Start empty. Each node links to the next. Work at the front in constant time.
+    Look at the first element with front. Take it out with pop_front.
+    Both return nothing when the list is empty. List the items from front to back.
+  Methods:
+    push_front(value: Element) -> none
+    pop_front() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "LinkedList[text]"
+      calls: [["push_front","two"], ["push_front","one"], ["front"], ["items"], ["pop_front"], ["size"]]
+    Expect:
+      results: [null, null, "one", ["one","two"], "one", 1]
+
+    Given:
+      type: "LinkedList[integer]"
+      calls: [["pop_front"], ["push_front",0], ["pop_front"], ["front"]]
+    Expect:
+      results: [null, null, 0, null]

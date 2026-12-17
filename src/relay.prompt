@@ -1,0 +1,200 @@
+Uses: ecs
+Requires: files, browser
+
+Class Room:
+  Fields:
+    rows: Tuple[text]  # Equal-length rows from top to bottom.
+    name: text = "Practice"  # Room title.
+
+Class Position:
+  Fields:
+    cell: integer  # Count from zero across each row, starting at the top left.
+
+Class Drive:
+  Fields:
+    sign: integer  # Horizontal steering multiplier, 1 for amber and -1 for blue.
+
+Class Intent:
+  Fields:
+    cell: integer  # Proposed destination for this turn.
+
+Class Run:
+  Fields:
+    amber: integer  # Cell occupied by the amber courier.
+    blue: integer  # Cell occupied by the blue courier.
+    moves: integer  # Count only turns that changed a position.
+    gate_open: boolean  # True while a courier stands on a switch.
+    won: boolean  # True when both couriers occupy their own docks at once.
+
+Pure Function rooms:
+  Inputs:
+  Returns: Tuple[Room]
+  Behavior:
+    Relay is a puzzle about two couriers sharing a control signal.
+    A and B mark the amber and blue starts. Their docks are a and b.
+    A dot is floor, # is a wall, + is a switch and = is a gate.
+    Return these six rooms in order. Spaces separate rows.
+
+    First signal   ..a.b.. #..#..# ...#... .#...#. A.....B
+    Slipstream     .a...b. ....... ##.#... A...#.B .......
+    Offset         .a.#..b .#..... .A#.#.B .#...#. .......
+    Open circuit   .a..#b. ....#.. .+..##= ..#.... ..A...B
+    Switchback     ..a.#b. ..#.##= A#..#B. ..#.#.. +......
+    Last crossing  a..#..b ...=... ##.#### ....B.. .A+.#..
+
+Pure Function start:
+  Inputs:
+    room: Room
+  Returns: ecs.EntityComponentDatabase
+  Behavior:
+    Create a fresh world with the amber courier first, then blue.
+    Give each a Position at its start and the corresponding Drive.
+    The starts are ordinary floor when vacated.
+
+Pure Function step:
+  Inputs:
+    room: Room
+    world: ecs.EntityComponentDatabase
+    command: text  # One of U, R, D, L.
+  Returns: ecs.EntityComponentDatabase
+  Behavior:
+    Run an ECS tick. The two steering systems plan from the same snapshot.
+    Both travel up or down together. For left or right, amber follows the
+    command and blue moves in the opposite direction. Each travels one tile.
+    An edge, wall or closed gate stops only the affected courier.
+    A switch held at the start of a turn opens every gate for that turn.
+    A courier standing on a gate can leave even when the gate has closed.
+
+    Resolve both intents at the next priority. If they would meet in one
+    square or exchange places, both stay put. Following the other courier
+    into a just-vacated square is fine. Clear the intents for the next turn.
+    Preserve the input world. Once both are docked the puzzle is complete.
+
+Pure Function replay:
+  Inputs:
+    room: Room
+    commands: text  # Successive commands.
+  Returns: Run
+  Behavior:
+    Start the room and play the commands with step. Count only effective
+    turns. Report the final positions, switch and completion status.
+  Examples:
+    Given:
+      room: {"rows": ["A...B", ".a.b."]}
+      commands: "R"
+    Expect:
+      amber: 1
+      blue: 3
+      moves: 1
+      won: false
+
+    Given:
+      room: {"rows": ["A#..B", ".a.b."]}
+      commands: "R"
+    Expect:
+      amber: 0
+      blue: 3
+      moves: 1
+
+    Given:
+      room: {"rows": ["A.B", "a.b"]}
+      commands: "R"
+    Expect:
+      amber: 0
+      blue: 2
+      moves: 0
+
+    Given:
+      room: {"rows": ["AB", "ab"]}
+      commands: "R"
+    Expect:
+      amber: 0
+      blue: 1
+      moves: 0
+
+    Given:
+      room: {"rows": ["A.", "B.", "ab"]}
+      commands: "D"
+    Expect:
+      amber: 2
+      blue: 4
+
+    Given:
+      room: {"rows": ["A+.b", "a.=B"]}
+      commands: "R"
+    Expect:
+      amber: 1
+      blue: 7
+      gate_open: true
+
+    Given:
+      room: {"rows": ["A+.b", "a.=B"]}
+      commands: "RR"
+    Expect:
+      amber: 2
+      blue: 6
+      gate_open: false
+
+    Given:
+      room: {"rows": ["A+.b", "a.=B"]}
+      commands: "RRR"
+    Expect:
+      amber: 3
+      blue: 5
+
+    Given:
+      room: {"rows": ["A...B", ".a.b."]}
+      commands: "URDU"
+    Expect:
+      amber: 6
+      blue: 8
+      moves: 2
+      won: true
+
+Pure Function compile_room:
+  Inputs:
+    room: Room
+  Returns: json  # Playable state graph.
+  Behavior:
+    Explore all reachable pairs by calling step. Give the start index zero
+    and each other pair one index. Include the room name, rows, par and states.
+    Each state gives amber and blue cell numbers, open for the switch status,
+    next for the four destination indices in URDL order, and hint.
+    Blocked moves stay on the same index. Every solved state is terminal.
+    Par is the fewest moves from the start. In each state suggest the first
+    move of a shortest remaining solution, breaking ties in URDL order.
+    Use done for a win and undo if a position has no route to the docks.
+  Examples:
+    Given:
+      rows: ["A...B", ".a.b."]
+    Expect:
+      par: 2
+
+    Given:
+      rows: ["..a.b..", "#..#..#", "...#...", ".#...#.", "A.....B"]
+    Expect:
+      par: 6
+
+    Given:
+      rows: ["a..#..b", "...=...", "##.####", "....B..", ".A+.#.."]
+    Expect:
+      par: 17
+
+Pure Function render_game:
+  Inputs:
+  Returns: text  # Self-contained offline HTML.
+  Behavior:
+    Compile all rooms with compile_room. The browser follows the resulting
+    edges and hints so there is only one implementation of the game rules.
+    Make each courier and dock distinct in both color and shape. Explain
+    mirrored steering and introduce switches when they first appear.
+    Support arrow keys, WASD, swipes and on-screen controls. Include undo,
+    restart, a one-move hint, a room picker, a move counter and par.
+    Let the player advance after docking and replay any completed puzzle.
+
+Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Write relay.html and open it in the default browser.
+    With --export FILE just write that file. Only main performs these actions.

@@ -1,0 +1,172 @@
+Module: library
+
+Class Entity:
+  Fields:
+    unique_id: integer  # Identifies the entity within a world.
+
+Class EntityComponentDatabase:
+  Fields:
+    next_id: integer = 0
+    entities: Map[Entity, Map[TypeOf[any], any]] = {}  # Read-only rows keyed by component type.
+
+Class AddedEntity:
+  Fields:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+
+Class Systems:
+  Fields:
+    groups: Tuple[Pair[integer, Tuple[any]]] = []  # Each priority has its own group of systems.
+
+Pure Function create_ecdb:
+  Inputs:
+  Returns: EntityComponentDatabase
+  Behavior:
+    Start an empty world. Each edit returns a new snapshot. Older snapshots
+    stay playable, so games can undo a move or try several futures.
+    Provide a live entity count. Share unchanged rows across snapshots.
+    Entity handles are immutable and compare by ID. Games supply immutable
+    components of their own choosing, such as position, velocity or health.
+  Examples:
+    Given:
+    Expect:
+      next_id: 0
+
+Function add_entity:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    components: Optional[List[any]] = null  # Omit to start with an empty row.
+  Returns: AddedEntity
+  Behavior:
+    Assign the next ID and advance it by one. Keep one component of each
+    concrete type. Later values of a type replace earlier ones.
+    Return the new world and the entity together as a named pair.
+  Examples:
+    Given:
+      ecdb: {}
+      components: ["courier", 3]
+    Expect:
+      entity.unique_id: 0
+      ecdb.next_id: 1
+
+    Given:
+      ecdb: {"next_id": 7}
+      components: []
+    Expect:
+      entity.unique_id: 7
+      ecdb.next_id: 8
+
+Pure Function remove_entity:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+  Returns: EntityComponentDatabase
+  Behavior:
+    Retire the entity and all its components. Leave the next ID alone.
+
+Pure Function add_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component: any  # An immutable component.
+  Returns: EntityComponentDatabase
+  Behavior:
+    Give the entity this component. Replacing a value keeps its place in the row.
+
+Pure Function get_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component_type: TypeOf[any]
+  Returns: Optional[any]
+  Behavior:
+    Look up the given type on the entity. Return no value if either is absent.
+
+Pure Function remove_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component_type: TypeOf[any]
+  Returns: EntityComponentDatabase
+  Behavior:
+    Drop that type from the row. An entity can live on without any components.
+
+Function query:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    component_types: Optional[List[TypeOf[any]]] = null
+    filter_function: Optional[Callable[Map[TypeOf[any], any], boolean]] = null
+  Returns: Iterator[Pair[Entity, Tuple[any]]]
+  Behavior:
+    Visit live entities in creation order. Require every requested type and
+    return the values in request order. Extra components are fine. For example,
+    a courier with position, velocity and cargo can still move. A stationary
+    beacon with only a position does not match a position and velocity query.
+    An empty request matches everyone and returns empty tuples. Omitting
+    the request returns all values in insertion order. When a predicate is
+    supplied, give it the full read-only row and keep only matches.
+
+Pure Function create_systems:
+  Inputs:
+  Returns: Systems
+  Behavior:
+    Create an empty immutable schedule.
+  Examples:
+    Given:
+    Expect:
+      groups: []
+
+Function add_system:
+  Inputs:
+    systems: Systems
+    system: any  # A game-defined system.
+    priority: integer  # Lower numbers run earlier.
+  Returns: Systems
+  Behavior:
+    Register the system in a new schedule. Keep priority groups in ascending
+    order and systems within each group in registration order. Registering
+    the same system again at the same priority has no effect.
+  Examples:
+    Given:
+      systems: {"groups": [[20, ["move"]]]}
+      system: "plan"
+      priority: 10
+    Expect:
+      groups: [[10, ["plan"]], [20, ["move"]]]
+
+    Given:
+      systems: {"groups": [[10, ["courier"]]]}
+      system: "echo"
+      priority: 10
+    Expect:
+      groups: [[10, ["courier", "echo"]]]
+
+    Given:
+      systems: {"groups": [[10, ["courier", "echo"]]]}
+      system: "courier"
+      priority: 10
+    Expect:
+      groups: [[10, ["courier", "echo"]]]
+
+Function get_systems_by_priority:
+  Inputs:
+    systems: Systems
+  Returns: Iterator[Tuple[any]]
+  Behavior:
+    Yield one group at a time in execution order, leaving out the priority numbers.
+
+Function process_systems:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    systems: Systems
+    process_system: Callable[EntityComponentDatabase, any, Iterator[any]]  # Plan actions for one system.
+    process_action: Callable[EntityComponentDatabase, any, EntityComponentDatabase]  # Apply one action.
+  Returns: EntityComponentDatabase
+  Behavior:
+    Run one tick. All systems at a given priority observe the same snapshot.
+    Collect all their actions before applying any. Apply them in the order
+    collected, passing each new world to the next action. The next priority
+    sees the resulting world. For example, two travelers can both plan moves
+    from the same positions before a later system resolves collisions.
+    Pass the world and system to process_system and the world and action
+    to process_action. Return the final world.

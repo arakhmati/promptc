@@ -1,0 +1,23 @@
+[workspace]
+default = "python"
+
+[projects.2048]
+modules = ["2048"]
+
+[projects.quine_mccluskey]
+modules = ["quine_mccluskey"]
+
+[projects.relay]
+modules = ["ecs", "relay"]
+
+[projects.similarity]
+modules = ["vectors", "similarity"]
+
+[projects.jobs]
+modules = ["jobs"]
+
+[projects.stl]
+modules = ["linked_list", "stack", "deque", "queue", "binary_search_tree", "stl"]
+
+[projects.lookup]
+modules = ["lookup"]

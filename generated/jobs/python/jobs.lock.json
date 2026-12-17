@@ -1,0 +1,26 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "jobs.prompt",
+  "output": "jobs.py",
+  "source_sha256": "2e35fac4119569327e18ac7387edd3f47a156656fc49d464c35f06f316319333",
+  "output_sha256": "c5cc2365a77e2dd3bde33c1246516c9861c3413c71f6aa597a82f63886602283",
+  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "jobs",
+  "instance": "python",
+  "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
+  "dependency_locks_sha256": {
+    "stl": "ff6ec1766380e7c9a07094f97c29eb6648f5e402cf9a09ebceb4a29490a2b405"
+  }
+}

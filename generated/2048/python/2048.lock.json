@@ -1,0 +1,24 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "2048.prompt",
+  "output": "2048.py",
+  "source_sha256": "54f4d4ea94fae26ef95f6ed92ac9e02679e356037b07290e9f486fd6b122a4bb",
+  "output_sha256": "54d26b941353a2af2c33425490227198a5fb0b7aff5a68021604405e88e016c4",
+  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.",
+    "graphics": "Tkinter"
+  },
+  "contract_tests_sha256": "24ff0c55b1af0f8662fe3973d2643e866f962d128683bf1dbee8cd6b50c5ed86",
+  "example_count": 12,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "2048",
+  "instance": "python",
+  "instance_sha256": "1930a6cffa6370420c1c184866a5fde6e64f028af2d4ef4da966e9dc47d65006"
+}

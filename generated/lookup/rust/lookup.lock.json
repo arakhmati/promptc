@@ -1,0 +1,23 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "lookup.prompt",
+  "output": "lookup.rs",
+  "source_sha256": "756fd06bba08e5569c6e4d2d9ae55776cb39d26c661d2c01deec030acbf4b4ba",
+  "output_sha256": "0af88a3e15c012bf02932d79e5ddfa937680528b037a6e4efdef4a8d3c3b5b9e",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results."
+  },
+  "contract_tests_sha256": "5a194d30b435cba62d5f3ee88d47482f3b6c5be971dd8c57e66e7a2b3f9be494",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "lookup",
+  "instance": "rust",
+  "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026"
+}

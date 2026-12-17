@@ -1,243 +1,553 @@
 # promptc
 
-Write a module's public interface and describe its behavior in English. Put small,
-executable examples next to the functions they illustrate. Keep the accepted
-implementation alongside the specification so a checkout works offline.
+Maintain a program as a `.prompt` file with a typed public API, English
+behavior and executable examples. The parser turns it into a JSON abstract
+syntax tree (AST). Write implementations by hand or ask a local model for
+source, then save specific implementations in Git alongside the prompt.
 
-**promptc** is a prototype compiler driver for `.prompt` files. It parses
-declarations and examples into JSON, supports explicit generation with a local
-LLM, and checks a candidate before accepting it. Each Python prompt maps to
-one Python module with the same stem. A model can introduce private helpers.
+A **project** groups related modules. An **instance** is one implementation
+of a project in a language or a mix of languages. The
+[similarity project](generated/similarity) has four instances. Three use a
+single language. The fourth runs a Python program against a C++ library
+through [configurable bindings](bindings/vectors.prompt).
 
-## Run the examples
+## Inspect the source
 
-Use Python 3.10 or later. The checked-in snapshots use only the standard library.
-Run these commands from the repository root.
-
-```sh
-python promptc.py test examples/quine_mccluskey/quine_mccluskey.prompt
-python examples/quine_mccluskey/quine_mccluskey.py 3 --ones 1 3 7 --dc 5 --details
-python promptc.py test examples/2048/2048.prompt
-python -m unittest -v test_promptc
-```
-
-For the Boolean function above, allowing row 5 fills the only missing odd row.
-The output is `C`, the least significant bit. To launch the existing graphical
-2048 example, run `python examples/2048/2048.py` on a desktop with Tkinter.
-Its example tests run without a display.
-
-| Example | Source | Parsed AST | Accepted Python | Checks |
-| --- | --- | --- | --- | --- |
-| Quine–McCluskey | [prompt](examples/quine_mccluskey/quine_mccluskey.prompt) | [JSON](examples/quine_mccluskey/quine_mccluskey.ast.json) | [module](examples/quine_mccluskey/quine_mccluskey.py) | 11 embedded examples and an independent enumeration of 7,171 cases |
-| 2048 | [prompt](examples/2048/2048.prompt) | [JSON](examples/2048/2048.ast.json) | [module](examples/2048/2048.py) | 12 embedded examples and a headless rules suite |
-| ECS | [prompt](examples/relay/ecs.prompt) | [JSON](examples/relay/ecs.ast.json) | [module](examples/relay/ecs.py) | 7 examples and 5 engine tests |
-| Relay | [prompt](examples/relay/relay.prompt) | [JSON](examples/relay/relay.ast.json) | [module](examples/relay/relay.py) | 12 examples and 3 game tests |
-
-## Relay and the entity-component system
-
-[Relay](examples/relay/relay.prompt) is a six-room puzzle built on a reusable
-[entity-component system](examples/relay/ecs.prompt). Start the game from the
-repository root with Python 3.10 or later.
+From the repository root, use Python 3.12 or newer. These commands work
+offline without native compilers or a model.
 
 ```sh
-python promptc.py verify examples/relay/relay.prompt
-python examples/relay/relay.py
+python promptc.py ast src/lookup.prompt
+python promptc.py check src/jobs.prompt
+python promptc.py check bindings/vectors.prompt
+python promptc.py verify src/similarity.prompt --instance accelerated
+python check_all.py --source-only
 ```
 
-The second command writes `relay.html` in the current directory and opens it.
-Use `python examples/relay/relay.py --export relay.html` to save a standalone
-copy for a phone or another machine. It plays offline.
+The last command checks the saved ASTs and source snapshots. A source
+snapshot records the exact files under review. Use `test` to exercise an
+implementation and `accept-authored` to record a tested revision.
 
-Move with the arrows, WASD or swipes. Amber follows the controls. Blue mirrors
-horizontal moves. Dock both at once. A wall lets one courier wait while the
-other moves. A courier on a green switch opens the gate for the next turn.
-Use **H** to see one optimal move, **Z** to undo and **R** to restart.
+## Explore the examples
 
-### From one prompt to two
+| Specification | AST | Python | Rust | C++ interface | C++ implementation | Cases |
+| --- | --- | --- | --- | --- | --- | ---: |
+| [Job scheduler](src/jobs.prompt) | [JSON](src/jobs.ast.json) | [jobs.py](generated/jobs/python/jobs.py) | [jobs.rs](generated/jobs/rust/jobs.rs) | [jobs.hpp](generated/jobs/cpp/jobs.hpp) | [jobs.cpp](generated/jobs/cpp/jobs.cpp) | 3 |
+| [Lookup](src/lookup.prompt) | [JSON](src/lookup.ast.json) | [lookup.py](generated/lookup/python/lookup.py) | [lookup.rs](generated/lookup/rust/lookup.rs) | [lookup.hpp](generated/lookup/cpp/lookup.hpp) | [lookup.cpp](generated/lookup/cpp/lookup.cpp) | 3 |
+| [Quine–McCluskey](src/quine_mccluskey.prompt) | [JSON](src/quine_mccluskey.ast.json) | [quine_mccluskey.py](generated/quine_mccluskey/python/quine_mccluskey.py) | [quine_mccluskey.rs](generated/quine_mccluskey/rust/quine_mccluskey.rs) | [quine_mccluskey.hpp](generated/quine_mccluskey/cpp/quine_mccluskey.hpp) | [quine_mccluskey.cpp](generated/quine_mccluskey/cpp/quine_mccluskey.cpp) | 11 |
+| [2048](src/2048.prompt) | [JSON](src/2048.ast.json) | [2048.py](generated/2048/python/2048.py) | [2048.rs](generated/2048/rust/2048.rs) | [2048.hpp](generated/2048/cpp/2048.hpp) | [2048.cpp](generated/2048/cpp/2048.cpp) | 12 |
+| [Entity-component system](src/ecs.prompt) | [JSON](src/ecs.ast.json) | [ecs.py](generated/relay/python/ecs.py) | [ecs.rs](generated/relay/rust/ecs.rs) | [ecs.hpp](generated/relay/cpp/ecs.hpp) | [ecs.cpp](generated/relay/cpp/ecs.cpp) | 7 |
+| [Relay](src/relay.prompt) | [JSON](src/relay.ast.json) | [relay.py](generated/relay/python/relay.py) | [relay.rs](generated/relay/rust/relay.rs) | [relay.hpp](generated/relay/cpp/relay.hpp) | [relay.cpp](generated/relay/cpp/relay.cpp) | 12 |
+| [Vector operations](src/vectors.prompt) | [JSON](src/vectors.ast.json) | [vectors.py](generated/similarity/python/vectors.py) | [vectors.rs](generated/similarity/rust/vectors.rs) | [vectors.hpp](generated/similarity/cpp/vectors.hpp) | [vectors.cpp](generated/similarity/cpp/vectors.cpp) | 6 |
+| [Squared distance](src/similarity.prompt) | [JSON](src/similarity.ast.json) | [similarity.py](generated/similarity/python/similarity.py) | [similarity.rs](generated/similarity/rust/similarity.rs) | [similarity.hpp](generated/similarity/cpp/similarity.hpp) | [similarity.cpp](generated/similarity/cpp/similarity.cpp) | 3 |
+| [Standard library and five collections](stl/stl.prompt) | [JSON](stl/stl.ast.json) | [stl.py](generated/stl/python/stl.py) | [stl.rs](generated/stl/rust/stl.rs) | [stl.hpp](generated/stl/cpp/stl.hpp) | Header only | 10 |
 
-An optional `Uses` line after the language names sibling modules. For example,
-the game starts with
+The 14 module prompts contain 67 examples per language. The
+[accelerated instance](generated/similarity/accelerated) uses the same six
+vector examples and three distance examples. The separate
+[binding prompt](bindings/vectors.prompt) describes the Python interface to
+the C++ library.
+
+## Write a prompt
+
+Indent sections by two spaces. Give each public declaration a name and
+specify its types. Describe the behavior in ordinary English. For example,
+the [scheduler](src/jobs.prompt) uses a queue for each priority to preserve
+the order of the two priority 2 jobs.
 
 ```text
-Language: Python
-Uses: ecs
+Uses: stl
 
-Struct Room:
-  rows: tuple of equal-length text rows, top to bottom
-  name: room title, default Practice
+Class Scheduler:
+  Fields:
+    pending: BinarySearchTree[integer, Queue[text]]
+
+Pure Function schedule:
+  Inputs:
+    jobs: List[Pair[integer, text]]
+  Returns: List[text]
+  Behavior:
+    Each pair gives a priority and a job name. Put the names in a fresh
+    scheduler with one queue per priority. Visit lower numbers first.
+    Within each priority, keep the order of arrival, including duplicates.
+    Return just the names and leave the input unchanged.
+  Examples:
+    Given:
+      jobs: [[2, "send email"], [1, "save"], [3, "archive"], [2, "print"]]
+    Expect:
+      result: ["save", "send email", "print", "archive"]
 ```
 
-This puts `"uses": ["ecs"]` in the [game AST](examples/relay/relay.ast.json).
-Each source still produces one module. The engine owns snapshots, component
-queries and scheduling. The game supplies Position, Drive and Intent components.
-The two steering systems plan against the same world. A later system resolves
-collisions, so neither courier gets to move first.
+### Classes and public names
 
-The Python module explores every reachable position using that same turn
-function. Reverse breadth-first search supplies par and a shortest hint even
-for positions reached after a mistake. The offline page walks the resulting
-table. Undo restores an earlier index. This works well for two couriers on a
-small board. More independent actors would increase the table size quickly.
+A `Class` can have just `Fields`, like `Scheduler`. Add `Behavior`, `Methods`
+and `Examples` as needed, in that order. For example, this library publishes
+a constant, a variable and a class with two methods.
 
-### Testing and pinning modules
+```text
+Module: library
+
+Constant LIMIT: integer = 5
+Variable count: integer = 0
+
+Class Counter:
+  Fields:
+    value: integer = 0
+  Behavior:
+    Start at zero and add each increment to the current value.
+  Methods:
+    add(amount: integer) -> none
+    Pure read() -> integer
+```
+
+- A field or function input can have a JSON default. Put a read-only
+  `Property` after the fields in `Fields` to declare a computed value, as in
+  [Solution.term_count](src/quine_mccluskey.prompt).
+- A `Function` declares named `Inputs`, a `Returns` type, `Behavior` and optional
+  `Examples`. Classes, functions and variants accept type parameters in
+  square brackets.
+- `Constant` requires an initial value. `Variable` declares writable module
+  state and can include an initial value.
+- Start a library with `Module: library`. Follow with any `Uses`, `Requires`
+  and `Exports` headers before the declarations. A program can start with
+  the headers or its first declaration.
+- `Uses` lists direct dependencies by module name, separated by commas.
+  The driver looks for sibling prompts. For `stl` it also checks the project's
+  [standard library](stl/stl.prompt) and then the bundled copy. Cycles fail.
+- Refer to an imported type as `ecs.Entity` or use its short name when
+  unambiguous. Local names take precedence. `Exports` makes selected imported
+  types public again. The standard library uses it to expose five classes.
+
+Implementations may add private helpers. Callers can use only the declared
+API and explicit re-exports. Staged Python libraries restrict ordinary
+module access, and the driver checks direct dependency references in all
+three languages. The [public API tests](test_public_api.py) cover attempts
+to access undeclared functions, methods and data. Dynamic access and
+complex native syntax can evade these checks.
+
+### Variants
+
+A `Variant` identifies which of several named cases a value represents.
+In the [lookup example](src/lookup.prompt), reading a zero is distinct
+from reading past the end of a list.
+
+```text
+Variant Lookup[Value]:
+  Found: Value
+  Missing: none
+
+Pure Function lookup:
+  Inputs:
+    values: List[integer]
+    index: integer
+  Returns: Lookup[integer]
+  Behavior:
+    Count positions from zero. Return Found with the value at that position.
+    Return Missing for any negative index or any index past the last value.
+  Examples:
+    Given:
+      values: [8, 0, 5]
+      index: 1
+    Expect:
+      result: {"Found": 0}
+
+    Given:
+      values: [8, 0, 5]
+      index: -1
+    Expect:
+      result: {"Missing": null}
+```
+
+A variant in JSON has exactly one case name as its key. A case of type `none`
+takes `null`. The [lookup AST](src/lookup.ast.json) stores the declarations
+under `variants`.
+
+```json
+{
+  "Lookup": {
+    "parameters": ["Value"],
+    "cases": {"Found": "Value", "Missing": "none"}
+  }
+}
+```
+
+The Python implementation uses a union of typed dictionaries. Rust uses
+an enum. C++ uses `std::variant` with `std::monostate` for the empty case.
+
+### Types and the AST
+
+| Type | Meaning |
+| --- | --- |
+| `integer`, `real`, `boolean`, `text` | Whole number, real number, truth value or string |
+| `none`, `Optional[T]` | No return value, or a value of type `T` that may be absent |
+| `List[T]`, `Tuple[T]`, `Iterator[T]` | List, homogeneous tuple or stream of elements |
+| `Pair[K, V]`, `Map[K, V]` | Two values in order, or a mapping from keys to values |
+| `Callable[A, B, R]`, `TypeOf[T]` | A function with result type last, or a type object |
+| `any`, `json`, `Random` | Unconstrained value, JSON data or a supplied random generator |
 
 ```sh
-python promptc.py test examples/relay/ecs.prompt
-python promptc.py test examples/relay/relay.prompt
-python promptc.py ast examples/relay/relay.prompt --function step
+python promptc.py ast src/jobs.prompt
+python promptc.py ast src/quine_mccluskey.prompt --function minimize
+python promptc.py type 'BinarySearchTree[integer, Queue[text]]'
 ```
 
-The ECS suite exercises branching histories, projection, simultaneous planning
-and the ten-entity simulation. An independent reference model checks all
-3,469 reachable pairs, their 13,876 directional transitions and shortest
-hints. The six rooms take 6, 7, 9, 8, 14 and 17 moves at par.
+The [scheduler AST](src/jobs.ast.json) records the field spelling and its
+nested structure in `type_refs`.
 
-List multiple modules with commas. Resolve each name to a sibling
-`<name>.prompt`. All commands except `ast` verify dependencies recursively.
-The driver rejects cycles and stages verified modules alongside a candidate.
-Generation provides the model with the dependency ASTs. Each module's
-lock pins the hashes of its direct dependencies' lock files. Changing a
-dependency invalidates downstream snapshots, even after the dependency
-itself has been accepted again.
+```json
+{
+  "name": "BinarySearchTree",
+  "arguments": [
+    {"name": "integer", "arguments": []},
+    {"name": "Queue", "arguments": [{"name": "text", "arguments": []}]}
+  ]
+}
+```
 
-After editing the engine and its implementation, review and accept the
-engine first, then recheck the game against the new engine.
+`ast` parses the grammar. `check` resolves imports, checks names and generic
+arity, then validates defaults, example arguments and expected values.
+`type` shows conventional spellings such as `list[int]`, `Vec<i64>` and
+`std::vector<std::int64_t>`. Implementations choose their internal storage
+and ownership. Abstract type parameters stay unconstrained until specialized.
+
+### Examples and purity
+
+Use one-line JSON for example values. Supply inputs by name. For a single
+class argument, you can write its fields directly under `Given`. Check
+`result` for the whole value or use paths like `board.cells` to select fields,
+properties and dictionary keys. Tuples use JSON arrays. A `Random` example
+can use `{"seed": 7}` or `{"choices": [1], "draws": [0.9]}`. Scripts give the
+same choice indices and draws across languages whose seeded generators differ.
+
+For a class, name the concrete type and call methods on one fresh instance.
+Each call has a corresponding result, including `null` for a void method.
+
+```text
+  Examples:
+    Given:
+      type: "Queue[text]"
+      calls: [["enqueue","Ada"], ["enqueue","Max"], ["dequeue"], ["front"], ["size"]]
+    Expect:
+      results: [null, null, "Ada", "Max", 1]
+```
+
+`Pure Function` promises deterministic results from its arguments. Pure code
+and its helpers can change local scratch data. They must preserve arguments
+and avoid mutable globals, user input and output, files, UI, network, clocks
+and external randomness. A `Pure` method also preserves its receiver. In 2048,
+`slide` is pure while `spawn` advances the caller's random generator.
+
+The AST records `"pure": true` for every target. Python checks common effects
+and directly named local helpers, and guards console streams during pure
+examples. These diagnostics can miss violations or flag valid code. Passing
+examples cannot prove purity.
+
+## Use the standard library
+
+Add `Uses: stl` to your prompt. Each collection has its own source and two
+shared examples. All start empty, expose `size()` and return an `items()`
+snapshot. Empty removals and missing lookups return an optional value.
+
+| Class | Other methods |
+| --- | --- |
+| [LinkedList[Element]](stl/linked_list.prompt) | `push_front`, `pop_front`, `front` |
+| [Stack[Element]](stl/stack.prompt) | `push`, `pop`, `top` |
+| [Queue[Element]](stl/queue.prompt) | `enqueue`, `dequeue`, `front` |
+| [Deque[Element]](stl/deque.prompt) | `push_front`, `push_back`, `pop_front`, `pop_back`, `front`, `back` |
+| [BinarySearchTree[Key, Value]](stl/binary_search_tree.prompt) | `insert`, `get`, `remove` |
+
+The stack lists the top first. The unbalanced tree requires totally ordered
+keys, visits them in ascending order and replaces duplicate keys' values.
+Sorted insertion can make lookup linear. Native reads may clone or copy
+elements. Python returns references. The scheduler removes, updates and
+reinserts each queue to keep behavior consistent.
+
+## Projects and instances
+
+The nearest [promptc.toml](promptc.toml) above a source file names the
+projects and lists their modules. Each module belongs to one project.
+The distance program shares a project with its vector library.
+
+```toml
+[workspace]
+default = "python"
+
+[projects.similarity]
+modules = ["vectors", "similarity"]
+```
+
+Every `generated/<project>/<instance>/` directory has its own
+`instance.toml`, sources and locks. The instance name identifies a set of
+choices. The `target` in its configuration selects the host language.
+
+| Similarity instance | Settings | Source files |
+| --- | --- | --- |
+| Python | [instance.toml](generated/similarity/python/instance.toml) | [similarity.py](generated/similarity/python/similarity.py), [vectors.py](generated/similarity/python/vectors.py) |
+| Rust | [instance.toml](generated/similarity/rust/instance.toml) | [similarity.rs](generated/similarity/rust/similarity.rs), [vectors.rs](generated/similarity/rust/vectors.rs) |
+| C++ | [instance.toml](generated/similarity/cpp/instance.toml) | [similarity.hpp](generated/similarity/cpp/similarity.hpp), [similarity.cpp](generated/similarity/cpp/similarity.cpp), [vectors.hpp](generated/similarity/cpp/vectors.hpp), [vectors.cpp](generated/similarity/cpp/vectors.cpp) |
+| Accelerated | [instance.toml](generated/similarity/accelerated/instance.toml) | [similarity.py](generated/similarity/accelerated/similarity.py), [vectors.hpp](generated/similarity/accelerated/vectors.hpp), [vectors.cpp](generated/similarity/accelerated/vectors.cpp), [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp) |
+
+The driver discovers instances by their `instance.toml` files. Use
+`--instance accelerated` to select one by name. In this workspace
+`--instance all` includes mixed instances and `--target all` selects the
+single-language instances. Omitting both selects the workspace default.
+
+In Python and Rust, a module prompt maps to a single file per instance.
+In C++, the same prompt maps to a public `.hpp` and an implementation
+`.cpp` under one lock.
+The [C++ collections](generated/stl/cpp/instance.toml) set
+`layout = "header-only"` so their template definitions are available to
+callers. Collection modules live under `_stl/` to avoid shadowing Python's
+`queue` module. Local build outputs go to `build/<project>/<instance>/`.
+
+Python's version is a minimum for the active interpreter. The driver passes
+the Rust edition and C++ standard to their compilers. Target guidance goes
+into the model request. `Requires` names capabilities such as graphics or
+keyboard input. If an instance lists capabilities, they must cover every
+requirement. Settings named after a requirement tell the model how to
+implement it, as in the [2048 Python instance](generated/2048/python/instance.toml).
+
+## Configure Python bindings
+
+The [accelerated instance](generated/similarity/accelerated/instance.toml)
+selects a Python host and identifies the C++ dependency, binding backend
+and binding prompt. The prompt path is relative to the workspace root.
+
+```toml
+[instance]
+target = "python"
+
+[targets.python]
+version = "3.12"
+guidance = "Use dataclasses, type annotations and the standard library."
+
+[targets.cpp]
+standard = "c++23"
+layout = "split"
+guidance = "Prefer RAII, value semantics and standard library containers."
+
+[bindings.vectors]
+target = "cpp"
+via = "pybind11"
+prompt = "bindings/vectors.prompt"
+```
+
+The [binding prompt](bindings/vectors.prompt) specifies what Python callers
+see and how calls cross the language boundary. The
+[binding AST](bindings/vectors.ast.json) records those choices separately
+from the [vector API](src/vectors.ast.json).
+
+```text
+Binding vectors:
+  Description: Add integer vectors or compute their dot product.
+  Functions:
+    dot
+    add
+  Arguments: named
+  Release GIL: dot, add
+```
+
+- List the source names under `Functions`, `Classes` or `Constants`. Omitted
+  declarations stay hidden. Every selection must be public in the
+  [library prompt](src/vectors.prompt). A function entry such as
+  `dot as product` exposes the function as `vectors.product` in Python.
+  Update calls to `vectors.dot` in the Python host if you rename it.
+- `Arguments: named` is the default. It allows positional and keyword calls.
+  `Arguments: positional` allows only positional function arguments.
+- `Release GIL` lists source function names, even for renamed functions.
+  The wrapper releases Python's global interpreter lock during these
+  native calls. Omit the line to keep the lock.
+- `Description` supplies the Python module's docstring.
 
 ```sh
-python promptc.py accept-authored examples/relay/ecs.prompt
-python promptc.py accept-authored examples/relay/relay.prompt
-python promptc.py verify examples/relay/relay.prompt
+python promptc.py ast bindings/vectors.prompt
+python promptc.py check bindings/vectors.prompt
 ```
+
+The pybind11 backend handles ordinary functions, constants and simple
+classes with public fields. Supported values include scalars, lists,
+homogeneous tuples, pairs, maps and optionals. Containers cross the boundary
+by value, and both list and homogeneous tuple results become Python lists.
+Large arrays may require a different adapter to avoid copies. The backend
+does not bind variants, generic declarations, methods, properties, defaults,
+mutable variables or re-exports.
+
+## Save a source snapshot
+
+To record a revision without invoking a model, running examples or
+compiling, edit the implementation and use `snapshot`. Update dependencies
+before their callers. In the accelerated instance, snapshot the vectors
+library first and the Python host second.
+
+```sh
+python promptc.py snapshot src/vectors.prompt --instance accelerated
+python promptc.py snapshot src/similarity.prompt --instance accelerated
+python promptc.py verify src/similarity.prompt --instance accelerated
+```
+
+The second command renders [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp)
+from the binding prompt and the public library API, then updates the
+[host lock](generated/similarity/accelerated/similarity.lock.json).
+A change to the C++ header or implementation affects the
+[library lock](generated/similarity/accelerated/vectors.lock.json) and
+therefore the host. Editing only the binding prompt requires refreshing
+the host snapshot.
+
+Commit the prompts, adapters, tests, assets, driver, workspace index and
+instance settings. Include each implementation, wrapper and adjacent lock
+in Git. Refresh the AST review copies whenever a prompt changes.
+
+```sh
+python promptc.py ast src/jobs.prompt > src/jobs.ast.json
+python promptc.py ast bindings/vectors.prompt > bindings/vectors.ast.json
+python check_all.py --source-only
+```
+
+Locks pin the prompt, instance settings, source files, driver, tests, assets
+and direct dependency locks. Verification detects drift even when the
+source files still have the same names. Each instance updates independently.
+A failure on one leaves earlier snapshots in place.
+
+## Test, build and regenerate
+
+| Command | Purpose |
+| --- | --- |
+| `verify` | Check source, interface and lock contents offline. |
+| `snapshot` | Check existing source and update its lock without compiling or running tests. |
+| `test` | Exercise the implementation without replacing its lock. |
+| `accept-authored` | Test an existing implementation and write its lock. |
+| `build` | Verify, stage dependencies and assets, and build the selected instance. |
+| `regenerate` | Ask a local Ollama model for source or replay a saved response. Test the candidate before replacing the source and lock. |
+
+For all three languages, use Python 3.12+, a Rust compiler supporting
+edition 2024 and a C++ compiler supporting C++23. Set `RUSTC` or `CXX` to
+override compiler paths. For Python alone, use `--instance python` and omit
+the native commands.
+
+```sh
+python promptc.py build src/jobs.prompt --target all
+python build/jobs/python/jobs.py 2 "send email" 1 save 3 archive 2 print
+build/jobs/rust/jobs 2 "send email" 1 save 3 archive 2 print
+build/jobs/cpp/jobs 2 "send email" 1 save 3 archive 2 print
+```
+
+The expected output is `save`, `send email`, `print` and `archive` on
+separate lines. Windows executables have the suffix `.exe`.
+
+### Run the mixed instance
+
+For Python/C++ builds on Linux or macOS, install the active interpreter's
+development headers and pybind11. The extension build path does not cover
+Windows. Single-language builds work without pybind11.
+
+```sh
+python -m pip install pybind11==3.1.0
+python promptc.py test src/similarity.prompt --instance accelerated
+python promptc.py build src/similarity.prompt --instance accelerated
+python build/similarity/accelerated/similarity.py 1,2 4,6
+```
+
+The expected result is `25`. The build links the wrapper and C++
+implementation into a local Python extension. With all toolchains installed,
+`python check_all.py` runs the driver tests, examples and mixed-language
+checks and compares the three Relay exports byte for byte.
+
+### Generate or replay a candidate
+
+```sh
+python promptc.py test src/jobs.prompt --instance rust
+python promptc.py accept-authored src/jobs.prompt --instance rust
+python promptc.py regenerate src/jobs.prompt --instance rust --model MODEL
+python promptc.py regenerate src/jobs.prompt --instance cpp --fixture response.json
+```
+
+Replace `MODEL` with an installed model name. A fixture supplies the model's
+response for one instance. For split C++ use a JSON object with string keys
+`hpp` and `cpp`, each containing the complete text of the corresponding
+file. Single-file implementations use raw source.
+
+Generation includes the AST, direct dependency interfaces, selected settings
+and relevant native test clients. Tests execute candidate code under your
+account. Use trusted inputs and one writer at a time.
+
+Python runs embedded examples directly. Optional `name.rules.py` or
+`rules.py` scripts receive the staged path. Native examples need an adapter
+such as [jobs.native.py](src/jobs.native.py) or the
+[shared collection runner](stl/collections.native.py). It receives the
+executable path and language as arguments and the AST on standard input.
+Libraries can supply `name_test.rs` and `name_test.cpp` clients.
+
+### Try an unregistered language
+
+```sh
+python promptc.py build src/vectors.prompt --target zig --model MODEL
+```
+
+An explicit model or fixture produces an unverified source draft in
+`build/drafts/zig/vectors.zig`. The driver leaves existing snapshots alone.
+Compiling and testing that language requires adding a backend.
+
+### Migrate earlier projects
+
+Replace `Struct` or `Type` with `Class` and put fields and properties under
+`Fields`. Move each target or mixed profile into its own `instance.toml`
+and select it with `--instance`. Older standalone prompts with a `Language`
+header still use adjacent outputs and bypass the workspace type checks.
+
+## Play the games
+
+### Relay
+
+```sh
+python promptc.py build src/relay.prompt
+python build/relay/python/relay.py
+```
+
+The game writes `relay.html` and opens it in a browser. To save a standalone
+offline copy, run `python build/relay/python/relay.py --export relay.html`.
+Native builds accept the same flag. Rust embeds the template. Keep
+`relay.template.html` beside the C++ executable.
+
+Move with arrows, WASD or swipes. Amber follows your controls. Blue mirrors
+horizontal moves. Dock both couriers at once. Use walls to let one wait.
+A green switch opens the gate for the next turn. Press **H** for an optimal
+move, **Z** to undo and **R** to restart.
+
+Both couriers plan against the same ECS snapshot before collisions resolve.
+Reverse breadth-first search supplies hints. A reference model checks 3,469
+reachable states and 13,876 transitions. The six room pars are 6, 7, 9, 8,
+14 and 17 moves.
 
 The engine adapts [arakhmati/ecs](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/ecs/ecs.py)
 and its [movement test](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/unit_tests/test_ecs.py).
 The [movement system](https://github.com/arakhmati/rogue/blob/154fb6d3905339cb35b76ef98efd4672a36f8fdd/rogue/systems/movement_system.py)
-illustrates why a position and velocity query must include actors with
-other components too. The new version explicitly orders priorities, preserves
-registration order and collects all actions in a group before applying them.
-It uses a shallow copy of the entity index per edit and shares unchanged
-read-only rows. Components are immutable values supplied by the game.
+illustrates why component queries must include matching entities with extra
+components.
 
-## Write a specification
-
-A complete small program can fit in a single file such as `total.prompt`.
-
-```text
-Language: Python
-
-Struct Summary:
-  count: integer
-  total: integer
-
-Function summarize:
-  Inputs:
-    values: tuple of integers
-  Returns: Summary
-  Behavior:
-    Return the number of values and their sum.
-  Examples:
-    Given:
-      values: []
-    Expect:
-      count: 0
-      total: 0
-
-    Given:
-      values: [2, -1, 5]
-    Expect:
-      total: 6
-```
-
-The second example only cares about the total. Both examples are part of the
-function's syntax tree. To see a real function and its examples, run
+### 2048
 
 ```sh
-python promptc.py ast examples/quine_mccluskey/quine_mccluskey.prompt --function minimize
+python promptc.py build src/2048.prompt
+python build/2048/python/2048.py
 ```
 
-For example, the first element of `functions.minimize.examples` is
+Play on a desktop with Tkinter. Move with arrows or WASD. Restart at any
+time or continue after reaching 2048. Rust and C++ builds launch the
+[shared Tk display](src/2048_ui.py) through Python. Each native engine owns
+the board, score, random placement and moves. Use its `--play` mode to send
+commands on standard input and receive JSON frames without a display.
 
-```json
-{
-  "given": {"width": 3, "ones": [1, 3, 7], "dont_cares": [5]},
-  "expect": {"expression": "C"}
-}
-```
-
-### Reading the grammar
-
-- Use two spaces per level. Start with `Language`, optionally list
-  modules with `Uses`, then declare structs and
-  functions. The parser keeps field types, return descriptions and English
-  behavior as strings. The Python target is implemented. Rust declarations can
-  be inspected with `ast` only.
-- `Examples` is optional. Each example has a `Given` and an `Expect`. Values use
-  one-line JSON, including quoted strings, arrays, objects, booleans and null.
-  Expectations compare data directly. There is no expression evaluation.
-- Supply input arguments by name. For a single struct input, write its fields
-  directly or nest them under the argument name. The runner builds nested
-  records from JSON objects and leaves omitted fields to constructor defaults.
-  Inputs described as tuples or immutable grids use tuples for their arrays.
-- Use `result` for a whole return value, or check selected attributes, properties
-  or dictionary keys with paths such as `board.cells`. Tuples compare as arrays.
-  A successful example says nothing about unspecified fields or untested inputs.
-- A `random generator` accepts `{"seed": 7}` or a script such as
-  `{"choices": [1], "draws": [0.9]}`. Each choice is a zero-based index into the
-  sequence given to `choice`. Each draw is a value returned by `random`.
-  The runner checks that all scripted calls are consumed exactly.
-
-## Workflow
-
-| Command | Behavior |
-| --- | --- |
-| `ast` | Parse the source and print JSON. Add `--function NAME` to focus on one declaration. |
-| `test` | Check the current Python interface, run embedded examples, then run an optional external suite. No lock is needed. |
-| `verify` or `build` | Compare source, output, compiler and test hashes with the accepted lock and check the interface. These operations run offline without executing the program. |
-| `regenerate` | Produce a candidate using a local model or a saved response. Run the example and external checks before replacing the implementation and lock. |
-| `accept-authored` | Bootstrap a Codex-authored module from its existing Python file after running the same checks. |
-
-Each command accepts a prompt path. It is optional when the current directory
-has a single prompt. For external tests the driver looks for `<stem>.rules.py`
-beside the source and falls back to `rules.py`. It passes the candidate's path
-as the first script argument. Example checks work independently of those files.
-
-### Regenerate explicitly
-
-Start Ollama locally and replace MODEL with an installed model name, or supply
-a saved raw Python response. No model is required to inspect or test the examples.
+## Minimize a Boolean function
 
 ```sh
-python promptc.py regenerate total.prompt --model MODEL
-python promptc.py regenerate total.prompt --fixture response.py
+python promptc.py build src/quine_mccluskey.prompt
+python build/quine_mccluskey/python/quine_mccluskey.py 3 --ones 1 3 7 --dc 5 --details
 ```
 
-Generation sends the parsed tree to the local Ollama generate endpoint.
-Candidate tests run Python in a subprocess under your account. The subprocess
-does not sandbox untrusted code. Use trusted inputs and one writer at a time.
-
-### Keep an accepted compilation in Git
-
-Commit the prompt, corresponding Python module and lock together. Also retain
-the driver and any external tests because their bytes are part of the snapshot.
-The included `.gitattributes` keeps line endings consistent. The model may
-produce different code on a future generation. Checkout restores the chosen bytes.
-If interrupted between the two file replacements, `verify` detects a mismatch.
-
-The adjacent `.ast.json` files are exported examples for reading and review.
-Refresh one after editing its prompt with the following command in a UTF-8 shell.
-
-```sh
-python promptc.py ast examples/quine_mccluskey/quine_mccluskey.prompt > examples/quine_mccluskey/quine_mccluskey.ast.json
-```
-
-The shipped snapshots were authored by Codex and accepted offline.
-The language checks the structure of declarations. The LLM interprets behavior,
-so examples and independent tests matter.
-
-## Boolean minimization
-
-The solver orders covers by term count, total literals and then the sorted mask
-tuple. It finds useful primes by tabulation and uses a memoized exact search
-for the residual chart. The search may grow exponentially on large functions.
-See E. J. McCluskey Jr., [Minimization of Boolean Functions](https://fab.cba.mit.edu/classes/862.22/notes/computation/McCluskey-1956.pdf)
-(1956) for the algorithm and the first two criteria.
+Allowing row 5 completes the odd rows. The answer is `C`, the least
+significant bit. The exact search minimizes term count, then literal count,
+then the sorted mask tuple. The reference suite covers 7,171 cases. Search
+can grow exponentially. Native minterm numbers are unsigned
+64-bit integers. See E. J. McCluskey Jr.,
+[Minimization of Boolean Functions](https://fab.cba.mit.edu/classes/862.22/notes/computation/McCluskey-1956.pdf)
+(1956) for the method and the first two criteria.

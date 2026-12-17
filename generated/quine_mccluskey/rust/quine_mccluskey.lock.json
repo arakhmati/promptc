@@ -1,0 +1,26 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "quine_mccluskey.prompt",
+  "output": "quine_mccluskey.rs",
+  "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
+  "output_sha256": "bce45b120e3cbfb894047271004c76b1e5dc49d094bf8e51a8948e9594b4eb0f",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results."
+  },
+  "contract_tests_sha256": "529efce1cf40ae6fb893e5e2a6af8e383edb2478692d296f0ba6a83b2d699425",
+  "example_count": 11,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "quine_mccluskey",
+  "instance": "rust",
+  "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
+  "support_sha256": {
+    "quine_mccluskey.rules.py": "7632ec1bf1fcc190ff65c66e6971a0aa5322c2dc19faffbe30d8db6027371f05"
+  }
+}

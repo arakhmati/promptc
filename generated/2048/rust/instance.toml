@@ -1,0 +1,8 @@
+[instance]
+target = "rust"
+
+[targets.rust]
+edition = "2024"
+guidance = "Prefer safe Rust, borrowing inputs and owning results."
+capabilities = ["graphics", "keyboard"]
+graphics = "Tkinter"

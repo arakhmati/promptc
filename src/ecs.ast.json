@@ -1,0 +1,535 @@
+{
+  "classes": {
+    "Entity": {
+      "parameters": [],
+      "fields": {
+        "unique_id": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "EntityComponentDatabase": {
+      "parameters": [],
+      "fields": {
+        "next_id": "integer",
+        "entities": "Map[Entity, Map[TypeOf[any], any]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "AddedEntity": {
+      "parameters": [],
+      "fields": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "Systems": {
+      "parameters": [],
+      "fields": {
+        "groups": "Tuple[Pair[integer, Tuple[any]]]"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    }
+  },
+  "variants": {},
+  "functions": {
+    "create_ecdb": {
+      "inputs": {},
+      "returns": "EntityComponentDatabase",
+      "behavior": "Start an empty world. Each edit returns a new snapshot. Older snapshots\nstay playable, so games can undo a move or try several futures.\nProvide a live entity count. Share unchanged rows across snapshots.\nEntity handles are immutable and compare by ID. Games supply immutable\ncomponents of their own choosing, such as position, velocity or health.",
+      "examples": [
+        {
+          "given": {},
+          "expect": {
+            "next_id": 0
+          }
+        }
+      ],
+      "pure": true
+    },
+    "add_entity": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "components": "Optional[List[any]]"
+      },
+      "returns": "AddedEntity",
+      "behavior": "Assign the next ID and advance it by one. Keep one component of each\nconcrete type. Later values of a type replace earlier ones.\nReturn the new world and the entity together as a named pair.",
+      "examples": [
+        {
+          "given": {
+            "ecdb": {},
+            "components": [
+              "courier",
+              3
+            ]
+          },
+          "expect": {
+            "entity.unique_id": 0,
+            "ecdb.next_id": 1
+          }
+        },
+        {
+          "given": {
+            "ecdb": {
+              "next_id": 7
+            },
+            "components": []
+          },
+          "expect": {
+            "entity.unique_id": 7,
+            "ecdb.next_id": 8
+          }
+        }
+      ]
+    },
+    "remove_entity": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity"
+      },
+      "returns": "EntityComponentDatabase",
+      "behavior": "Retire the entity and all its components. Leave the next ID alone.",
+      "examples": [],
+      "pure": true
+    },
+    "add_component": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity",
+        "component": "any"
+      },
+      "returns": "EntityComponentDatabase",
+      "behavior": "Give the entity this component. Replacing a value keeps its place in the row.",
+      "examples": [],
+      "pure": true
+    },
+    "get_component": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity",
+        "component_type": "TypeOf[any]"
+      },
+      "returns": "Optional[any]",
+      "behavior": "Look up the given type on the entity. Return no value if either is absent.",
+      "examples": [],
+      "pure": true
+    },
+    "remove_component": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "entity": "Entity",
+        "component_type": "TypeOf[any]"
+      },
+      "returns": "EntityComponentDatabase",
+      "behavior": "Drop that type from the row. An entity can live on without any components.",
+      "examples": [],
+      "pure": true
+    },
+    "query": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "component_types": "Optional[List[TypeOf[any]]]",
+        "filter_function": "Optional[Callable[Map[TypeOf[any], any], boolean]]"
+      },
+      "returns": "Iterator[Pair[Entity, Tuple[any]]]",
+      "behavior": "Visit live entities in creation order. Require every requested type and\nreturn the values in request order. Extra components are fine. For example,\na courier with position, velocity and cargo can still move. A stationary\nbeacon with only a position does not match a position and velocity query.\nAn empty request matches everyone and returns empty tuples. Omitting\nthe request returns all values in insertion order. When a predicate is\nsupplied, give it the full read-only row and keep only matches.",
+      "examples": []
+    },
+    "create_systems": {
+      "inputs": {},
+      "returns": "Systems",
+      "behavior": "Create an empty immutable schedule.",
+      "examples": [
+        {
+          "given": {},
+          "expect": {
+            "groups": []
+          }
+        }
+      ],
+      "pure": true
+    },
+    "add_system": {
+      "inputs": {
+        "systems": "Systems",
+        "system": "any",
+        "priority": "integer"
+      },
+      "returns": "Systems",
+      "behavior": "Register the system in a new schedule. Keep priority groups in ascending\norder and systems within each group in registration order. Registering\nthe same system again at the same priority has no effect.",
+      "examples": [
+        {
+          "given": {
+            "systems": {
+              "groups": [
+                [
+                  20,
+                  [
+                    "move"
+                  ]
+                ]
+              ]
+            },
+            "system": "plan",
+            "priority": 10
+          },
+          "expect": {
+            "groups": [
+              [
+                10,
+                [
+                  "plan"
+                ]
+              ],
+              [
+                20,
+                [
+                  "move"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "systems": {
+              "groups": [
+                [
+                  10,
+                  [
+                    "courier"
+                  ]
+                ]
+              ]
+            },
+            "system": "echo",
+            "priority": 10
+          },
+          "expect": {
+            "groups": [
+              [
+                10,
+                [
+                  "courier",
+                  "echo"
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "systems": {
+              "groups": [
+                [
+                  10,
+                  [
+                    "courier",
+                    "echo"
+                  ]
+                ]
+              ]
+            },
+            "system": "courier",
+            "priority": 10
+          },
+          "expect": {
+            "groups": [
+              [
+                10,
+                [
+                  "courier",
+                  "echo"
+                ]
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "get_systems_by_priority": {
+      "inputs": {
+        "systems": "Systems"
+      },
+      "returns": "Iterator[Tuple[any]]",
+      "behavior": "Yield one group at a time in execution order, leaving out the priority numbers.",
+      "examples": []
+    },
+    "process_systems": {
+      "inputs": {
+        "ecdb": "EntityComponentDatabase",
+        "systems": "Systems",
+        "process_system": "Callable[EntityComponentDatabase, any, Iterator[any]]",
+        "process_action": "Callable[EntityComponentDatabase, any, EntityComponentDatabase]"
+      },
+      "returns": "EntityComponentDatabase",
+      "behavior": "Run one tick. All systems at a given priority observe the same snapshot.\nCollect all their actions before applying any. Apply them in the order\ncollected, passing each new world to the next action. The next priority\nsees the resulting world. For example, two travelers can both plan moves\nfrom the same positions before a later system resolves collisions.\nPass the world and system to process_system and the world and action\nto process_action. Return the final world.",
+      "examples": []
+    }
+  },
+  "module": "library",
+  "notes": {
+    "Entity": {
+      "unique_id": "Identifies the entity within a world."
+    },
+    "EntityComponentDatabase": {
+      "entities": "Read-only rows keyed by component type."
+    },
+    "Systems": {
+      "groups": "Each priority has its own group of systems."
+    },
+    "add_entity": {
+      "components": "Omit to start with an empty row."
+    },
+    "add_component": {
+      "component": "An immutable component."
+    },
+    "add_system": {
+      "system": "A game-defined system.",
+      "priority": "Lower numbers run earlier."
+    },
+    "process_systems": {
+      "process_system": "Plan actions for one system.",
+      "process_action": "Apply one action."
+    }
+  },
+  "defaults": {
+    "EntityComponentDatabase": {
+      "next_id": 0,
+      "entities": {}
+    },
+    "Systems": {
+      "groups": []
+    },
+    "add_entity": {
+      "components": null
+    },
+    "query": {
+      "component_types": null,
+      "filter_function": null
+    }
+  },
+  "type_refs": {
+    "Map[Entity, Map[TypeOf[any], any]]": {
+      "name": "Map",
+      "arguments": [
+        {
+          "name": "Entity",
+          "arguments": []
+        },
+        {
+          "name": "Map",
+          "arguments": [
+            {
+              "name": "TypeOf",
+              "arguments": [
+                {
+                  "name": "any",
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "name": "any",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "Tuple[Pair[integer, Tuple[any]]]": {
+      "name": "Tuple",
+      "arguments": [
+        {
+          "name": "Pair",
+          "arguments": [
+            {
+              "name": "integer",
+              "arguments": []
+            },
+            {
+              "name": "Tuple",
+              "arguments": [
+                {
+                  "name": "any",
+                  "arguments": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Optional[List[any]]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "List",
+          "arguments": [
+            {
+              "name": "any",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "TypeOf[any]": {
+      "name": "TypeOf",
+      "arguments": [
+        {
+          "name": "any",
+          "arguments": []
+        }
+      ]
+    },
+    "Optional[any]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "any",
+          "arguments": []
+        }
+      ]
+    },
+    "Optional[List[TypeOf[any]]]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "List",
+          "arguments": [
+            {
+              "name": "TypeOf",
+              "arguments": [
+                {
+                  "name": "any",
+                  "arguments": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Optional[Callable[Map[TypeOf[any], any], boolean]]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Callable",
+          "arguments": [
+            {
+              "name": "Map",
+              "arguments": [
+                {
+                  "name": "TypeOf",
+                  "arguments": [
+                    {
+                      "name": "any",
+                      "arguments": []
+                    }
+                  ]
+                },
+                {
+                  "name": "any",
+                  "arguments": []
+                }
+              ]
+            },
+            {
+              "name": "boolean",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "Iterator[Pair[Entity, Tuple[any]]]": {
+      "name": "Iterator",
+      "arguments": [
+        {
+          "name": "Pair",
+          "arguments": [
+            {
+              "name": "Entity",
+              "arguments": []
+            },
+            {
+              "name": "Tuple",
+              "arguments": [
+                {
+                  "name": "any",
+                  "arguments": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Iterator[Tuple[any]]": {
+      "name": "Iterator",
+      "arguments": [
+        {
+          "name": "Tuple",
+          "arguments": [
+            {
+              "name": "any",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "Callable[EntityComponentDatabase, any, Iterator[any]]": {
+      "name": "Callable",
+      "arguments": [
+        {
+          "name": "EntityComponentDatabase",
+          "arguments": []
+        },
+        {
+          "name": "any",
+          "arguments": []
+        },
+        {
+          "name": "Iterator",
+          "arguments": [
+            {
+              "name": "any",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "Callable[EntityComponentDatabase, any, EntityComponentDatabase]": {
+      "name": "Callable",
+      "arguments": [
+        {
+          "name": "EntityComponentDatabase",
+          "arguments": []
+        },
+        {
+          "name": "any",
+          "arguments": []
+        },
+        {
+          "name": "EntityComponentDatabase",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "uses": [
+    "linked_list",
+    "stack",
+    "deque",
+    "queue",
+    "binary_search_tree"
+  ],
+  "exports": [
+    "LinkedList",
+    "Stack",
+    "Deque",
+    "Queue",
+    "BinarySearchTree"
+  ]
+}

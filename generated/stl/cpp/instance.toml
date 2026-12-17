@@ -1,0 +1,7 @@
+[instance]
+target = "cpp"
+
+[targets.cpp]
+standard = "c++23"
+layout = "header-only"
+guidance = "Prefer RAII, value semantics and standard library containers."

@@ -1,0 +1,38 @@
+Variant Lookup[Value]:
+  Found: Value
+  Missing: none
+
+Pure Function lookup:
+  Inputs:
+    values: List[integer]
+    index: integer
+  Returns: Lookup[integer]
+  Behavior:
+    Count positions from zero. Return Found with the value at that position.
+    Return Missing for any negative index or any index past the last value.
+  Examples:
+    Given:
+      values: [8, 0, 5]
+      index: 1
+    Expect:
+      result: {"Found": 0}
+
+    Given:
+      values: [8, 0, 5]
+      index: -1
+    Expect:
+      result: {"Missing": null}
+
+    Given:
+      values: [8, 0, 5]
+      index: 3
+    Expect:
+      result: {"Missing": null}
+
+Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Read a comma-separated list of integers and an index as two command-line
+    arguments. An empty string represents an empty list. Print the lookup
+    result as one line of JSON with the case name as its only key.

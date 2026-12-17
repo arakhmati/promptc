@@ -1,0 +1,33 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "relay.prompt",
+  "output": "relay.cpp",
+  "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
+  "output_sha256": "2cde31619e36067a61f59b9ffeda9e34be5e6807b2cb13d84c20501071b27d4c",
+  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "70c7149b8a764c6d9863ec93332d0936a40754ceb540c373b33f551c6712305d",
+  "example_count": 12,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "relay",
+  "instance": "cpp",
+  "instance_sha256": "85244ea9706d526c8e3d2cc9d2bd2e193fe4692bda8021b33e772131cd8b7abf",
+  "header": "relay.hpp",
+  "header_sha256": "30f7ca7a698f85e0988dfc9ed047d43371de0838734876b0ad21fe583eec9dca",
+  "support_sha256": {
+    "relay.rules.py": "6d22e909ebd4f5e558483efb5b8e45b0f53a56be9bf0730dee066438840af837",
+    "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
+  },
+  "dependency_locks_sha256": {
+    "ecs": "b8ed96063fbe5cf03dbb9c0af310f4eb34e61a9252141f637fc2835b9525bf2c"
+  }
+}

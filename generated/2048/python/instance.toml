@@ -1,0 +1,8 @@
+[instance]
+target = "python"
+
+[targets.python]
+version = "3.12"
+guidance = "Use dataclasses, type annotations and the standard library."
+capabilities = ["graphics", "keyboard"]
+graphics = "Tkinter"

@@ -1,0 +1,28 @@
+Module: library
+
+Class Deque[Element]:
+  Behavior:
+    Start empty. Push, pop or peek at either end in constant time on average.
+    Popping removes the indicated element. Both peeks and pops return nothing
+    on an empty deque. Return items from front to back.
+  Methods:
+    push_front(value: Element) -> none
+    push_back(value: Element) -> none
+    pop_front() -> Optional[Element]
+    pop_back() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure back() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Deque[text]"
+      calls: [["push_back","B"], ["push_front","A"], ["push_back","C"], ["items"], ["pop_back"], ["pop_front"], ["front"], ["back"]]
+    Expect:
+      results: [null, null, null, ["A","B","C"], "C", "A", "B", "B"]
+
+    Given:
+      type: "Deque[integer]"
+      calls: [["push_front",9], ["pop_back"], ["size"], ["pop_front"], ["back"]]
+    Expect:
+      results: [null, 9, 0, null, null]

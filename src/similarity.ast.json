@@ -1,0 +1,78 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "squared_distance": {
+      "inputs": {
+        "left": "List[integer]",
+        "right": "List[integer]"
+      },
+      "returns": "integer",
+      "behavior": "Find the squared Euclidean distance between two vectors of equal length.\nUse vectors.dot to take the dot product of each vector with itself.\nFrom their sum subtract twice the dot product of left with right.",
+      "examples": [
+        {
+          "given": {
+            "left": [
+              1,
+              2
+            ],
+            "right": [
+              4,
+              6
+            ]
+          },
+          "expect": {
+            "result": 25
+          }
+        },
+        {
+          "given": {
+            "left": [
+              -1,
+              0,
+              2
+            ],
+            "right": [
+              2,
+              -2,
+              1
+            ]
+          },
+          "expect": {
+            "result": 14
+          }
+        },
+        {
+          "given": {
+            "left": [],
+            "right": []
+          },
+          "expect": {
+            "result": 0
+          }
+        }
+      ],
+      "pure": true
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Read two vectors as command-line arguments. Each is a comma-separated\nlist of integers. An empty string represents an empty vector.\nPrint the squared distance on one line.",
+      "examples": []
+    }
+  },
+  "uses": [
+    "vectors"
+  ],
+  "type_refs": {
+    "List[integer]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

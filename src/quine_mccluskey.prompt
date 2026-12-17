@@ -1,0 +1,152 @@
+Class Problem:
+  Fields:
+    width: integer  # positive number of Boolean variables
+    ones: Tuple[integer]  # minterm numbers where the function must be one
+    dont_cares: Tuple[integer] = []  # minterm numbers where either output is acceptable
+
+Class Solution:
+  Fields:
+    primes: Tuple[text]  # all useful prime implicant masks
+    essentials: Tuple[text]  # primes that are the sole cover for some required minterm
+    terms: Tuple[text]  # prime masks chosen for the minimum sum of products
+    expression: text  # the chosen sum of products
+    Property term_count: integer
+    Property literal_count: integer
+
+Pure Function prime_implicants:
+  Inputs:
+    problem: Problem
+  Returns: Tuple[text]
+  Behavior:
+    Read each minterm as a binary number of the given width, most significant
+    bit first. The two input sets are disjoint. All unlisted rows are zeros.
+    A mask fixes a bit with 0 or 1 and uses a dash for either value.
+
+    Use Quine-McCluskey tabulation. Start with the ones and don't-cares together.
+    Combine every pair with matching dash positions that differs in one fixed
+    bit. Replace that bit with a dash. A mask can participate in several pairs.
+    Keep uncombined masks as primes and repeat with the distinct combined masks
+    until no more pairs combine. Keep don't-care-only masks available for merging,
+    but report only primes that cover at least one required one.
+    Return distinct masks in lexicographic order with dash before 0 before 1.
+
+  Examples:
+    Given:
+      width: 3
+      ones: [4, 6]
+    Expect:
+      result: ["1-0"]
+
+    Given:
+      width: 3
+      ones: [0]
+      dont_cares: [1, 2, 3, 7]
+    Expect:
+      result: ["0--"]
+
+Pure Function minimize:
+  Inputs:
+    problem: Problem
+  Returns: Solution
+  Behavior:
+    Build a prime implicant chart with a column for each required one.
+    Mark a prime essential if it is the only prime covering any column.
+    Include every essential and find an exact minimum cover of the remaining
+    columns. Terms may overlap. Don't-cares never need to be covered.
+
+    Prefer fewer terms, then fewer literals in total. Each fixed bit counts
+    as one literal. For a tie, choose the lexicographically first sorted tuple
+    of masks. Use the same order as prime_implicants for every output tuple.
+    Render the chosen terms with format_sop. The solution also exposes two
+    read-only properties. term_count counts the selected masks and literal_count
+    counts their fixed bits. Private helpers are welcome.
+
+    With no required ones, return empty tuples and the expression 0.
+
+  Examples:
+    Given:
+      width: 3
+      ones: [1, 3, 7]
+      dont_cares: [5]
+    Expect:
+      expression: "C"
+
+    Given:
+      width: 3
+      ones: [1, 2, 3, 4, 5, 6]
+    Expect:
+      essentials: []
+      term_count: 3
+      literal_count: 6
+      terms: ["-01", "01-", "1-0"]
+      expression: "B'C + A'B + AC'"
+
+    Given:
+      width: 4
+      ones: [0, 1, 2, 3, 4]
+      dont_cares: [5, 12]
+    Expect:
+      essentials: ["00--"]
+      terms: ["0-0-", "00--"]
+      literal_count: 4
+
+    Given:
+      width: 4
+      ones: [0, 1, 2, 5, 6, 7, 11]
+    Expect:
+      term_count: 4
+      literal_count: 13
+
+    Given:
+      width: 2
+      ones: []
+      dont_cares: [0, 1, 2, 3]
+    Expect:
+      primes: []
+      essentials: []
+      terms: []
+      expression: "0"
+
+    Given:
+      width: 2
+      ones: [1]
+      dont_cares: [0, 2, 3]
+    Expect:
+      terms: ["--"]
+      literal_count: 0
+      expression: "1"
+
+Pure Function format_sop:
+  Inputs:
+    terms: Tuple[text]  # masks in the order to display
+  Returns: text
+  Behavior:
+    Name the variables A through Z from left to right, then X26, X27 and so on.
+    Write a variable for 1, append an apostrophe for 0, and omit it for a dash.
+    Write literals together and join products with " + " in the supplied order.
+    An empty sum is 0. A product made entirely of dashes makes the sum 1.
+
+  Examples:
+    Given:
+      terms: ["1-0", "-01"]
+    Expect:
+      result: "AC' + B'C"
+
+    Given:
+      terms: []
+    Expect:
+      result: "0"
+
+    Given:
+      terms: ["---"]
+    Expect:
+      result: "1"
+
+Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Read the width from the command line. Accept space-separated minterms
+    after --ones and --dc. An omitted list is empty. Print the expression.
+    With --details also show the prime, essential and selected masks.
+    Read arguments and print results only when run as a program.

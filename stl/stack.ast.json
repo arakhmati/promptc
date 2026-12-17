@@ -1,0 +1,140 @@
+{
+  "classes": {
+    "Stack": {
+      "parameters": [
+        "Element"
+      ],
+      "fields": {},
+      "properties": {},
+      "behavior": "Start empty. Push onto the top. Pop the most recent element.\nTop peeks at that same element. An empty stack has no top and popping it\nreturns nothing. Return items from top to bottom.",
+      "methods": {
+        "push": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "top": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "Stack[integer]",
+            "calls": [
+              [
+                "push",
+                7
+              ],
+              [
+                "push",
+                8
+              ],
+              [
+                "top"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "size"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "pop"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              8,
+              [
+                8,
+                7
+              ],
+              8,
+              1,
+              7,
+              null
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "Stack[boolean]",
+            "calls": [
+              [
+                "push",
+                false
+              ],
+              [
+                "top"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "top"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              false,
+              false,
+              null
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "variants": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

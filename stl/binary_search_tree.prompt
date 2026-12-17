@@ -1,0 +1,29 @@
+Module: library
+
+Class BinarySearchTree[Key, Value]:
+  Behavior:
+    Start with an empty, unbalanced binary search tree. Keys have a total order.
+    Keep smaller keys on the left and larger keys on the right.
+    Inserting an existing key replaces its value without increasing the size.
+    Look up a value with get. Remove returns the old value and preserves the
+    order of the remaining tree, including when the root has two children.
+    Get and remove return nothing for a missing key. Return key and value pairs
+    in ascending key order.
+  Methods:
+    insert(key: Key, value: Value) -> none
+    Pure get(key: Key) -> Optional[Value]
+    remove(key: Key) -> Optional[Value]
+    Pure size() -> integer
+    Pure items() -> List[Pair[Key, Value]]
+  Examples:
+    Given:
+      type: "BinarySearchTree[integer, text]"
+      calls: [["insert",2,"b"], ["insert",1,"a"], ["insert",3,"c"], ["remove",2], ["items"], ["get",2]]
+    Expect:
+      results: [null, null, null, "b", [[1,"a"],[3,"c"]], null]
+
+    Given:
+      type: "BinarySearchTree[text, integer]"
+      calls: [["insert","x",9], ["insert","x",0], ["size"], ["get","x"], ["remove","x"], ["remove","x"], ["items"]]
+    Expect:
+      results: [null, null, 1, 0, 0, null, []]

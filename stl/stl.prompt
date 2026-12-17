@@ -1,0 +1,3 @@
+Module: library
+Uses: linked_list, stack, deque, queue, binary_search_tree
+Exports: LinkedList, Stack, Deque, Queue, BinarySearchTree

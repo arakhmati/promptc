@@ -1,0 +1,23 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "vectors.prompt",
+  "output": "vectors.py",
+  "source_sha256": "f5103510b28090ac7fdbf026ed0f8e848e4ba5ca4bd65c9e260fbf73f42604c1",
+  "output_sha256": "8d2e498e8e85d7fc4e1d84a624755537901d2f5b715dcd7e5103e8c1819ee8cf",
+  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 6,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "similarity",
+  "instance": "python",
+  "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60"
+}

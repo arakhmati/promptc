@@ -1,0 +1,7 @@
+Binding vectors:
+  Description: Add integer vectors or compute their dot product.
+  Functions:
+    dot
+    add
+  Arguments: named
+  Release GIL: dot, add

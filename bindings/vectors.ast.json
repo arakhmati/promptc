@@ -1,0 +1,13 @@
+{
+  "binding": "vectors",
+  "description": "Add integer vectors or compute their dot product.",
+  "functions": {
+    "dot": "dot",
+    "add": "add"
+  },
+  "arguments": "named",
+  "release_gil": [
+    "dot",
+    "add"
+  ]
+}

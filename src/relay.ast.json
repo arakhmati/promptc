@@ -1,0 +1,373 @@
+{
+  "classes": {
+    "Room": {
+      "parameters": [],
+      "fields": {
+        "rows": "Tuple[text]",
+        "name": "text"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "Position": {
+      "parameters": [],
+      "fields": {
+        "cell": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "Drive": {
+      "parameters": [],
+      "fields": {
+        "sign": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "Intent": {
+      "parameters": [],
+      "fields": {
+        "cell": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    },
+    "Run": {
+      "parameters": [],
+      "fields": {
+        "amber": "integer",
+        "blue": "integer",
+        "moves": "integer",
+        "gate_open": "boolean",
+        "won": "boolean"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    }
+  },
+  "variants": {},
+  "functions": {
+    "rooms": {
+      "inputs": {},
+      "returns": "Tuple[Room]",
+      "behavior": "Relay is a puzzle about two couriers sharing a control signal.\nA and B mark the amber and blue starts. Their docks are a and b.\nA dot is floor, # is a wall, + is a switch and = is a gate.\nReturn these six rooms in order. Spaces separate rows.\n\nFirst signal   ..a.b.. #..#..# ...#... .#...#. A.....B\nSlipstream     .a...b. ....... ##.#... A...#.B .......\nOffset         .a.#..b .#..... .A#.#.B .#...#. .......\nOpen circuit   .a..#b. ....#.. .+..##= ..#.... ..A...B\nSwitchback     ..a.#b. ..#.##= A#..#B. ..#.#.. +......\nLast crossing  a..#..b ...=... ##.#### ....B.. .A+.#..",
+      "examples": [],
+      "pure": true
+    },
+    "start": {
+      "inputs": {
+        "room": "Room"
+      },
+      "returns": "ecs.EntityComponentDatabase",
+      "behavior": "Create a fresh world with the amber courier first, then blue.\nGive each a Position at its start and the corresponding Drive.\nThe starts are ordinary floor when vacated.",
+      "examples": [],
+      "pure": true
+    },
+    "step": {
+      "inputs": {
+        "room": "Room",
+        "world": "ecs.EntityComponentDatabase",
+        "command": "text"
+      },
+      "returns": "ecs.EntityComponentDatabase",
+      "behavior": "Run an ECS tick. The two steering systems plan from the same snapshot.\nBoth travel up or down together. For left or right, amber follows the\ncommand and blue moves in the opposite direction. Each travels one tile.\nAn edge, wall or closed gate stops only the affected courier.\nA switch held at the start of a turn opens every gate for that turn.\nA courier standing on a gate can leave even when the gate has closed.\n\nResolve both intents at the next priority. If they would meet in one\nsquare or exchange places, both stay put. Following the other courier\ninto a just-vacated square is fine. Clear the intents for the next turn.\nPreserve the input world. Once both are docked the puzzle is complete.",
+      "examples": [],
+      "pure": true
+    },
+    "replay": {
+      "inputs": {
+        "room": "Room",
+        "commands": "text"
+      },
+      "returns": "Run",
+      "behavior": "Start the room and play the commands with step. Count only effective\nturns. Report the final positions, switch and completion status.",
+      "examples": [
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A...B",
+                ".a.b."
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 1,
+            "blue": 3,
+            "moves": 1,
+            "won": false
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A#..B",
+                ".a.b."
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 3,
+            "moves": 1
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A.B",
+                "a.b"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 2,
+            "moves": 0
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "AB",
+                "ab"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 1,
+            "moves": 0
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A.",
+                "B.",
+                "ab"
+              ]
+            },
+            "commands": "D"
+          },
+          "expect": {
+            "amber": 2,
+            "blue": 4
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 1,
+            "blue": 7,
+            "gate_open": true
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "RR"
+          },
+          "expect": {
+            "amber": 2,
+            "blue": 6,
+            "gate_open": false
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "RRR"
+          },
+          "expect": {
+            "amber": 3,
+            "blue": 5
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A...B",
+                ".a.b."
+              ]
+            },
+            "commands": "URDU"
+          },
+          "expect": {
+            "amber": 6,
+            "blue": 8,
+            "moves": 2,
+            "won": true
+          }
+        }
+      ],
+      "pure": true
+    },
+    "compile_room": {
+      "inputs": {
+        "room": "Room"
+      },
+      "returns": "json",
+      "behavior": "Explore all reachable pairs by calling step. Give the start index zero\nand each other pair one index. Include the room name, rows, par and states.\nEach state gives amber and blue cell numbers, open for the switch status,\nnext for the four destination indices in URDL order, and hint.\nBlocked moves stay on the same index. Every solved state is terminal.\nPar is the fewest moves from the start. In each state suggest the first\nmove of a shortest remaining solution, breaking ties in URDL order.\nUse done for a win and undo if a position has no route to the docks.",
+      "examples": [
+        {
+          "given": {
+            "rows": [
+              "A...B",
+              ".a.b."
+            ]
+          },
+          "expect": {
+            "par": 2
+          }
+        },
+        {
+          "given": {
+            "rows": [
+              "..a.b..",
+              "#..#..#",
+              "...#...",
+              ".#...#.",
+              "A.....B"
+            ]
+          },
+          "expect": {
+            "par": 6
+          }
+        },
+        {
+          "given": {
+            "rows": [
+              "a..#..b",
+              "...=...",
+              "##.####",
+              "....B..",
+              ".A+.#.."
+            ]
+          },
+          "expect": {
+            "par": 17
+          }
+        }
+      ],
+      "pure": true
+    },
+    "render_game": {
+      "inputs": {},
+      "returns": "text",
+      "behavior": "Compile all rooms with compile_room. The browser follows the resulting\nedges and hints so there is only one implementation of the game rules.\nMake each courier and dock distinct in both color and shape. Explain\nmirrored steering and introduce switches when they first appear.\nSupport arrow keys, WASD, swipes and on-screen controls. Include undo,\nrestart, a one-move hint, a room picker, a move counter and par.\nLet the player advance after docking and replay any completed puzzle.",
+      "examples": [],
+      "pure": true
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Write relay.html and open it in the default browser.\nWith --export FILE just write that file. Only main performs these actions.",
+      "examples": []
+    }
+  },
+  "uses": [
+    "ecs"
+  ],
+  "requires": [
+    "files",
+    "browser"
+  ],
+  "notes": {
+    "Room": {
+      "rows": "Equal-length rows from top to bottom.",
+      "name": "Room title."
+    },
+    "Position": {
+      "cell": "Count from zero across each row, starting at the top left."
+    },
+    "Drive": {
+      "sign": "Horizontal steering multiplier, 1 for amber and -1 for blue."
+    },
+    "Intent": {
+      "cell": "Proposed destination for this turn."
+    },
+    "Run": {
+      "amber": "Cell occupied by the amber courier.",
+      "blue": "Cell occupied by the blue courier.",
+      "moves": "Count only turns that changed a position.",
+      "gate_open": "True while a courier stands on a switch.",
+      "won": "True when both couriers occupy their own docks at once."
+    },
+    "step": {
+      "command": "One of U, R, D, L."
+    },
+    "replay": {
+      "commands": "Successive commands."
+    },
+    "compile_room": {
+      "returns": "Playable state graph."
+    },
+    "render_game": {
+      "returns": "Self-contained offline HTML."
+    }
+  },
+  "type_refs": {
+    "Tuple[text]": {
+      "name": "Tuple",
+      "arguments": [
+        {
+          "name": "text",
+          "arguments": []
+        }
+      ]
+    },
+    "Tuple[Room]": {
+      "name": "Tuple",
+      "arguments": [
+        {
+          "name": "Room",
+          "arguments": []
+        }
+      ]
+    }
+  },
+  "defaults": {
+    "Room": {
+      "name": "Practice"
+    }
+  }
+}
