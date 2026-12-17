@@ -1,8 +1,8 @@
-Variant Lookup[Value]:
+Public Variant Lookup[Value]:
   Found: Value
   Missing: none
 
-Pure Function lookup:
+Public Pure Function lookup:
   Inputs:
     values: List[integer]
     index: integer
@@ -29,7 +29,7 @@ Pure Function lookup:
     Expect:
       result: {"Missing": null}
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

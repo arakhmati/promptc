@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "dbaec1be56fb895748ab9d1093e89c0ddbc7e87628736431d2d1093a987fa7bd",
+    "api": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
     "behavior": "cb7dde3fc4fe02205f74c3c90186905e3fc23f382418d3f691cdafc77d43ec6a",
     "examples": "59b7a29057dbf010417098e95cfe3f86706b5dd3116f6f9e24bae29eb205e79c",
     "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
@@ -14,9 +14,9 @@
   "target": "Python",
   "source": "quine_mccluskey.prompt",
   "output": "quine_mccluskey.py",
-  "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
+  "source_sha256": "f6a8455f8e63debac8545ee70baaeaf8cc2d9930bae2fa612aa3862067bedfaa",
   "output_sha256": "98b6ec47ba599cc5c7734e642f559cc544633b79fb766864b95257a0d89c6999",
-  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

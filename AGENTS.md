@@ -5,6 +5,11 @@ Start with the specification and update it with the implementation.
 Describe the intended behavior in English and include concrete examples.
 Implementation helpers can stay private.
 
+Begin every module-level class, variant, function, constant and variable
+with exactly one of `Public`, `Internal` or `Private`. Write visibility
+before `Pure`. Use `Internal` only in a named package. Implementation
+prompts select functions already declared in the module.
+
 Configuration files can use any format and need no prompt. Keep instance
 selection and links in the existing TOML. For configuration that uses a
 source extension, list its exact path in `workspace.configuration_files`

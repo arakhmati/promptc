@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "110aca740aa005cbd279ba60e74276b43d5824f122cdaa71780301e8d5ab5084",
+    "api": "98c42b3046d9bf4820a86b61478a6421a9c5f863df5b04db8423b58cdfe6a916",
     "behavior": "977c0468bb15871bf09a4c0aa1a39756caaabfc8f73f9ff2b5844d52e67b877a",
     "examples": "1c71e15a3898699a98e4e62353b53196d16ddb1a9e70450efe7660c28459e44c",
     "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
@@ -14,9 +14,9 @@
   "target": "Python",
   "source": "ecs.prompt",
   "output": "ecs.py",
-  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "72adaace32504e30272ac18a2493c9f5e3dec62d5f2cc8f502c6b68e863c1ed1",
-  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

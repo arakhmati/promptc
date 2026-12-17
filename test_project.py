@@ -28,7 +28,7 @@ guidance = "Prefer borrowed strings."
 [targets.cpp]
 standard = "c++23"
 """
-SOURCE = """Function answer:
+SOURCE = """Public Function answer:
   Inputs:
   Returns: integer
   Behavior:

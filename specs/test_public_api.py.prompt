@@ -15,10 +15,11 @@ Test: test_public_api.py
     getattr calls. A rejected client must leave no accepted lock.
 
     Accept a provider and a client, then inspect their staged modules in
-    a fresh interpreter. Restrict dir and __all__ to declared names. Allow
-    updates to the shared count and reject changes to constants, functions
-    or computed properties and deletion of declarations. A pure function
-    cannot read the shared count.
+    a fresh interpreter. Restrict dir and __all__ to public names. Allow
+    issue to call its explicitly Private helper clamp. Hide both clamp and
+    an undeclared cache from clients. Allow updates to the shared count and
+    reject changes to constants, functions or computed properties and
+    deletion of declarations. A pure function cannot read the shared count.
   Examples:
     Given:
       call: "tickets.issue"

@@ -10,7 +10,7 @@ from promptc_types import validate
 
 
 FORECAST = """Module: library
-Pure Function forecast[H, W]:
+Public Pure Function forecast[H, W]:
   Inputs:
     heat: Tensor[int32, H, W]
     wind: integer
@@ -40,7 +40,7 @@ class AdvancedTypes(unittest.TestCase):
         return tree
 
     def literal(self, kind, value):
-        self.check(f"Constant X: {kind} = {json.dumps(value)}")
+        self.check(f"Public Constant X: {kind} = {json.dumps(value)}")
 
     def test_integer_boundaries_and_map_keys(self):
         for bits in (8, 16, 32, 64):
@@ -108,7 +108,7 @@ class AdvancedTypes(unittest.TestCase):
                              ("Array[int8, X]", "dimension.*X"), ("View", "expects 1"),
                              ("Result[text]", "expects 2"), ("int128", "unknown type")):
             with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, reason):
-                self.check("Variable x: " + kind)
+                self.check("Public Variable x: " + kind)
 
     def test_tensor_rectangularity_rank_and_range(self):
         self.check(FORECAST)

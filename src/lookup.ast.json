@@ -75,6 +75,11 @@
       "examples": []
     }
   },
+  "visibility": {
+    "Lookup": "public",
+    "lookup": "public",
+    "main": "public"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

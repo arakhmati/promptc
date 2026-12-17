@@ -3,7 +3,9 @@ Script: promptc_api.py
     Derive public names from declarations and explicit exports. A class
     exposes its fields, properties and methods. A variant exposes its
     case names. Re-export a type and its defaults only when one direct
-    dependency supplies it and it does not collide with a local name.
+    dependency supplies it publicly and it does not collide with a local
+    name. Keep internal types within their package even when another
+    module in that package lists one under Exports.
 
     Inspect the Python AST for missing public members and variants,
     inconsistent scalar annotations or literals, missing module values,

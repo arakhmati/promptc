@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "333459c5aaaedc5ce7f7f447625398781b661ab2c20094377182c3999e34a7b2",
+    "api": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
     "behavior": "8743311a64a5a5c4d8d4d06ba450b9be5ea092c4088f21798e0731116573296b",
     "examples": "979308aeaa9c2728b3f7da2b635b677a9341b1ade5f5522b52eaf1b5b09efd46",
     "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
@@ -14,9 +14,9 @@
   "target": "Rust",
   "source": "relay.prompt",
   "output": "relay.rs",
-  "source_sha256": "ce9ac1883f573187786a069f6b2e3de539878c59d78972cbd84e1caf18958522",
+  "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
   "output_sha256": "5a8efaf74609dd27f39f7be1356dd4b175601b5e25194e24003836c2d57e5c07",
-  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -36,6 +36,6 @@
     "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
   },
   "dependency_locks_sha256": {
-    "ecs": "d82acb1ada37568e7e4ba525951e6077d2c7e77f79d4941af229d5890ea6711a"
+    "ecs": "04bbfd12ae3e75dd7bf6071ecbc1af514249ec9168fb1cfb5f6f2b18138f0512"
   }
 }

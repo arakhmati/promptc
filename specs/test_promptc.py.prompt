@@ -1,8 +1,10 @@
 Test: test_promptc.py
   Behavior:
     Exercise the driver in temporary directories with saved Python
-    responses and a mocked model request. Parse the Summary class and
-    summarize function, preserve example order and partial expectations,
+    responses and a mocked model request. Under the legacy Language header,
+    declare Summary and summarize as Public. Require explicit visibility
+    even with that header. Include visibility in the selected function's
+    AST. Preserve example order and partial expectations
     and accept a prompt without examples. Reject Struct, duplicate class
     members, incomplete examples and invalid purity declarations.
 

@@ -97,6 +97,27 @@ class BindingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "vectors.check_size"):
             render("vectors", tree, bad)
 
+    def test_raw_module_ast_only_exposes_public_bindings(self):
+        tree = parse("""Module: library
+Package: samples
+Public Constant LIMIT: integer = 9
+Private Constant SEED: integer = 42
+Internal Function read:
+  Inputs:
+  Returns: integer
+  Behavior:
+    Return the latest measurement.
+""")
+        wrapper = render("meter", tree)
+        self.assertIn(b'm.attr("LIMIT")', wrapper)
+        self.assertNotIn(b"::meter::SEED", wrapper)
+        self.assertNotIn(b"::meter::read", wrapper)
+        for selection in ("Constants:\n    SEED", "Functions:\n    read as measure"):
+            binding = parse_binding("Binding meter:\n  " + selection)
+            for operation in (bound_interface, render):
+                with self.subTest(selection=selection, operation=operation.__name__), self.assertRaises(ValueError):
+                    operation("meter", tree, binding)
+
     def test_rejects_unsupported_declarations_before_building(self):
         for fragment, reason in [
             ({"module": "program"}, "Module: library"),

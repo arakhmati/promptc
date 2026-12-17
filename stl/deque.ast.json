@@ -138,6 +138,9 @@
   "variants": {},
   "functions": {},
   "module": "library",
+  "visibility": {
+    "Deque": "public"
+  },
   "type_refs": {
     "Optional[Element]": {
       "name": "Optional",

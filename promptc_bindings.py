@@ -12,6 +12,7 @@ import subprocess
 import sys
 import sysconfig
 
+from promptc_language import surface
 from promptc_types import FIXED_SCALARS, NUMERIC
 
 
@@ -107,6 +108,8 @@ def parse_binding(text: str) -> dict:
 
 def bound_interface(name: str, tree: dict, binding: dict) -> dict:
     """Return the Python-facing names for caller checks and extension examples."""
+    if "visibility" in tree:
+        tree = surface(tree)
     if binding["binding"] != name:
         raise ValueError(f"Expected Binding {name}, got {binding['binding']}")
     if tree.get("module") != "library":
@@ -169,6 +172,8 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
     _identifier(name)
     if binding is not None:
         tree = bound_interface(name, tree, binding)
+    elif "visibility" in tree:
+        tree = surface(tree)
     if tree.get("module") != "library":
         raise ValueError("Python bindings require Module: library")
     for group, label in (("variables", "mutable variables"), ("variants", "variants"),

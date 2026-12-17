@@ -4,7 +4,7 @@ import hashlib
 import json
 import re
 
-from promptc_api import GROUPS, public_names
+from promptc_api import GROUPS
 
 
 def import_line(text):
@@ -26,16 +26,14 @@ def surface(tree, caller=None, name=None):
     if rule.get("package") and rule["package"] != package:
         raise ValueError(f"{name} does not belong to package {rule['package']}")
     same = package and package == (caller or {}).get("package")
-    visibility = tree.get("visibility", {})
-    allowed = {n for n in public_names(tree)
-               if visibility.get(n, "public") in (("public", "internal") if same else ("public",))}
+    scopes = {"public", "internal"} if same else {"public"}
+    allowed = {n for n, scope in tree.get("visibility", {}).items() if scope in scopes}
+    allowed.update(tree.get("exports", ()))
     if rule.get("members"):
         missing = set(rule["members"]) - allowed
         if missing:
             raise ValueError(f"{name}: private or unknown import {sorted(missing)}")
         allowed = set(rule["members"])
-    if not visibility and not rule:
-        return tree
     result = dict(tree)
     for group in (*GROUPS, "defaults", "notes", "visibility"):
         if group in tree:

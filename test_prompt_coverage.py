@@ -94,7 +94,7 @@ class PromptCoverageTests(unittest.TestCase):
             check_files(self.root)
 
     def test_generated_source_needs_a_matching_lock_and_unique_spec(self):
-        spec = self.write("src/values.prompt", "Constant LIMIT: integer = 1\n")
+        spec = self.write("src/values.prompt", "Public Constant LIMIT: integer = 1\n")
         output = self.write("generated/sample/python/values.py", "LIMIT = 1\n")
         source = output.relative_to(self.root)
         with self.assertRaisesRegex(ValueError, "Missing prompt"):

@@ -1,24 +1,24 @@
 Module: library
 
-Class Entity:
+Public Class Entity:
   Fields:
     unique_id: integer  # Identifies the entity within a world.
 
-Class EntityComponentDatabase:
+Public Class EntityComponentDatabase:
   Fields:
     next_id: integer = 0
     entities: Map[Entity, Map[TypeOf[any], any]] = {}  # Read-only rows keyed by component type.
 
-Class AddedEntity:
+Public Class AddedEntity:
   Fields:
     ecdb: EntityComponentDatabase
     entity: Entity
 
-Class Systems:
+Public Class Systems:
   Fields:
     groups: Tuple[Pair[integer, Tuple[any]]] = []  # Each priority has its own group of systems.
 
-Pure Function create_ecdb:
+Public Pure Function create_ecdb:
   Inputs:
   Returns: EntityComponentDatabase
   Behavior:
@@ -32,7 +32,7 @@ Pure Function create_ecdb:
     Expect:
       next_id: 0
 
-Function add_entity:
+Public Function add_entity:
   Inputs:
     ecdb: EntityComponentDatabase
     components: Optional[List[any]] = null  # Omit to start with an empty row.
@@ -56,7 +56,7 @@ Function add_entity:
       entity.unique_id: 7
       ecdb.next_id: 8
 
-Pure Function remove_entity:
+Public Pure Function remove_entity:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -64,7 +64,7 @@ Pure Function remove_entity:
   Behavior:
     Retire the entity and all its components. Leave the next ID alone.
 
-Pure Function add_component:
+Public Pure Function add_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -73,7 +73,7 @@ Pure Function add_component:
   Behavior:
     Give the entity this component. Replacing a value keeps its place in the row.
 
-Pure Function get_component:
+Public Pure Function get_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -82,7 +82,7 @@ Pure Function get_component:
   Behavior:
     Look up the given type on the entity. Return no value if either is absent.
 
-Pure Function remove_component:
+Public Pure Function remove_component:
   Inputs:
     ecdb: EntityComponentDatabase
     entity: Entity
@@ -91,7 +91,7 @@ Pure Function remove_component:
   Behavior:
     Drop that type from the row. An entity can live on without any components.
 
-Function query:
+Public Function query:
   Inputs:
     ecdb: EntityComponentDatabase
     component_types: Optional[List[TypeOf[any]]] = null
@@ -106,7 +106,7 @@ Function query:
     the request returns all values in insertion order. When a predicate is
     supplied, give it the full read-only row and keep only matches.
 
-Pure Function create_systems:
+Public Pure Function create_systems:
   Inputs:
   Returns: Systems
   Behavior:
@@ -116,7 +116,7 @@ Pure Function create_systems:
     Expect:
       groups: []
 
-Function add_system:
+Public Function add_system:
   Inputs:
     systems: Systems
     system: any  # A game-defined system.
@@ -148,14 +148,14 @@ Function add_system:
     Expect:
       groups: [[10, ["courier", "echo"]]]
 
-Function get_systems_by_priority:
+Public Function get_systems_by_priority:
   Inputs:
     systems: Systems
   Returns: Iterator[Tuple[any]]
   Behavior:
     Yield one group at a time in execution order, leaving out the priority numbers.
 
-Function process_systems:
+Public Function process_systems:
   Inputs:
     ecdb: EntityComponentDatabase
     systems: Systems

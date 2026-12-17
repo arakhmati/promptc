@@ -7,6 +7,8 @@ Script: promptc_bindings.py
     directives, empty selections and GIL entries outside the selection.
 
     Derive the Python interface from the public library declarations.
+    Exclude Private and Internal names even when the caller shares the
+    package. Reject a binding that explicitly selects such a name.
     Preserve the library AST and apply aliases and positional restrictions
     to the interface seen by callers. Require each selected name to exist.
     Map scalar types, nested lists, buffers, tuples, maps, pairs,

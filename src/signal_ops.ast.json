@@ -84,6 +84,10 @@
   },
   "module": "library",
   "package": "signal_report",
+  "visibility": {
+    "Metrics": "public",
+    "analyze": "public"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

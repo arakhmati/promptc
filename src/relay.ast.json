@@ -311,6 +311,20 @@
     "files",
     "browser"
   ],
+  "visibility": {
+    "Room": "public",
+    "Position": "public",
+    "Drive": "public",
+    "Intent": "public",
+    "Run": "public",
+    "rooms": "public",
+    "start": "public",
+    "step": "public",
+    "replay": "public",
+    "compile_room": "public",
+    "render_game": "public",
+    "main": "public"
+  },
   "notes": {
     "Room": {
       "rows": "Equal-length rows from top to bottom.",

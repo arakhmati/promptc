@@ -1,6 +1,6 @@
 Module: library
 
-Class Deque[Element]:
+Public Class Deque[Element]:
   Behavior:
     Start empty. Push, pop or peek at either end in constant time on average.
     Popping removes the indicated element. Both peeks and pops return nothing

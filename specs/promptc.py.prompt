@@ -5,7 +5,14 @@ Script: promptc.py
     Parse library headers, imports, requirements, exports, classes,
     variants, constants, variables and functions. Preserve generic
     parameters, defaults, notes, properties, methods and purity markers.
-    Reject duplicate declarations and report syntax errors by line.
+    Require exactly one Public, Internal or Private before each module
+    declaration, including before Pure on a pure function. Internal
+    requires a named package. Record the scope of each name in the AST
+    and include it when showing one function. Allow private names to
+    start with an underscore. Reject duplicate declarations and report
+    missing or invalid visibility at the declaration's source line.
+    Keep class members, variant cases and implementation selectors under
+    their owning declaration.
 
     Use ast to print JSON for a module, a single function, a binding
     prompt or a Source, Script, Test, Asset or Header specification. Use type
@@ -33,8 +40,10 @@ Script: promptc.py
     without replacing a lock.
 
     Accept authored implementations or regenerate from a fixture or
-    local model. Give the model the AST, dependency interfaces, settings
-    and applicable tests. For split C++ include the header specification
+    local model. Give the model the AST, visible dependency interfaces,
+    settings and applicable tests. Honor visibility for experimental
+    targets too. A native link needs a function visible to its caller.
+    For split C++ include the header specification
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
@@ -51,6 +60,17 @@ Script: promptc.py
     Python functions. Enumerate configurations with tune and test any
     chosen --apply candidate before publishing it.
   Examples:
+    Given:
+      prompt: "Package: forest\nPublic Class Tree:\nInternal Variable count: integer\nPrivate Constant _LIMIT: integer = 9"
+    Expect:
+      visibility: {"Tree":"public","count":"internal","_LIMIT":"private"}
+
+    Given:
+      prompt: "Module: library\n\nClass Tree:"
+    Expect:
+      error_line: 3
+      required_prefixes: ["Public","Internal","Private"]
+
     Given:
       arguments: ["bindings","src/signal_report.prompt","--instance","hybrid"]
     Expect:
@@ -69,5 +89,6 @@ Script: promptc.py
       arguments: ["ast","src/lookup.prompt","--function","lookup"]
     Expect:
       function: "lookup"
+      visibility: "public"
       pure: true
       returns: "Lookup[integer]"

@@ -15,19 +15,19 @@ from unittest.mock import patch
 DRIVER = Path(__file__).resolve().with_name("promptc.py")
 SPEC = """Language: Python
 
-Class Summary:
+Public Class Summary:
   Fields:
     count: integer
     total: integer
 
-Function summarize:
+Public Function summarize:
   Inputs:
     values: tuple of integers
   Returns: Summary
   Behavior:
     Return the number and sum of the supplied values.
 """
-PURE = SPEC.replace("Function summarize:", "Pure Function summarize:")
+PURE = SPEC.replace("Public Function summarize:", "Public Pure Function summarize:")
 EXAMPLES = """  Examples:
     Given:
       values: []
@@ -95,7 +95,11 @@ class DriverTests(unittest.TestCase):
         self.src.write_text(SPEC + EXAMPLES.rsplit("    Expect:", 1)[0], encoding="utf-8")
         self.cli("ast", ok=False)
 
-    def test_original_syntax_still_builds(self):
+    def test_legacy_header_still_requires_explicit_visibility(self):
+        self.src.write_text(SPEC.replace("Public Class", "Class"))
+        self.assertIn("Line 3:", self.cli("ast", ok=False))
+
+    def test_legacy_header_still_builds(self):
         self.src.write_text(SPEC, encoding="utf-8")
         self.generate(GOOD)
         self.cli("build")
@@ -106,18 +110,19 @@ class DriverTests(unittest.TestCase):
         self.generate(GOOD)
         self.src.write_text(PURE + EXAMPLES)
         tagged = json.loads(self.cli("ast", "--function", "summarize"))["summarize"]
-        self.assertEqual(tagged, dict(plain, pure=True))
+        self.assertEqual(tagged["visibility"], "public")
+        self.assertEqual(tagged, dict(plain, pure=True, visibility="public"))
         self.assertIn("Stale snapshot", self.cli("verify", ok=False))
 
-        other = SPEC[SPEC.index("Function"):].replace("summarize", "report")
+        other = SPEC[SPEC.index("Public Function"):].replace("summarize", "report")
         self.src.write_text((PURE + EXAMPLES + other).replace("Python", "Rust"))
         functions = json.loads(self.cli("ast"))["functions"]
-        self.assertEqual(functions["summarize"], tagged)
+        self.assertEqual(functions["summarize"], dict(plain, pure=True))
         self.assertNotIn("pure", functions["report"])
 
     def test_invalid_purity_declarations(self):
         for source in (PURE.replace("Class", "Pure Class"), PURE.replace("Pure", "Pure Pure"),
-                       PURE + SPEC[SPEC.index("Function"):]):
+                       PURE + SPEC[SPEC.index("Public Function"):]):
             with self.subTest(source=source):
                 self.src.write_text(source)
                 self.cli("ast", ok=False)
@@ -225,7 +230,7 @@ def report(summary):
             self.cli("accept-authored", src=path)
             return path
 
-        calculate = """Function total:
+        calculate = """Public Function total:
   Inputs:
     values: tuple
   Returns: integer

@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "a1ce456edfafebf9b29e5342ecb23e59742ee77e5ad525597a321ac96417e21d",
+    "api": "9ed79fbbe997590dd2402a10a65781c48d770d03ad013389a501c3f9f3173293",
     "behavior": "fc76cb3157c2d9e190b8af96b993a491f219f5910f574ad817d68b8c851600e3",
     "examples": "9f23afccd3ad22ed5cc8f2fc4a7b7e61fd919f9e0782a1d7ee9e85b97a68234f",
     "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
@@ -14,9 +14,9 @@
   "target": "Rust",
   "source": "signal_ops.prompt",
   "output": "signal_ops.rs",
-  "source_sha256": "51e83dcddcb430a82ed8586c45e13e9b0b48338c8e3636d9342011cac486cdaa",
+  "source_sha256": "7dbcae7ed2cbe925d3b1c86fd7069eafe43f722d28bb44af090aefe4dd2958e4",
   "output_sha256": "bd66f7e24dc752486a59d66124f0f8ae405b88a4561030184c17c074b6d5f7f4",
-  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

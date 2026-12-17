@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "b33eff383f0494a26c2eb2a8ea990d0c53248c6d41fd5dd343d8adb2d210a5d4",
+    "api": "23f35651db8b81fb5c450136e132673a393c33f0a8a34985dfbf214c2848432c",
     "behavior": "94c8019fbd97246916b830f4b9b7bb6345bc7bb2e457f4a5cd6c82f25572275a",
     "examples": "7a0a22bc6af5f87115cdb2032b42cd57a6b47938d48746a4dcb81e5a721952df",
     "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
@@ -14,9 +14,9 @@
   "target": "Python",
   "source": "stack.prompt",
   "output": "stack.py",
-  "source_sha256": "a104326c9f70de98cbbb566ffc87f36e676be7378c480efb31b324d14891a04b",
+  "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "38f37ae0123cf942263f2ce437eb23877f261c5a1660b1d02a0315a89e0a6dee",
-  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
