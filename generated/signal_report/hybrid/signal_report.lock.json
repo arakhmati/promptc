@@ -1,0 +1,35 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "signal_report.prompt",
+  "output": "signal_report.py",
+  "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
+  "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
+  "compiler_sha256": "469fe9573f572212b872fff25b637fadca848e85814ea36238c048e4ef21df03",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Parse the command line and format the Metrics returned by signal_ops."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "hybrid",
+  "instance_sha256": "aebf4cef2662c799f0f174c68e905530c484e1a7b601d1475991bb8f3bb48caf",
+  "dependency_locks_sha256": {
+    "signal_ops": "36138a2b699cf01698ef8cf431dbf096bc82215f017c574e268df67ef78004d5"
+  },
+  "bindings": {
+    "signal_ops": {
+      "target": "cpp",
+      "via": "pybind11",
+      "prompt": "bindings/signal_ops.prompt",
+      "prompt_sha256": "b218e252b1387f604cb96eb3eda2a65315b780faea488e759db367c8d30b58e6",
+      "wrapper_sha256": "ade8528ea4bc4172fe20568eb267a5064a68395857141152ff9505560bb262ed"
+    }
+  }
+}

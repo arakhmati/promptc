@@ -1,0 +1,26 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Python",
+  "source": "signal_report.prompt",
+  "output": "signal_report.py",
+  "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
+  "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
+  "compiler_sha256": "8c0144b0b0533c0ee2bf7e32d9f7a0117ee096714662d4ffc9d2d4dae33b31a3",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library."
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "python",
+  "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
+  "dependency_locks_sha256": {
+    "signal_ops": "24013d0a9599f3c2a7c715152a2f7713440250aea23f2eecd8ec41c25c299f83"
+  }
+}

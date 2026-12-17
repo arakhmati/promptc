@@ -9,7 +9,9 @@ A **project** groups related modules. An **instance** is one implementation
 of a project in a language or a mix of languages. The
 [similarity project](generated/similarity) has four instances. Three use a
 single language. The fourth runs a Python program against a C++ library
-through [configurable bindings](bindings/vectors.prompt).
+through [configurable bindings](bindings/vectors.prompt). For a larger example,
+see [one program in five languages](#one-program-in-five-languages), which
+uses Python, C++, C, x86-64 assembly and CUDA together.
 
 ## Inspect the source
 
@@ -40,13 +42,97 @@ implementation and `accept-authored` to record a tested revision.
 | [Relay](src/relay.prompt) | [JSON](src/relay.ast.json) | [relay.py](generated/relay/python/relay.py) | [relay.rs](generated/relay/rust/relay.rs) | [relay.hpp](generated/relay/cpp/relay.hpp) | [relay.cpp](generated/relay/cpp/relay.cpp) | 12 |
 | [Vector operations](src/vectors.prompt) | [JSON](src/vectors.ast.json) | [vectors.py](generated/similarity/python/vectors.py) | [vectors.rs](generated/similarity/rust/vectors.rs) | [vectors.hpp](generated/similarity/cpp/vectors.hpp) | [vectors.cpp](generated/similarity/cpp/vectors.cpp) | 6 |
 | [Squared distance](src/similarity.prompt) | [JSON](src/similarity.ast.json) | [similarity.py](generated/similarity/python/similarity.py) | [similarity.rs](generated/similarity/rust/similarity.rs) | [similarity.hpp](generated/similarity/cpp/similarity.hpp) | [similarity.cpp](generated/similarity/cpp/similarity.cpp) | 3 |
+| [Signal metrics](src/signal_ops.prompt) | [JSON](src/signal_ops.ast.json) | [signal_ops.py](generated/signal_report/python/signal_ops.py) | [signal_ops.rs](generated/signal_report/rust/signal_ops.rs) | [signal_ops.hpp](generated/signal_report/cpp/signal_ops.hpp) | [signal_ops.cpp](generated/signal_report/cpp/signal_ops.cpp) | 4 |
+| [Signal report](src/signal_report.prompt) | [JSON](src/signal_report.ast.json) | [signal_report.py](generated/signal_report/python/signal_report.py) | [signal_report.rs](generated/signal_report/rust/signal_report.rs) | [signal_report.hpp](generated/signal_report/cpp/signal_report.hpp) | [signal_report.cpp](generated/signal_report/cpp/signal_report.cpp) | 3 |
 | [Standard library and five collections](stl/stl.prompt) | [JSON](stl/stl.ast.json) | [stl.py](generated/stl/python/stl.py) | [stl.rs](generated/stl/rust/stl.rs) | [stl.hpp](generated/stl/cpp/stl.hpp) | Header only | 10 |
 
-The 14 module prompts contain 67 examples per language. The
+The 16 module prompts contain 74 examples per language. The
 [accelerated instance](generated/similarity/accelerated) uses the same six
 vector examples and three distance examples. The separate
 [binding prompt](bindings/vectors.prompt) describes the Python interface to
 the C++ library.
+
+## One program in five languages
+
+The [hybrid signal report](generated/signal_report/hybrid) analyzes one channel
+of signed 16-bit PCM samples. For a nonempty input, every language contributes
+to the same result. Python makes one call across the binding.
+
+```python
+metrics = signal_ops.analyze(samples=[-3, 1, 1, -2])
+```
+
+| Language | What runs | Result for this input |
+| --- | --- | --- |
+| [Python](generated/signal_report/hybrid/signal_report.py) | Read the samples and format the report | `min=-3 max=1 variation=7 energy=15` |
+| [C++](generated/signal_report/hybrid/signal_ops.cpp) | Coordinate the native calls and return a [Metrics](generated/signal_report/hybrid/signal_ops.hpp) object through [pybind11](generated/signal_report/hybrid/signal_ops.bind.cpp) | Four signed 64-bit fields |
+| [C](generated/signal_report/hybrid/extrema.c) | Find the smallest and largest sample | `-3` and `1` |
+| [x86-64 assembly](generated/signal_report/hybrid/variation.S) | Sum the absolute changes between neighbors | `4 + 0 + 3 = 7` |
+| [CUDA](generated/signal_report/hybrid/energy.cu) | Reduce the squared samples on the GPU | `9 + 1 + 1 + 4 = 15` |
+
+The [report prompt](src/signal_report.prompt) uses the
+[signal library](src/signal_ops.prompt). The [binding prompt](bindings/signal_ops.prompt)
+exports only `Metrics` and `analyze` and releases the Python GIL during the
+native call. The [instance TOML](generated/signal_report/hybrid/instance.toml)
+assigns the private parts of the library to each language.
+
+```toml
+[native.signal_ops]
+platform = "linux-x86_64"
+headers = ["signal_kernels.h"]
+c = ["extrema.c"]
+assembly = ["variation.S"]
+cuda = ["energy.cu"]
+cuda_arch = "native"
+```
+
+The [private C ABI](generated/signal_report/hybrid/signal_kernels.h) passes a
+pointer and length to each routine. The CPU and GPU use 64-bit integers
+throughout. The CUDA kernel sums within warps and then blocks, with one
+atomic addition per block. The empty case returns four zeros without
+allocating device memory. Nonempty inputs require CUDA, and GPU errors
+are reported to Python. For tiny inputs, the transfer and launch overhead
+will dominate. This example demonstrates interoperability.
+
+### Inspect the instance without a GPU
+
+```sh
+python promptc.py check bindings/signal_ops.prompt --instance hybrid
+python promptc.py verify src/signal_report.prompt --instance hybrid
+python promptc.py test src/signal_ops.prompt --instance python
+python generated/signal_report/python/signal_report.py -3 1 1 -2
+```
+
+The last two commands use the separate Python reference implementation.
+The [library lock](generated/signal_report/hybrid/signal_ops.lock.json) pins every
+private source and header. The [host lock](generated/signal_report/hybrid/signal_report.lock.json)
+pins that lock, the Python file, the binding prompt and the generated wrapper.
+
+### Run all five languages together
+
+Choose an x86-64 Linux machine with Python 3.12+ and its development headers,
+pybind11, a C11 compiler, a C++20 compiler, the CUDA toolkit and a compatible
+NVIDIA GPU. The assembly follows the System V AMD64 calling convention.
+Override the tools with `CC`, `CXX` and `NVCC` as needed.
+
+```sh
+python -m pip install pybind11==3.1.0
+python promptc.py build src/signal_report.prompt --instance hybrid
+python build/signal_report/hybrid/signal_report.py -3 1 1 -2
+```
+
+Expected output
+
+```text
+min=-3 max=1 variation=7 energy=15
+```
+
+Run `python promptc.py test src/signal_report.prompt --instance hybrid` to test
+the binding and host together. With the other toolchains installed,
+`python check_all.py --with-cuda` also compares the extension with a Python
+calculation at warp and block boundaries and beyond one full grid.
+The default suite verifies the GPU sources offline and runs the portable
+implementations.
 
 ## Write a prompt
 
@@ -464,7 +550,9 @@ python promptc.py regenerate src/jobs.prompt --instance cpp --fixture response.j
 Replace `MODEL` with an installed model name. A fixture supplies the model's
 response for one instance. For split C++ use a JSON object with string keys
 `hpp` and `cpp`, each containing the complete text of the corresponding
-file. Single-file implementations use raw source.
+file. The hybrid signal library also expects one string for each private
+filename in the native table, including the header. A single snapshot
+includes the complete set of files. Single-file implementations use raw source.
 
 Generation includes the AST, direct dependency interfaces, selected settings
 and relevant native test clients. Tests execute candidate code under your

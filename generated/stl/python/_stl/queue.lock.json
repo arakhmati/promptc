@@ -6,7 +6,7 @@
   "output": "queue.py",
   "source_sha256": "f6b9a4d8a9dab95ffcc7bcd82f0bd1a73ec80268fe083df843cc28b68ae4dcdf",
   "output_sha256": "196da8da46213c4eeb8a2f7521de45bdae67f8636c74eaa6a231d1131aa6cba2",
-  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "compiler_sha256": "8c0144b0b0533c0ee2bf7e32d9f7a0117ee096714662d4ffc9d2d4dae33b31a3",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

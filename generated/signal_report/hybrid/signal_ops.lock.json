@@ -1,0 +1,51 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "signal_ops.prompt",
+  "output": "signal_ops.cpp",
+  "source_sha256": "0b676b8c6da3251f18a961c1e66ece0afabc417a4d7f4a63bbcbf524618e2089",
+  "output_sha256": "08e7e8a14016f2253c7b35857d9c78f1818ef76c8eec7abe0ee55bd0572f33d7",
+  "compiler_sha256": "2d56e65f0859ee2f3621e94fa121a87a7f33aeea28f58e053e805be5b5a11f5a",
+  "settings": {
+    "standard": "c++20",
+    "guidance": "Use C++ to coordinate the computation. Share a private C ABI through signal_kernels.h.\nUse C for minimum and maximum, x86-64 System V assembly for total variation,\nand a CUDA reduction for energy. Require the GPU for every nonempty channel.\n",
+    "layout": "split",
+    "native": {
+      "platform": "linux-x86_64",
+      "headers": [
+        "signal_kernels.h"
+      ],
+      "c": [
+        "extrema.c"
+      ],
+      "assembly": [
+        "variation.S"
+      ],
+      "cuda": [
+        "energy.cu"
+      ],
+      "cuda_arch": "native"
+    }
+  },
+  "contract_tests_sha256": "39c473d9024678e019383d6c484c6ef3a4bbc681a30fe1979eea3765c7e2abba",
+  "example_count": 4,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "hybrid",
+  "instance_sha256": "aebf4cef2662c799f0f174c68e905530c484e1a7b601d1475991bb8f3bb48caf",
+  "header": "signal_ops.hpp",
+  "header_sha256": "65e50045be2128ef23aa9422aca70b6298063715067e44d8e84791a371c07d65",
+  "native_sources_sha256": {
+    "signal_kernels.h": "626ce85cb46666d8f4f2f3775c9acb8987a06d5aa88802f8fd5be40deac5cdd0",
+    "extrema.c": "4c3b01872e76be6de7a2add0e917fa8af9caf08b315e2e81d24c55e36f3bfe5b",
+    "variation.S": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
+    "energy.cu": "c33347c3cb24e82d56caefcc8830d0d47ec03bbf700fa1a3e253bb205401ce75"
+  },
+  "support_sha256": {
+    "signal_ops_test.cpp": "a24c45049836f44a121f987efad97261edbafa28e3114d020ccba1c240123561"
+  }
+}

@@ -6,7 +6,7 @@
   "output": "quine_mccluskey.cpp",
   "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
   "output_sha256": "4758668c0abd86a80385c399244d7b25f21d0f502fb77d70199b1d7a6894b95e",
-  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "compiler_sha256": "d4533c2c76bfec3ac98d950f7173bad7cc6bbe3b2c84795ee7be7056cc1667b7",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

@@ -1,0 +1,28 @@
+[instance]
+target = "python"
+
+[targets.python]
+version = "3.12"
+guidance = "Parse the command line and format the Metrics returned by signal_ops."
+
+[targets.cpp]
+standard = "c++20"
+layout = "split"
+guidance = """
+Use C++ to coordinate the computation. Share a private C ABI through signal_kernels.h.
+Use C for minimum and maximum, x86-64 System V assembly for total variation,
+and a CUDA reduction for energy. Require the GPU for every nonempty channel.
+"""
+
+[bindings.signal_ops]
+target = "cpp"
+via = "pybind11"
+prompt = "bindings/signal_ops.prompt"
+
+[native.signal_ops]
+platform = "linux-x86_64"
+headers = ["signal_kernels.h"]
+c = ["extrema.c"]
+assembly = ["variation.S"]
+cuda = ["energy.cu"]
+cuda_arch = "native"

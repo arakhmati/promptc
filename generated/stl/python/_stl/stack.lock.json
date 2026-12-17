@@ -6,7 +6,7 @@
   "output": "stack.py",
   "source_sha256": "a104326c9f70de98cbbb566ffc87f36e676be7378c480efb31b324d14891a04b",
   "output_sha256": "38f37ae0123cf942263f2ce437eb23877f261c5a1660b1d02a0315a89e0a6dee",
-  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "compiler_sha256": "8c0144b0b0533c0ee2bf7e32d9f7a0117ee096714662d4ffc9d2d4dae33b31a3",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

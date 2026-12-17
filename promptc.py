@@ -621,6 +621,7 @@ class _Dependency:
     lock_sha256: str
     target: str
     header: bytes | None = None
+    native_files: tuple[tuple[str, bytes], ...] = ()
 
 
 def generate(args, tree, modules, rules, extras, target, options):
@@ -642,10 +643,17 @@ def generate(args, tree, modules, rules, extras, target, options):
             instruction += f" Declare the public API in namespace {Path(args.source).stem}."
         if options.get("layout") == "split":
             module = Path(args.source).stem
+            names = ()
+            if options.get("native"):
+                from promptc_native_sources import validate as native_names
+                names = native_names(options["native"])
+            keys = json.dumps(["hpp", "cpp", *names])
             instruction = instruction.replace("Return raw source.", (
-                'Return one JSON object with two string values, "hpp" and "cpp". '
-                f'Declare the public API in {module}.hpp and include it from {module}.cpp. '
-                'Keep helpers and any main entry point in the implementation file.'))
+                f"Return one JSON object with the full source for each of these keys: {keys}. "
+                f"Declare the public API in {module}.hpp and include it from {module}.cpp. "
+                "Keep helpers and any main entry point in the implementation files."))
+            if names:
+                instruction += " Use a private C ABI for the native helpers."
         for path in [rules, *extras]:
             if path and (path == rules or path.suffix in (".rs", ".cpp")):
                 instruction += (f"\nMatch the interface used by this test client ({path.name}). "
@@ -737,17 +745,21 @@ def compile_module(tree, source, standard, link=()):
     return compile_native(source, source.parent, standard, link=link)
 
 
-def stage(folder, output, code, header, modules, assets):
+def stage(folder, output, code, header, modules, assets, native_files=()):
     candidate = folder / output.name
     candidate.write_bytes(code)
     if header is not None:
         candidate.with_suffix(".hpp").write_bytes(header)
+    for name, data in native_files:
+        (folder / name).write_bytes(data)
     for mod in modules.values():
         path = folder / mod.output
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(mod.code)
         if mod.header is not None:
             path.with_suffix(".hpp").write_bytes(mod.header)
+        for name, data in mod.native_files:
+            (path.parent / name).write_bytes(data)
     for item in assets:
         shutil.copyfile(item, folder / item.name)
     return candidate
@@ -761,7 +773,26 @@ def standard_flag(target, options):
     return ""
 
 
-def run_tests(tree, candidate, rules, extras, target, standard, link=()):
+def native_library(candidate, native, standard, suite=None):
+    """Build a standalone archive or link the module and its native test client."""
+    from promptc_native_sources import build_commands, execute
+    sources = [candidate]
+    output = candidate.with_suffix(".a")
+    if suite is not None:
+        client = candidate.parent / suite.name
+        shutil.copyfile(suite, client)
+        sources.append(client)
+        output = client.with_suffix("")
+    # Always create a fresh archive. Updating it in place can retain removed objects.
+    with tempfile.TemporaryDirectory(dir=candidate.parent) as tmp:
+        staged = Path(tmp) / output.name
+        execute(build_commands(native, candidate.parent, sources, staged,
+                               standard=standard.removeprefix("-std="), archive=suite is None))
+        staged.replace(output)
+    return output
+
+
+def run_tests(tree, candidate, rules, extras, target, standard, link=(), native=None):
     data = json.dumps(tree).encode("utf-8")
     python = [sys.executable, "-I", "-B"]
     if target == "Python":
@@ -774,9 +805,14 @@ def run_tests(tree, candidate, rules, extras, target, standard, link=()):
             print("No executable examples or external tests. Checked interface only.")
         return
 
-    binary = compile_module(tree, candidate, standard, link)
     suite = next((p for p in extras if p.suffix in (".rs", ".cpp")), None)
-    if suite:
+    if native:
+        if rules and not suite:
+            raise ValueError("A native library adapter needs a C++ test client")
+        binary = native_library(candidate, native, standard, suite)
+    else:
+        binary = compile_module(tree, candidate, standard, link)
+    if suite and not native:
         staged_suite = candidate.parent / suite.name
         shutil.copyfile(suite, staged_suite)
         objects = [binary] if binary.suffix == ".o" else []
@@ -811,13 +847,14 @@ def publish(folder, files, lock, record):
         raise
 
 
-def split_response(data):
-    """A single response carries both halves of the C++ module."""
-    pair = json.loads(data)
-    if (not isinstance(pair, dict) or set(pair) != {"hpp", "cpp"}
-            or any(not isinstance(v, str) or not v.strip() for v in pair.values())):
-        raise ValueError("Expected a JSON object with hpp and cpp source strings")
-    return pair["cpp"].encode(), pair["hpp"].encode()
+def split_response(data, native_names=()):
+    """Only write the two public files and explicitly listed private sources."""
+    files = json.loads(data)
+    keys = ("cpp", "hpp", *native_names)
+    if (not isinstance(files, dict) or set(files) != set(keys)
+            or any(not isinstance(v, str) or not v.strip() for v in files.values())):
+        raise ValueError("Expected a JSON object with source strings for " + ", ".join(keys))
+    return tuple(files[name].encode() for name in keys)
 
 
 def run():
@@ -964,12 +1001,14 @@ def load_module(src, cache=None, parents=()):
     return mod
 
 
-def compiler_hash(target, mixed):
+def compiler_hash(target, mixed, native=False):
     parts = ["promptc.py", "promptc_project.py", "promptc_types.py", "promptc_api.py"]
     if target != "Python":
         parts.append("promptc_native_api.py")
     if mixed:
         parts.append("promptc_bindings.py")
+    if native:
+        parts.append("promptc_native_sources.py")
     return digest(b"\0".join(Path(__file__).with_name(name).read_bytes() for name in parts))
 
 
@@ -992,6 +1031,14 @@ def build(mod, action, target, modules, project, args=None):
     if mod.legacy and project.config is None:
         project.selection(target, mod.legacy)
     options = project.options(target, tree)
+    native = (project.config or {}).get("native", {}).get(src.stem)
+    native_names = ()
+    if native:
+        from promptc_native_sources import validate as validate_sources
+        if target != "C++" or tree.get("module") != "library" or mod.deps:
+            raise ValueError("Native helper files require a bound C++ library without module dependencies")
+        native_names = validate_sources(native)
+        options["native"] = native
     standard = standard_flag(target, options)
     if target == "Python" and action not in ("verify", "snapshot"):
         check_python(options)
@@ -1041,18 +1088,21 @@ def build(mod, action, target, modules, project, args=None):
         binding_records[name] = entry
 
     header = None
+    native_files = ()
     if action == "regenerate":
         code, provider = generate(args, tree, imports, rules, extras, target, options)
         if split:
-            code, header = split_response(code)
+            code, header, *parts = split_response(code, native_names)
+            native_files = tuple(zip(native_names, parts, strict=True))
     else:
         code = output.read_bytes()
         if split:
             header = output.with_suffix(".hpp").read_bytes()
+            native_files = tuple((name, (output.parent / name).read_bytes()) for name in native_names)
     record = {
         "format": 4, "validation": level, "target": target, "source": src.name, "output": output.name,
         "source_sha256": digest(mod.source), "output_sha256": digest(code),
-        "compiler_sha256": compiler_hash(target, bool(bindings)), "settings": options,
+        "compiler_sha256": compiler_hash(target, bool(bindings), bool(native)), "settings": options,
         "contract_tests_sha256": digest(rules.read_bytes()) if rules else None,
         "example_count": example_count(tree), "generation": provider,
     }
@@ -1060,6 +1110,8 @@ def build(mod, action, target, modules, project, args=None):
         record.update(project=project.name, instance=project.instance, instance_sha256=project.instance_hash)
     if header is not None:
         record.update(header=output.with_suffix(".hpp").name, header_sha256=digest(header))
+    if native_files:
+        record["native_sources_sha256"] = {name: digest(data) for name, data in native_files}
     if extras or assets:
         record["support_sha256"] = {p.name: digest(p.read_bytes()) for p in extras + assets}
     if direct:
@@ -1079,7 +1131,7 @@ def build(mod, action, target, modules, project, args=None):
     if args is None:
         if target == "Python" and not mod.legacy:
             code = python_public_module(code, tree)
-        return _Dependency(mod.api, relative, code, digest(lock_bytes), target, header)
+        return _Dependency(mod.api, relative, code, digest(lock_bytes), target, header, native_files)
     if pinned:
         print(f"Verified {lock} ({level})")
         if action == "verify":
@@ -1098,7 +1150,7 @@ def build(mod, action, target, modules, project, args=None):
         staged_code = code
         if action == "build" and target == "Python" and not mod.legacy and tree.get("module") == "library":
             staged_code = python_public_module(code, tree)
-        candidate = stage(folder, output, staged_code, header, modules, assets)
+        candidate = stage(folder, output, staged_code, header, modules, assets, native_files)
         link = [folder / d.output for d in modules.values() if d.header is not None]
         for name in bindings:
             wrapper = lock.parent / f"{name}.bind.cpp"
@@ -1106,20 +1158,29 @@ def build(mod, action, target, modules, project, args=None):
             staged.write_bytes(glue[wrapper])
             opts = project.options("C++", direct[name].tree)
             implementation = folder / direct[name].output if direct[name].header is not None else None
-            extension = bridge.compile_extension(staged, name, opts["standard"], implementation)
+            helpers = project.config.get("native", {}).get(name)
+            extension = bridge.compile_extension(staged, name, opts["standard"], implementation, native=helpers)
             if action != "build":
                 run_tests(imports[name], extension, None, [], "Python", "")
         if action == "build":
-            print("Built", candidate if target == "Python" else compile_module(tree, candidate, standard, link))
+            if native:
+                result = native_library(candidate, native, standard)
+            elif target == "Python":
+                result = candidate
+            else:
+                result = compile_module(tree, candidate, standard, link)
+            print("Built", result)
             return
-        run_tests(tree, candidate, rules, extras, target, standard, link)
-        if candidate.read_bytes() != code or (split and candidate.with_suffix(".hpp").read_bytes() != header):
+        run_tests(tree, candidate, rules, extras, target, standard, link, native)
+        if (candidate.read_bytes() != code or (split and candidate.with_suffix(".hpp").read_bytes() != header)
+                or any((folder / name).read_bytes() != data for name, data in native_files)):
             raise ValueError("The staged source changed during testing")
         if action == "test":
             return
         files = dict(glue)
         if action == "regenerate":
             files[output] = code
+            files.update({output.parent / name: data for name, data in native_files})
             if split:
                 files[output.with_suffix(".hpp")] = header
         publish(folder, files, lock, record)

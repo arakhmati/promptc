@@ -1,0 +1,14 @@
+{
+  "binding": "signal_ops",
+  "description": "Measure a single channel of signed 16-bit PCM audio.",
+  "classes": {
+    "Metrics": "Metrics"
+  },
+  "functions": {
+    "analyze": "analyze"
+  },
+  "arguments": "named",
+  "release_gil": [
+    "analyze"
+  ]
+}

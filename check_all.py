@@ -89,9 +89,44 @@ print("Verified import", vectors.__file__)
                        check=True, timeout=15)
 
 
+def check_signal_gpu():
+    """Exercise the native client, the binding and the Python program on CUDA hardware."""
+    host = ROOT / "src/signal_report.prompt"
+    select = ("--instance", "hybrid")
+    driver("test", ROOT / "src/signal_ops.prompt", *select)
+    driver("test", host, *select)
+    driver("build", host, *select)
+    folder = ROOT / "build/signal_report/hybrid"
+    probe = """
+from importlib.machinery import ExtensionFileLoader
+import sys
+sys.path.insert(0, sys.argv[1])
+import signal_ops, signal_report
+assert isinstance(signal_ops.__loader__, ExtensionFileLoader), signal_ops.__file__
+assert signal_report.signal_ops is signal_ops
+assert {s for s in dir(signal_ops) if not s.startswith('_')} == {'Metrics', 'analyze'}
+for n in (0, 1, 31, 32, 33, 255, 256, 257, 1025, 1048577):
+    samples = [((i * 4093) % 65536) - 32768 for i in range(n)]
+    expected = (min(samples, default=0), max(samples, default=0),
+                sum(abs(a - b) for a, b in zip(samples, samples[1:])),
+                sum(x * x for x in samples))
+    m = signal_ops.analyze(samples=samples)
+    assert isinstance(m, signal_ops.Metrics)
+    assert (m.minimum, m.maximum, m.variation, m.energy) == expected, (n, expected)
+print("Verified CUDA metrics through", signal_ops.__file__)
+"""
+    subprocess.run([*PYTHON, "-I", "-c", probe, folder], check=True, timeout=120)
+    result = subprocess.check_output([*PYTHON, folder / "signal_report.py", "-3", "1", "1", "-2"],
+                                     text=True, timeout=30)
+    if result != "min=-3 max=1 variation=7 energy=15\n":
+        raise ValueError(f"Unexpected hybrid CLI result {result!r}")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--source-only", action="store_true",
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--with-cuda", action="store_true", help="Also run the five-language GPU example")
+    mode.add_argument("--source-only", action="store_true",
                      help="Check ASTs, public APIs, bindings and hashes without executing implementations")
     args = cli.parse_args()
     if not args.source_only:
@@ -112,7 +147,11 @@ def main():
     if not args.source_only:
         check_relay()
         check_mixed()
-        print(f"Ran {cases} examples in each of {len(LANGUAGES)} languages and checked the mixed instance.")
+        if args.with_cuda:
+            check_signal_gpu()
+        else:
+            print("Skipped GPU execution. Use --with-cuda on a Linux x86-64 CUDA machine.")
+        print(f"Ran {cases} examples in each of {len(LANGUAGES)} languages and checked Python/C++ bindings.")
 
 
 if __name__ == "__main__":

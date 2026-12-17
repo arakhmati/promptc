@@ -70,6 +70,21 @@ class Project:
                 raise ValueError("Supported binding: Python host to C++ library via pybind11")
             if not isinstance(spec.get("prompt"), str) or not spec["prompt"].endswith(".prompt"):
                 raise ValueError(f"Specify a binding prompt for {dep}")
+        helpers = config.get("native", {})
+        if not isinstance(helpers, dict):
+            raise ValueError("Expected a native table keyed by C++ module")
+        if helpers:
+            from promptc_native_sources import validate
+            used = set()
+            for dep, spec in helpers.items():
+                if dep not in bindings or dep not in self.config["projects"][self.name]["modules"]:
+                    raise ValueError(f"Native sources require a bound C++ module in this project: {dep}")
+                if config.get("targets", {}).get("cpp", {}).get("layout", "split") != "split":
+                    raise ValueError("Native helpers require the split C++ layout")
+                names = validate(spec)
+                if not names or used.intersection(names):
+                    raise ValueError("Give each native module its own source files")
+                used.update(names)
         return replace(self, config=config, instance=name,
                        instance_hash=hashlib.sha256(data).hexdigest())
 
