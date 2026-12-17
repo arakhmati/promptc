@@ -33,6 +33,14 @@ def check_files(root):
     import tomllib
 
     root = Path(root).resolve()
+    manifest = root / "promptc.toml"
+    workspace = tomllib.loads(manifest.read_text(encoding="utf-8")).get("workspace", {}) if manifest.is_file() else {}
+    config = workspace.get("configuration_files", [])
+    if not isinstance(config, list) or any(
+            not isinstance(item, str) or Path(item).is_absolute() or ".." in Path(item).parts
+            or any(c in item for c in "*?[]") or not (root / item).is_file() for item in config):
+        raise ValueError("workspace.configuration_files requires exact relative file paths")
+    settings = {Path(item) for item in config}
     sources, prompts, generated = set(), set(), set()
     for parent, folders, files in os.walk(root):
         # Another process may be running examples in a temporary copy.
@@ -47,6 +55,8 @@ def check_files(root):
                 generated.add(path)
             if path.suffix == ".prompt":
                 prompts.add(path)
+            elif path in settings:
+                continue
             elif path.suffix.lower() in SOURCE_SUFFIXES:
                 sources.add(path)
             elif (root / path).is_file():

@@ -149,6 +149,21 @@ prompts fail the check. Build directories, caches and local environments
 are excluded. File prompt examples document the file's job. Module
 examples and test suites provide the executable checks.
 
+### Configuration files
+
+Configuration files may use any format and need no companion prompt.
+For example, the instance TOMLs, lock files and JSON tuning reports are
+already outside the source inventory. If a tool uses a programming-language
+extension for configuration, identify it by its exact project-relative
+path in `promptc.toml` under the existing `[workspace]` table.
+
+```toml
+configuration_files = ["tools/vite.config.js", "tools/settings.py"]
+```
+
+This only classifies files for prompt coverage. The tool that owns the
+configuration reads it. The example paths above are illustrative.
+
 ## Write a portable contract
 
 Use two spaces per indentation level. Keep types and section headings

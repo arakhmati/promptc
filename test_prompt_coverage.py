@@ -51,6 +51,20 @@ class PromptCoverageTests(unittest.TestCase):
             Path(name): Path(f"specs/{name}.prompt") for name in paths
         })
 
+    def test_configuration_is_data_even_if_a_tool_uses_a_script_extension(self):
+        for name in ("game.json", "tools/controls.yaml", "game.cfg", "music.ini", "settings.custom"):
+            self.write(name, "preset")
+        self.write("tools/vite.config.js", "export default {}")
+        self.write("tools/settings.py", "raise AssertionError('must not be executed')")
+        manifest = self.write("promptc.toml", '[workspace]\nconfiguration_files = ["tools/vite.config.js", "tools/settings.py"]\n')
+        self.assertEqual(check_files(self.root), {})
+        self.write("tools/play.js", "")
+        with self.assertRaisesRegex(ValueError, "Missing prompt for tools/play.js"):
+            check_files(self.root)
+        manifest.write_text('[workspace]\nconfiguration_files = ["tools/*.js"]\n')
+        with self.assertRaisesRegex(ValueError, "exact relative file paths"):
+            check_files(self.root)
+
     def test_builds_caches_and_exports_are_ignored(self):
         for path in ("build/old.py", "stl/build/queue.cpp", ".git/hooks/job.sh", "relay.html",
                      ".venv/tool.py", "__pycache__/old.py", "tools/node_modules/index.js"):

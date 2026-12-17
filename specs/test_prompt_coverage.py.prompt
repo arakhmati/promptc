@@ -4,6 +4,9 @@ Test: test_prompt_coverage.py
     In temporary repositories check that a new Python test, shell script,
     Rust client, script with a shebang and any extension, and header
     each require a distinct prompt that mirrors its complete path.
+    Accept configuration in arbitrary data formats. Honor exact paths
+    for configuration with a script extension while still requiring a
+    prompt for a neighboring script. Refuse broad path exemptions.
     Ignore old builds, caches, installed dependencies and exported relay.html.
     Skip temporary copies staged by a concurrent example runner while
     detecting other new files in the same instance.

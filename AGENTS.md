@@ -5,6 +5,11 @@ Start with the specification and update it with the implementation.
 Describe the intended behavior in English and include concrete examples.
 Implementation helpers can stay private.
 
+Configuration files can use any format and need no prompt. Keep instance
+selection and links in the existing TOML. For configuration that uses a
+source extension, list its exact path in `workspace.configuration_files`
+so the coverage check can distinguish it from a program or test.
+
 - A module in `src/` or `stl/` can have one implementation per instance.
   Use the shared module prompt for the contract. Give each implementation
   a separate `Source` prompt in `specs/generated/` mirroring the exact

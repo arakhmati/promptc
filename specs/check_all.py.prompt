@@ -3,7 +3,10 @@ Script: check_all.py
     Check the whole workspace from its root, including new sources
     that have yet to be committed. Match every source, test and script
     to one prompt before running any tests. Ignore build products,
-    caches, temporary staging copies and local environments.
+    caches, temporary staging copies and local environments. Exempt
+    configuration data in any format. Honor exact configuration_files
+    paths under workspace when a tool uses a source extension for
+    its settings. Never interpret those settings as program code.
     Require a dedicated Source prompt for every locked implementation.
     Use its module lock to find the shared contract too. Use the selected
     binding prompt for a wrapper and exact path mirrors for other files.
