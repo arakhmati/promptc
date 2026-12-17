@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "target": "Python",
+  "source": "relay.prompt",
+  "output": "relay.py",
+  "source_sha256": "d632a2df631534ae91315ba5b121cd7e45220d82131497cecaa30d8fd976a9a4",
+  "output_sha256": "205b0c5f79d02d99a2df94feb8a3020d9785993afc9771b49b063b51de256210",
+  "compiler_sha256": "4f4d807e9dd49bfe3aaecb4f7ed540e8945cc93a6df21b802ea66438478c626c",
+  "contract_tests_sha256": "6329744fa25f873744f6ee88f8855d986a7ae3262b1362d7c2476704de815c90",
+  "example_count": 12,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "dependency_locks_sha256": {
+    "ecs": "0f30b884f18daf388abb0a05dbc5ce69a9ab4d5d9d0ff06e5b6db3e60762ca1f"
+  }
+}

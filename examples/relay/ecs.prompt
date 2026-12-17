@@ -1,0 +1,167 @@
+Language: Python
+
+Struct Entity:
+  unique_id: integer identifying the entity within a world
+
+Struct EntityComponentDatabase:
+  next_id: integer, initially zero
+  entities: read-only map from Entity to components keyed by type, initially empty
+
+Struct AddedEntity:
+  ecdb: EntityComponentDatabase
+  entity: Entity
+
+Struct Systems:
+  groups: tuple of pairs of a priority and a tuple of systems, initially empty
+
+Function create_ecdb:
+  Inputs:
+  Returns: EntityComponentDatabase
+  Behavior:
+    Start an empty world. Each edit returns a new snapshot. Older snapshots
+    stay playable, so games can undo a move or try several futures.
+    Count live entities with len(ecdb). Share unchanged rows across snapshots.
+    Entity handles are immutable and compare by ID. Games supply immutable
+    components of their own choosing, such as position, velocity or health.
+  Examples:
+    Given:
+    Expect:
+      next_id: 0
+
+Function add_entity:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    components: optional iterable of components, empty by default
+  Returns: AddedEntity
+  Behavior:
+    Assign the next ID and advance it by one. Keep one component of each
+    concrete type. Later values of a type replace earlier ones.
+    Return a named pair that can also be unpacked as ecdb, entity.
+  Examples:
+    Given:
+      ecdb: {}
+      components: ["courier", 3]
+    Expect:
+      entity.unique_id: 0
+      ecdb.next_id: 1
+
+    Given:
+      ecdb: {"next_id": 7}
+      components: []
+    Expect:
+      entity.unique_id: 7
+      ecdb.next_id: 8
+
+Function remove_entity:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+  Returns: EntityComponentDatabase
+  Behavior:
+    Retire the entity and all its components. Leave the next ID alone.
+
+Function add_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component: immutable value
+  Returns: EntityComponentDatabase
+  Behavior:
+    Give the entity this component. Replacing a value keeps its place in the row.
+
+Function get_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component_type: component class
+  Returns: component or None
+  Behavior:
+    Look up the given type on the entity. Return None if either is absent.
+
+Function remove_component:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    entity: Entity
+    component_type: component class
+  Returns: EntityComponentDatabase
+  Behavior:
+    Drop that type from the row. An entity can live on without any components.
+
+Function query:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    component_types: optional iterable of component classes, default None
+    filter_function: optional predicate on a component row, default None
+  Returns: iterator of pairs of an Entity and a tuple of components
+  Behavior:
+    Visit live entities in creation order. Require every requested type and
+    return the values in request order. Extra components are fine. For example,
+    a courier with position, velocity and cargo can still move. A stationary
+    beacon with only a position does not match a position and velocity query.
+    An empty request matches everyone and returns empty tuples. Omitting
+    the request returns all values in insertion order. When a predicate is
+    supplied, give it the full read-only row and keep only matches.
+
+Function create_systems:
+  Inputs:
+  Returns: Systems
+  Behavior:
+    Create an empty immutable schedule.
+  Examples:
+    Given:
+    Expect:
+      groups: []
+
+Function add_system:
+  Inputs:
+    systems: Systems
+    system: any game-defined system
+    priority: integer, lower runs earlier
+  Returns: Systems
+  Behavior:
+    Register the system in a new schedule. Keep priority groups in ascending
+    order and systems within each group in registration order. Registering
+    the same system again at the same priority has no effect.
+  Examples:
+    Given:
+      systems: {"groups": [[20, ["move"]]]}
+      system: "plan"
+      priority: 10
+    Expect:
+      groups: [[10, ["plan"]], [20, ["move"]]]
+
+    Given:
+      systems: {"groups": [[10, ["courier"]]]}
+      system: "echo"
+      priority: 10
+    Expect:
+      groups: [[10, ["courier", "echo"]]]
+
+    Given:
+      systems: {"groups": [[10, ["courier", "echo"]]]}
+      system: "courier"
+      priority: 10
+    Expect:
+      groups: [[10, ["courier", "echo"]]]
+
+Function get_systems_by_priority:
+  Inputs:
+    systems: Systems
+  Returns: iterator of tuples of systems
+  Behavior:
+    Yield one group at a time in execution order, leaving out the priority numbers.
+
+Function process_systems:
+  Inputs:
+    ecdb: EntityComponentDatabase
+    systems: Systems
+    process_system: callback taking ecdb and system and yielding actions
+    process_action: callback taking ecdb and action and returning an updated world
+  Returns: EntityComponentDatabase
+  Behavior:
+    Run one tick. All systems at a given priority observe the same snapshot.
+    Collect all their actions before applying any. Apply them in the order
+    collected, passing each new world to the next action. The next priority
+    sees the resulting world. For example, two travelers can both plan moves
+    from the same positions before a later system resolves collisions.
+    Call both callbacks with the named keyword arguments. Return the final world.

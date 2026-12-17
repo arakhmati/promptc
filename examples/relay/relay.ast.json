@@ -1,0 +1,269 @@
+{
+  "language": "Python",
+  "structs": {
+    "Room": {
+      "rows": "tuple of equal-length text rows, top to bottom",
+      "name": "room title, default Practice"
+    },
+    "Position": {
+      "cell": "zero-based cell number, counting across each row from the top left"
+    },
+    "Drive": {
+      "sign": "horizontal steering multiplier, 1 for amber and -1 for blue"
+    },
+    "Intent": {
+      "cell": "proposed destination for this turn"
+    },
+    "Run": {
+      "amber": "cell occupied by the amber courier",
+      "blue": "cell occupied by the blue courier",
+      "moves": "number of commands that actually changed the positions",
+      "gate_open": "true while a courier stands on a switch",
+      "won": "true when both couriers occupy their own docks at once"
+    }
+  },
+  "functions": {
+    "rooms": {
+      "inputs": {},
+      "returns": "tuple of Room",
+      "behavior": "Relay is a puzzle about two couriers sharing a control signal.\nA and B mark the amber and blue starts. Their docks are a and b.\nA dot is floor, # is a wall, + is a switch and = is a gate.\nReturn these six rooms in order. Spaces separate rows.\n\nFirst signal   ..a.b.. #..#..# ...#... .#...#. A.....B\nSlipstream     .a...b. ....... ##.#... A...#.B .......\nOffset         .a.#..b .#..... .A#.#.B .#...#. .......\nOpen circuit   .a..#b. ....#.. .+..##= ..#.... ..A...B\nSwitchback     ..a.#b. ..#.##= A#..#B. ..#.#.. +......\nLast crossing  a..#..b ...=... ##.#### ....B.. .A+.#..",
+      "examples": []
+    },
+    "start": {
+      "inputs": {
+        "room": "Room"
+      },
+      "returns": "ecs.EntityComponentDatabase",
+      "behavior": "Create a fresh world with the amber courier first, then blue.\nGive each a Position at its start and the corresponding Drive.\nThe starts are ordinary floor when vacated.",
+      "examples": []
+    },
+    "step": {
+      "inputs": {
+        "room": "Room",
+        "world": "ecs.EntityComponentDatabase",
+        "command": "one of U, R, D, L"
+      },
+      "returns": "ecs.EntityComponentDatabase",
+      "behavior": "Run an ECS tick. The two steering systems plan from the same snapshot.\nBoth travel up or down together. For left or right, amber follows the\ncommand and blue moves in the opposite direction. Each travels one tile.\nAn edge, wall or closed gate stops only the affected courier.\nA switch held at the start of a turn opens every gate for that turn.\nA courier standing on a gate can leave even when the gate has closed.\n\nResolve both intents at the next priority. If they would meet in one\nsquare or exchange places, both stay put. Following the other courier\ninto a just-vacated square is fine. Clear the intents for the next turn.\nPreserve the input world. Once both are docked the puzzle is complete.",
+      "examples": []
+    },
+    "replay": {
+      "inputs": {
+        "room": "Room",
+        "commands": "text of successive commands"
+      },
+      "returns": "Run",
+      "behavior": "Start the room and play the commands with step. Count only effective\nturns. Report the final positions, switch and completion status.",
+      "examples": [
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A...B",
+                ".a.b."
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 1,
+            "blue": 3,
+            "moves": 1,
+            "won": false
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A#..B",
+                ".a.b."
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 3,
+            "moves": 1
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A.B",
+                "a.b"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 2,
+            "moves": 0
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "AB",
+                "ab"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 0,
+            "blue": 1,
+            "moves": 0
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A.",
+                "B.",
+                "ab"
+              ]
+            },
+            "commands": "D"
+          },
+          "expect": {
+            "amber": 2,
+            "blue": 4
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "R"
+          },
+          "expect": {
+            "amber": 1,
+            "blue": 7,
+            "gate_open": true
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "RR"
+          },
+          "expect": {
+            "amber": 2,
+            "blue": 6,
+            "gate_open": false
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A+.b",
+                "a.=B"
+              ]
+            },
+            "commands": "RRR"
+          },
+          "expect": {
+            "amber": 3,
+            "blue": 5
+          }
+        },
+        {
+          "given": {
+            "room": {
+              "rows": [
+                "A...B",
+                ".a.b."
+              ]
+            },
+            "commands": "URDU"
+          },
+          "expect": {
+            "amber": 6,
+            "blue": 8,
+            "moves": 2,
+            "won": true
+          }
+        }
+      ]
+    },
+    "compile_room": {
+      "inputs": {
+        "room": "Room"
+      },
+      "returns": "JSON object describing the playable state graph",
+      "behavior": "Explore all reachable pairs by calling step. Give the start index zero\nand each other pair one index. Include the room name, rows, par and states.\nEach state gives amber and blue cell numbers, open for the switch status,\nnext for the four destination indices in URDL order, and hint.\nBlocked moves stay on the same index. Every solved state is terminal.\nPar is the fewest moves from the start. In each state suggest the first\nmove of a shortest remaining solution, breaking ties in URDL order.\nUse done for a win and undo if a position has no route to the docks.",
+      "examples": [
+        {
+          "given": {
+            "rows": [
+              "A...B",
+              ".a.b."
+            ]
+          },
+          "expect": {
+            "par": 2
+          }
+        },
+        {
+          "given": {
+            "rows": [
+              "..a.b..",
+              "#..#..#",
+              "...#...",
+              ".#...#.",
+              "A.....B"
+            ]
+          },
+          "expect": {
+            "par": 6
+          }
+        },
+        {
+          "given": {
+            "rows": [
+              "a..#..b",
+              "...=...",
+              "##.####",
+              "....B..",
+              ".A+.#.."
+            ]
+          },
+          "expect": {
+            "par": 17
+          }
+        }
+      ]
+    },
+    "render_game": {
+      "inputs": {},
+      "returns": "self-contained offline HTML as text",
+      "behavior": "Compile all rooms with compile_room. The browser follows the resulting\nedges and hints so there is only one implementation of the game rules.\nMake each courier and dock distinct in both color and shape. Explain\nmirrored steering and introduce switches when they first appear.\nSupport arrow keys, WASD, swipes and on-screen controls. Include undo,\nrestart, a one-move hint, a room picker, a move counter and par.\nLet the player advance after docking and replay any completed puzzle.",
+      "examples": []
+    },
+    "main": {
+      "inputs": {},
+      "returns": "nothing",
+      "behavior": "When run as a script, write relay.html and open it in the default browser.\nWith --export FILE just write that file. Importing the module does nothing.",
+      "examples": []
+    }
+  },
+  "uses": [
+    "ecs"
+  ]
+}

@@ -1,5 +1,6 @@
-"""Exercise the driver in isolated directories with no model or rules.py."""
+"""Exercise the driver in isolated directories without a model."""
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -57,13 +58,13 @@ class DriverTests(unittest.TestCase):
         self.lock = self.src.with_suffix(".lock.json")
         self.src.write_text(SPEC + EXAMPLES, encoding="utf-8")
 
-    def cli(self, action, *args, ok=True):
+    def cli(self, action, *args, ok=True, src=None):
         proc = subprocess.run(
-            [sys.executable, DRIVER, action, self.src, *args],
+            [sys.executable, DRIVER, action, src or self.src, *args],
             cwd=self.root, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(proc.returncode == 0, ok, (action, proc.stdout, proc.stderr))
-        return proc.stdout
+        return proc.stdout if ok else proc.stderr
 
     def generate(self, code, ok=True):
         fixture = self.root / "response.txt"
@@ -104,6 +105,57 @@ class DriverTests(unittest.TestCase):
         self.output.write_text(GOOD + "# same behavior, different bytes\n", encoding="utf-8")
         self.cli("verify", ok=False)
         self.cli("test")
+
+    def test_uses_parses_offline_and_reports_missing_or_cyclic_modules(self):
+        self.assertNotIn("uses", json.loads(self.cli("ast")))
+        self.src.write_text("Language: Python\nUses: storage, math_ops\n")
+        self.assertEqual(json.loads(self.cli("ast"))["uses"], ["storage", "math_ops"])
+        self.assertIn("storage.prompt", self.cli("build", ok=False))
+        (self.root / "storage.prompt").write_text("Language: Python\nUses: summary\n")
+        self.assertIn("summary -> storage -> summary", self.cli("build", ok=False))
+        self.src.write_text("Language: Python\nUses: ../outside\n")
+        self.cli("ast", ok=False)
+
+    def test_staged_and_direct_imports_pin_transitive_dependencies(self):
+        def module(name, prompt, code):
+            path = self.root / f"{name}.prompt"
+            path.write_text("Language: Python\n" + prompt)
+            path.with_suffix(".py").write_text(code)
+            self.cli("accept-authored", src=path)
+            return path
+
+        calculate = """Function total:
+  Inputs:
+    values: tuple
+  Returns: integer
+  Behavior:
+    Add the values.
+"""
+        base = module("arithmetic", calculate, "def total(values): return sum(values)\n")
+        mid = module("stats", "Uses: arithmetic\n" + calculate,
+                     "import arithmetic\ndef total(values): return arithmetic.total(values)\n")
+        self.src.write_text(SPEC.replace("Language: Python", "Language: Python\nUses: stats") + EXAMPLES)
+        self.src.with_suffix(".rules.py").write_text(
+            "import sys, pathlib\nsys.path.insert(0, str(pathlib.Path(sys.argv[1]).resolve().parent))\n"
+            "import summary\nassert summary.summarize((3, 4)).total == 7\n"
+        )
+        self.generate("import stats\n" + GOOD.replace("sum(values)", "stats.total(values)"))
+        self.cli("verify")
+        self.cli("test")
+        pinned = json.loads(self.lock.read_bytes())["dependency_locks_sha256"]
+        mid_lock = mid.with_suffix(".lock.json").read_bytes()
+        self.assertEqual(pinned, {"stats": hashlib.sha256(mid_lock).hexdigest()})
+
+        # Even a behavior-preserving edit changes the selected compilation.
+        base.with_suffix(".py").write_text("def total(values): return sum(values, 0)\n")
+        for action in ("verify", "test", "accept-authored"):
+            self.assertIn("Stale snapshot for arithmetic.prompt", self.cli(action, ok=False))
+        self.cli("accept-authored", src=base)
+        self.assertIn("Stale snapshot for stats.prompt", self.cli("build", ok=False))
+        self.cli("accept-authored", src=mid)
+        self.assertIn("Stale snapshot for summary.prompt", self.cli("build", ok=False))
+        self.cli("accept-authored")
+        self.cli("build")
 
 
 if __name__ == "__main__":

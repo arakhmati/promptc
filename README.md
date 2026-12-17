@@ -30,6 +30,93 @@ Its example tests run without a display.
 | --- | --- | --- | --- | --- |
 | Quine–McCluskey | [prompt](examples/quine_mccluskey/quine_mccluskey.prompt) | [JSON](examples/quine_mccluskey/quine_mccluskey.ast.json) | [module](examples/quine_mccluskey/quine_mccluskey.py) | 11 embedded examples and an independent enumeration of 7,171 cases |
 | 2048 | [prompt](examples/2048/2048.prompt) | [JSON](examples/2048/2048.ast.json) | [module](examples/2048/2048.py) | 12 embedded examples and a headless rules suite |
+| ECS | [prompt](examples/relay/ecs.prompt) | [JSON](examples/relay/ecs.ast.json) | [module](examples/relay/ecs.py) | 7 examples and 5 engine tests |
+| Relay | [prompt](examples/relay/relay.prompt) | [JSON](examples/relay/relay.ast.json) | [module](examples/relay/relay.py) | 12 examples and 3 game tests |
+
+## Relay and the entity-component system
+
+[Relay](examples/relay/relay.prompt) is a six-room puzzle built on a reusable
+[entity-component system](examples/relay/ecs.prompt). Start the game from the
+repository root with Python 3.10 or later.
+
+```sh
+python promptc.py verify examples/relay/relay.prompt
+python examples/relay/relay.py
+```
+
+The second command writes `relay.html` in the current directory and opens it.
+Use `python examples/relay/relay.py --export relay.html` to save a standalone
+copy for a phone or another machine. It plays offline.
+
+Move with the arrows, WASD or swipes. Amber follows the controls. Blue mirrors
+horizontal moves. Dock both at once. A wall lets one courier wait while the
+other moves. A courier on a green switch opens the gate for the next turn.
+Use **H** to see one optimal move, **Z** to undo and **R** to restart.
+
+### From one prompt to two
+
+An optional `Uses` line after the language names sibling modules. For example,
+the game starts with
+
+```text
+Language: Python
+Uses: ecs
+
+Struct Room:
+  rows: tuple of equal-length text rows, top to bottom
+  name: room title, default Practice
+```
+
+This puts `"uses": ["ecs"]` in the [game AST](examples/relay/relay.ast.json).
+Each source still produces one module. The engine owns snapshots, component
+queries and scheduling. The game supplies Position, Drive and Intent components.
+The two steering systems plan against the same world. A later system resolves
+collisions, so neither courier gets to move first.
+
+The Python module explores every reachable position using that same turn
+function. Reverse breadth-first search supplies par and a shortest hint even
+for positions reached after a mistake. The offline page walks the resulting
+table. Undo restores an earlier index. This works well for two couriers on a
+small board. More independent actors would increase the table size quickly.
+
+### Testing and pinning modules
+
+```sh
+python promptc.py test examples/relay/ecs.prompt
+python promptc.py test examples/relay/relay.prompt
+python promptc.py ast examples/relay/relay.prompt --function step
+```
+
+The ECS suite exercises branching histories, projection, simultaneous planning
+and the ten-entity simulation. An independent reference model checks all
+3,469 reachable pairs, their 13,876 directional transitions and shortest
+hints. The six rooms take 6, 7, 9, 8, 14 and 17 moves at par.
+
+List multiple modules with commas. Resolve each name to a sibling
+`<name>.prompt`. All commands except `ast` verify dependencies recursively.
+The driver rejects cycles and stages verified modules alongside a candidate.
+Generation provides the model with the dependency ASTs. Each module's
+lock pins the hashes of its direct dependencies' lock files. Changing a
+dependency invalidates downstream snapshots, even after the dependency
+itself has been accepted again.
+
+After editing the engine and its implementation, review and accept the
+engine first, then recheck the game against the new engine.
+
+```sh
+python promptc.py accept-authored examples/relay/ecs.prompt
+python promptc.py accept-authored examples/relay/relay.prompt
+python promptc.py verify examples/relay/relay.prompt
+```
+
+The engine adapts [arakhmati/ecs](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/ecs/ecs.py)
+and its [movement test](https://github.com/arakhmati/ecs/blob/e648e6d12a615608da70721a36d041c456469a67/unit_tests/test_ecs.py).
+The [movement system](https://github.com/arakhmati/rogue/blob/154fb6d3905339cb35b76ef98efd4672a36f8fdd/rogue/systems/movement_system.py)
+illustrates why a position and velocity query must include actors with
+other components too. The new version explicitly orders priorities, preserves
+registration order and collects all actions in a group before applying them.
+It uses a shallow copy of the entity index per edit and shares unchanged
+read-only rows. Components are immutable values supplied by the game.
 
 ## Write a specification
 
@@ -79,7 +166,8 @@ For example, the first element of `functions.minimize.examples` is
 
 ### Reading the grammar
 
-- Use two spaces per level. Start with `Language`, then declare structs and
+- Use two spaces per level. Start with `Language`, optionally list
+  modules with `Uses`, then declare structs and
   functions. The parser keeps field types, return descriptions and English
   behavior as strings. The Python target is implemented. Rust declarations can
   be inspected with `ast` only.
@@ -142,7 +230,7 @@ Refresh one after editing its prompt with the following command in a UTF-8 shell
 python promptc.py ast examples/quine_mccluskey/quine_mccluskey.prompt > examples/quine_mccluskey/quine_mccluskey.ast.json
 ```
 
-The two shipped snapshots were authored by Codex and accepted offline.
+The shipped snapshots were authored by Codex and accepted offline.
 The language checks the structure of declarations. The LLM interprets behavior,
 so examples and independent tests matter.
 

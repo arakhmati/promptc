@@ -3,10 +3,11 @@
 import argparse
 import ast
 from collections import deque
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 import hashlib
 import importlib.util
 import json
+import keyword
 from pathlib import Path
 from random import Random
 import re
@@ -68,6 +69,15 @@ def parse(source):
             values[name] = value
             pos += 1
         return values
+
+    if (peek() or "").startswith("Uses:"):
+        names = [name.strip() for name in peek()[5:].split(",")]
+        if any(not re.fullmatch(IDENT, name) or keyword.iskeyword(name) for name in names):
+            raise error("Expected a comma-separated list of sibling module names")
+        if len(names) != len(set(names)):
+            raise error("Duplicate module in Uses")
+        tree["uses"] = names
+        pos += 1
 
     while peek():
         head = re.fullmatch(rf"(Struct|Function) ({IDENT}):", peek())
@@ -172,6 +182,8 @@ def _select(result, path):
 def _run_examples(tree, candidate):
     """Run inside a child interpreter. The example data is never evaluated as code."""
     sys.dont_write_bytecode = True
+    if tree.get("uses"):
+        sys.path.insert(0, str(candidate.resolve().parent))
     spec = importlib.util.spec_from_file_location("_promptc_candidate", candidate)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -214,12 +226,24 @@ def check(code, tree, filename="<generated>"):
             raise ValueError(f"Wrong function signature {name}")
 
 
-def generate(args, tree):
+@dataclass(frozen=True)
+class _Dependency:
+    tree: dict
+    code: bytes
+    lock_sha256: str
+
+
+def generate(args, tree, modules):
     if args.fixture:
         data = args.fixture.read_bytes()
         return data, {"provider": "offline fixture", "model": None, "sha256": digest(data)}
+    instruction = INSTRUCTION
+    if modules:
+        instruction += "\nImport the local modules in uses by name. Their specifications follow.\n"
+        instruction += json.dumps({name: mod.tree for name, mod in modules.items()}, ensure_ascii=False)
+        instruction += "\nImplement only the following module."
     body = {"model": args.model, "stream": False, "options": {"temperature": 0},
-            "prompt": INSTRUCTION + "\n" + json.dumps(tree, ensure_ascii=False)}
+            "prompt": instruction + "\n" + json.dumps(tree, ensure_ascii=False)}
     req = Request("http://127.0.0.1:11434/api/generate", json.dumps(body).encode(),
                   {"Content-Type": "application/json"})
     with urlopen(req, timeout=180) as response:
@@ -241,11 +265,13 @@ def run_tests(tree, candidate, rules):
                        check=True, timeout=30)
 
 
-def accept(output, code, lock, record, tree, rules):
+def accept(output, code, lock, record, tree, rules, modules):
     """Test a staged copy before replacing the accepted implementation and lock."""
     with tempfile.TemporaryDirectory(dir=output.parent) as folder:
         staged = Path(folder) / output.name
         staged.write_bytes(code)
+        for name, mod in modules.items():
+            (staged.parent / f"{name}.py").write_bytes(mod.code)
         run_tests(tree, staged, rules)
         if staged.read_bytes() != code:
             raise ValueError("The staged source changed during testing")
@@ -290,36 +316,53 @@ def run():
     if (args.model or args.fixture) and args.action != "regenerate":
         cli.error("--model and --fixture are available for regenerate")
 
-    source = src.read_bytes()
-    tree = parse(source.decode("utf-8"))
     if args.action == "ast":
+        tree = parse(src.read_text(encoding="utf-8"))
         if args.function:
             if args.function not in tree["functions"]:
                 cli.error(f"Unknown function {args.function}")
             tree = {args.function: tree["functions"][args.function]}
         print(json.dumps(tree, indent=2))
         return
+    if args.action == "regenerate" and not (args.model or args.fixture):
+        cli.error("Choose --model or --fixture")
+    build(src, args, {})
+
+
+def build(src, args, modules, parents=()):
+    """Verify dependencies once, from the leaves up. Only the requested module may change."""
+    action = "verify" if parents else args.action
+    source = src.read_bytes()
+    tree = parse(source.decode("utf-8"))
     if tree["language"] != "Python":
         raise ValueError("This driver implements only the Python backend")
+
+    chain = parents + (src.stem,)
+    for name in tree.get("uses", []):
+        if name in chain:
+            raise ValueError("Module cycle: " + " -> ".join(chain + (name,)))
+        if name not in modules:
+            dep = src.with_name(f"{name}.prompt")
+            modules[name] = build(dep, args, modules, chain)
 
     output = src.with_suffix(".py")
     lock = src.with_suffix(".lock.json")
     rules = next((p for p in (src.with_suffix(".rules.py"), src.with_name("rules.py"))
                   if p.is_file() and p != output), None)
-    if args.action == "regenerate":
-        if not (args.model or args.fixture):
-            cli.error("Choose --model or --fixture")
-        code, provider = generate(args, tree)
+    if action == "regenerate":
+        code, provider = generate(args, tree, modules)
     else:
         code = output.read_bytes()
-        if args.action == "test":
+        if action == "test":
             check(code, tree, output.name)
             run_tests(tree, output, rules)
             return
-        if args.action == "accept-authored":
+        if action == "accept-authored":
             provider = {"provider": "Codex-authored snapshot", "model": None}
         else:
-            provider = json.loads(lock.read_bytes())["generation"]
+            lock_bytes = lock.read_bytes()
+            saved = json.loads(lock_bytes)
+            provider = saved["generation"]
 
     record = {
         "format": 2, "target": tree["language"], "source": src.name, "output": output.name,
@@ -329,14 +372,18 @@ def run():
         "example_count": sum(len(fn["examples"]) for fn in tree["functions"].values()),
         "generation": provider,
     }
-    if args.action in ("build", "verify"):
-        if record != json.loads(lock.read_bytes()):
-            raise ValueError("Stale snapshot")
+    if tree.get("uses"):
+        record["dependency_locks_sha256"] = {name: modules[name].lock_sha256 for name in tree["uses"]}
+    if action in ("build", "verify"):
+        if record != saved:
+            raise ValueError(f"Stale snapshot for {src.name}")
         check(code, tree, output.name)
+        if parents:
+            return _Dependency(tree, code, digest(lock_bytes))
         print("Verified", output)
         return
     check(code, tree, output.name)
-    accept(output, code, lock, record, tree, rules)
+    accept(output, code, lock, record, tree, rules, modules)
 
 
 if __name__ == "__main__":
