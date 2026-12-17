@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "25ef31ded84635a26e1373bf895766f0a9b1fd4dd862fdfd18d9fd351007a250",
+    "behavior": "6dd00d2e01cab395d25e821510972cc5c144e01457e06221df9d064969fee865",
+    "examples": "ddc46693f8a1d29b556da748a096e82c2cc7bc005a48b84d14481ecc00b543e4",
+    "target": "97bfe23222f356b090ebf368fadb11e5a0bd77f064f0186ee45178aac2f86d87",
+    "file_prompts": {
+      "generated/similarity/accelerated/similarity.py": "9314e45a062555feee3156074cbc93b4a40a1669e8b1d73948db1ef38629cf4a"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "similarity.prompt",
   "output": "similarity.py",
-  "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
+  "source_sha256": "c31171a1d9b324c88fe30a97f7c669fe15d1293a61dfc6cb8a81793ecb9ef8a8",
   "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
-  "compiler_sha256": "b76886ec867f56d9a08371ad592efb0b2471fb0f7be5b43ce277c6ee3f447409",
+  "compiler_sha256": "125eccb9cacbe37c953bbc9154b1fb385e656ae893a3e6e0478bb705a4cf929a",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -21,7 +31,7 @@
   "instance": "accelerated",
   "instance_sha256": "961bc673af2a90588a1f7cb769b09f80618137e03908e3ab040ee5e91f1e310f",
   "dependency_locks_sha256": {
-    "vectors": "1af0a8feb27c48a7bf08fb03acf5767e3ecf64cb9537d628061a782799a32fde"
+    "vectors": "6fa1cee2b921ecaf31d47f7caa7394143fe40ff02f5c3e299daea56927ffafd4"
   },
   "bindings": {
     "vectors": {

@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "e80b5b84660a12b9ca6ede624163aaec7f5e64e29ee76f13b96053f4e25550ab",
+    "behavior": "10be7fc55c7a56a6a85c90c51e14c1d4ff23d28eeb636b41a871d00f3aba98c2",
+    "examples": "556dbd6e3ea3c12d46dd14dfb61ebd3063b458e4b2b9361c911ee79fc96e8d91",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/lookup/python/lookup.py": "82149bed4d08bc0639aca0961f85890ee1f1edba5357cde2a8c60bd00c28b7e5"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "lookup.prompt",
   "output": "lookup.py",
-  "source_sha256": "756fd06bba08e5569c6e4d2d9ae55776cb39d26c661d2c01deec030acbf4b4ba",
+  "source_sha256": "018984d27ac1dc677ffd4049706f080ceeb71351b11b257d8d2b3209ce0c0456",
   "output_sha256": "3cf2a5b2838607881a0efb3c0da227f0fecbe7d95e3dcd98a9b7ef90d1c7872a",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

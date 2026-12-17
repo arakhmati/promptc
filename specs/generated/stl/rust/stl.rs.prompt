@@ -1,0 +1,20 @@
+Source: generated/stl/rust/stl.rs
+  Behavior:
+    Implement stl/stl.prompt as the public Rust module for the five
+    collection types. Use path attributes pointing into _stl/ to load
+    linked_list.rs, stack.rs, deque.rs, queue.rs and binary_search_tree.rs
+    as private modules. For each, use pub use self:: followed by its
+    module and public type name. Expose LinkedList, Stack, Deque, Queue
+    and BinarySearchTree directly through stl. Keep all storage, trait
+    implementations and collection behavior in those child modules.
+
+    Support both a standalone library and a sibling mod stl in the jobs
+    example. The re-exported types must compose, including a binary
+    search tree whose values are queues of owned strings.
+  Examples:
+    Given:
+      module: "stl"
+      requested_types: ["Queue","BinarySearchTree"]
+    Expect:
+      imports: "use stl::{Queue, BinarySearchTree};"
+      supported_type: "BinarySearchTree<i64, Queue<String>>"

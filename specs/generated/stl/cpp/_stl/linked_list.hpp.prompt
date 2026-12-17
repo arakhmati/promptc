@@ -1,0 +1,20 @@
+Source: generated/stl/cpp/_stl/linked_list.hpp
+  Behavior:
+    Implement stl/linked_list.prompt as the header-only template
+    promptc::LinkedList<Element>. Keep a std::forward_list and a separate
+    count for constant-time size. Move new elements to the front and
+    decrement the count only on successful removal. Return empty optionals
+    for front and pop_front on an empty list. Copy the links into a vector
+    in traversal order for items. Preserve independent copies, transfer
+    links with a swap on move and reset the donor count to zero.
+  Examples:
+    Given:
+      type: "LinkedList[text]"
+      calls: [["push_front","B"],["push_front","A"],["front"],["size"],["items"],["pop_front"],["items"]]
+    Expect:
+      results: [null,null,"A",2,["A","B"],"A",["B"]]
+
+    Given:
+      calls: [["pop_front"],["size"]]
+    Expect:
+      results: [null,0]

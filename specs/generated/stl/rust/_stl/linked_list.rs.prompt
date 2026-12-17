@@ -1,0 +1,21 @@
+Source: generated/stl/rust/_stl/linked_list.rs
+  Behavior:
+    Implement stl/linked_list.prompt as public Rust LinkedList<T>. Use a
+    private Link<T> containing a value and an Option<Box<Link<T>>> next
+    pointer. Keep an optional boxed head and usize count in the list.
+    Start new() empty. Transfer the old head with take() into a new node
+    for push_front. For pop_front take the head, transfer its successor
+    back into the list and return Some of the owned value. On an empty
+    list return None. Keep size() and both updates constant time.
+
+    When T implements Clone, let front() return an optional cloned value
+    and items() collect clones from head to tail into a Vec<T> with room
+    for the current count. Implement Clone by pushing that sequence in
+    reverse onto an empty list. Implement Drop by repeatedly removing
+    the head so destruction of long chains is iterative.
+  Examples:
+    Given:
+      type: "LinkedList<String>"
+      calls: [["push_front","two"],["push_front","one"],["front"],["items"],["pop_front"],["size"]]
+    Expect:
+      results: [null,null,"one",["one","two"],"one",1]

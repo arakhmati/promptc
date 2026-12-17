@@ -1,0 +1,18 @@
+Script: promptc_tune.py
+  Behavior:
+    Benchmark a verified Python library with deterministic inputs. Measure
+    elapsed nanoseconds after warmup and report median, p95 and throughput.
+    For tuning, enumerate the declared product of private constants, first
+    checking every candidate against an independent reference and all
+    structured cases. Exclude incorrect candidates and those that miss
+    any declared performance goal. Keep a JSON report with measurements
+    and identifying hashes under build. Return a source candidate only
+    when a user requests application of the best passing configuration.
+  Examples:
+    Given:
+      candidate_medians_ms: [1.0, 2.0, 3.0]
+      correct: [false, true, true]
+      maximum_median_ms: 2.5
+    Expect:
+      selected_ms: 2.0
+      writes_source_by_default: false

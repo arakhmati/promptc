@@ -1,0 +1,30 @@
+Source: generated/signal_report/rust/signal_ops.rs
+  Behavior:
+    Implement src/signal_ops.prompt as a Rust library. Define a public
+    Metrics struct deriving Default with public i64 fields minimum,
+    maximum, variation and energy. Expose pub fn analyze(samples: &[i64])
+    -> Metrics. Return the zero default when samples.first() is absent.
+    Check the sample count fits i32 and each value converts to i16.
+    Keep arithmetic in i64 throughout the scan.
+
+    Initialize both extrema and the previous sample from the first word.
+    Visit every word in order, including the first. Update min and max,
+    add the absolute difference from the preceding word to variation,
+    add the square to energy, then remember this word. The first word
+    contributes zero variation. Return the record by value.
+  Examples:
+    Given:
+      samples: [-3,1,1,-2]
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15
+
+    Given:
+      samples: []
+    Expect:
+      minimum: 0
+      maximum: 0
+      variation: 0
+      energy: 0

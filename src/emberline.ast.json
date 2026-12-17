@@ -1,0 +1,274 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "step": {
+      "inputs": {
+        "heat": "Tensor[int32, H, W]",
+        "wind": "integer",
+        "row": "integer",
+        "column": "integer"
+      },
+      "returns": "Tensor[int32, H, W]",
+      "behavior": "Spend one water drop at the chosen cell on a nonempty rectangular map.\nCount rows from zero southward and columns from zero eastward. Each cell\nhas heat from zero to nine, or -1 for a firebreak. Aim at any cell other\nthan a firebreak. Wind zero means calm, and 1, 2, 3, 4 blow toward the\nnorth, east, south and west respectively.\n\nOn a fresh copy, reduce the target by six and each of its four orthogonal\nneighbors by three. Stop at zero, leave firebreaks untouched and ignore\nneighbors outside the map. Call wildfire.forecast once on the cooled map\nwith the given wind and return its entire result. Preserve the input.",
+      "complexity": "Linear work and space in the number of cells.",
+      "examples": [
+        {
+          "given": {
+            "heat": [
+              [
+                9
+              ]
+            ],
+            "wind": 0,
+            "row": 0,
+            "column": 0
+          },
+          "expect": {
+            "result": [
+              [
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                -1,
+                8,
+                2
+              ],
+              [
+                5,
+                7,
+                4
+              ],
+              [
+                0,
+                5,
+                0
+              ]
+            ],
+            "wind": 0,
+            "row": 1,
+            "column": 1
+          },
+          "expect": {
+            "result": [
+              [
+                -1,
+                6,
+                3
+              ],
+              [
+                1,
+                2,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                5,
+                0,
+                -1,
+                9
+              ]
+            ],
+            "wind": 2,
+            "row": 0,
+            "column": 3
+          },
+          "expect": {
+            "result": [
+              [
+                6,
+                4,
+                -1,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                0,
+                0,
+                3
+              ],
+              [
+                0,
+                5,
+                0
+              ],
+              [
+                0,
+                -1,
+                4
+              ]
+            ],
+            "wind": 1,
+            "row": 2,
+            "column": 2
+          },
+          "expect": {
+            "result": [
+              [
+                0,
+                4,
+                2
+              ],
+              [
+                2,
+                6,
+                2
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                5,
+                4,
+                6,
+                7
+              ],
+              [
+                2,
+                9,
+                1,
+                -1
+              ]
+            ],
+            "wind": 4,
+            "row": 0,
+            "column": 0
+          },
+          "expect": {
+            "result": [
+              [
+                0,
+                6,
+                9,
+                9
+              ],
+              [
+                4,
+                9,
+                4,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                8,
+                4
+              ],
+              [
+                9,
+                7
+              ],
+              [
+                6,
+                -1
+              ]
+            ],
+            "wind": 3,
+            "row": 2,
+            "column": 0
+          },
+          "expect": {
+            "result": [
+              [
+                9,
+                9
+              ],
+              [
+                9,
+                9
+              ],
+              [
+                4,
+                -1
+              ]
+            ]
+          }
+        }
+      ],
+      "pure": true,
+      "parameters": [
+        "H",
+        "W"
+      ]
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Play Emberline. Keep every home below five heat until all cells are\nbelow four. Every valid drop advances the map once using step. Lose if a\nhome reaches five or if fire remains after the last drop. A win earns\n100 points per home plus 25 per unused drop. A loss earns zero.\n\nThese are the three scenarios in order. Each line gives the name, wind,\ndrops and seven rows. A dot is grass, H is a home, ~ is a firebreak\nand digits give starting heat. Grass and homes start at zero.\n\nPine Hollow  east   5  .~..... ~~65..~ ~.4..~~ ~....H~ ..46... H...H.. .......\nFox River    north  7  .H..~.. ....~~H .....~. ~45..5. ~~...4. ..~.H.. H.~..46\nCinder Peak  west   8  ..~..46 H.~~..4 ....~.. .45.~.H H..~~.. ...~.44 ..H..45\n\nAll hosts accept --step WIND ROW COLUMN with zero-based coordinates.\nRead a rectangular heat map from standard input, one row of space-separated\nintegers per line. Print just the updated map as a JSON array of arrays.\n\nIn Python, read emberline.template.html and emberline.js from beside the\nprogram or from the workspace src directory. Replace the single script\ntag referencing emberline.js with its contents inside an inline script.\nServe this page on the loopback address and open /?live=1 in a browser.\nPrint the URL. Support --no-browser and --port PORT,\nchoosing an available port by default. POST /step accepts a JSON object\nwith the four inputs of step and returns a JSON object with the updated\nheat. Report invalid moves as HTTP 400 and keep the session playable.\nWith --export FILE copy the self-contained page for offline play and exit.\n\nIn C++ and Rust play in the terminal. Start in Pine Hollow or select\na scenario with --level 1, 2 or 3. Display the map, home locations,\nwind and remaining drops each turn. Enter a one-based row and column\nto drop water, r to restart or q to quit. Invalid targets cost no water.\nShow the final map, outcome and score before exiting.",
+      "examples": []
+    }
+  },
+  "package": "emberline",
+  "uses": [
+    "wildfire"
+  ],
+  "imports": {
+    "wildfire": {
+      "package": "emberline",
+      "alias": "wildfire",
+      "members": [
+        "forecast"
+      ]
+    }
+  },
+  "requires": [
+    "files",
+    "browser"
+  ],
+  "visibility": {
+    "step": "public",
+    "main": "public"
+  },
+  "type_refs": {
+    "Tensor[int32, H, W]": {
+      "name": "Tensor",
+      "arguments": [
+        {
+          "name": "int32",
+          "arguments": []
+        },
+        {
+          "name": "H",
+          "arguments": []
+        },
+        {
+          "name": "W",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

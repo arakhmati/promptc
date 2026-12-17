@@ -1,0 +1,15 @@
+Header: generated/emberline/cpp/wildfire.hpp
+  Behavior:
+    Declare the public interface of src/wildfire.prompt in namespace
+    wildfire. Use #pragma once and include <cstdint> and <vector>.
+    Declare std::vector<std::vector<std::int32_t>> forecast(
+    const std::vector<std::vector<std::int32_t>>& heat, std::int64_t wind).
+    The input tensor is a rectangular sequence of rows. Return an independent
+    grid of the same shape after one simultaneous turn. Keep the CPU
+    implementation in wildfire.cpp.
+  Examples:
+    Given:
+      heat: [[9,4,3,-1],[5,0,1,5]]
+      wind: 0
+    Expect:
+      result: [[9,7,2,-1],[8,2,2,6]]

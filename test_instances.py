@@ -13,7 +13,7 @@ class InstanceTests(TemporaryDriver):
     def setUp(self):
         super().setUp()
         self.gen = self.project / "generated/similarity"
-        for name in ("src", "bindings", "generated/similarity"):
+        for name in ("src", "bindings", "generated/similarity", "specs"):
             shutil.copytree(ROOT / name, self.project / name, ignore=shutil.ignore_patterns("tmp*", "__pycache__"))
         shutil.copy(ROOT / "promptc.toml", self.project)
         self.src = self.project / "src/similarity.prompt"

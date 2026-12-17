@@ -33,6 +33,14 @@ def check_files(root):
     import tomllib
 
     root = Path(root).resolve()
+    manifest = root / "promptc.toml"
+    workspace = tomllib.loads(manifest.read_text(encoding="utf-8")).get("workspace", {}) if manifest.is_file() else {}
+    config = workspace.get("configuration_files", [])
+    if not isinstance(config, list) or any(
+            not isinstance(item, str) or Path(item).is_absolute() or ".." in Path(item).parts
+            or any(c in item for c in "*?[]") or not (root / item).is_file() for item in config):
+        raise ValueError("workspace.configuration_files requires exact relative file paths")
+    settings = {Path(item) for item in config}
     sources, prompts, generated = set(), set(), set()
     for parent, folders, files in os.walk(root):
         # Another process may be running examples in a temporary copy.
@@ -47,6 +55,8 @@ def check_files(root):
                 generated.add(path)
             if path.suffix == ".prompt":
                 prompts.add(path)
+            elif path in settings:
+                continue
             elif path.suffix.lower() in SOURCE_SUFFIXES:
                 sources.add(path)
             elif (root / path).is_file():
@@ -56,13 +66,15 @@ def check_files(root):
                     if stream.read(2) == b"#!":
                         sources.add(path)
 
-    covered, declarations = {}, {}
+    covered, declarations, contracts, mirrors = {}, {}, set(), {}
 
     def assign(source, spec):
         if source not in sources or spec not in prompts:
             raise ValueError(f"Missing source or prompt for {source} and {spec}")
         if source in covered:
             raise ValueError(f"Duplicate prompts for {source}: {covered[source]} and {spec}")
+        if spec in covered.values():
+            raise ValueError(f"Expected a dedicated prompt for {source}, {spec} already in use")
         covered[source] = spec
 
     for spec in sorted(prompts):
@@ -71,7 +83,11 @@ def check_files(root):
                 tree = promptc.file_specification(root, root / spec)
             except (KeyError, ValueError) as error:
                 raise ValueError(f"Invalid file specification {spec}: {error}") from error
-            assign(Path(tree["source"]), spec)
+            source = Path(tree["source"])
+            if tree["kind"] == "source":
+                mirrors[source] = spec
+            else:
+                assign(source, spec)
         else:
             declarations[spec] = promptc.parse((root / spec).read_text(encoding="utf-8"))
 
@@ -88,11 +104,14 @@ def check_files(root):
             spec = matches[0]
             if "functions" not in declarations[spec] or "binding" in declarations[spec]:
                 raise ValueError(f"Expected a module in {spec}")
+            contracts.add(spec)
             output = record.get("output")
             if not isinstance(output, str) or Path(output).name != output or Path(output).stem != name:
                 raise ValueError(f"Wrong module output in {path}")
             source = path.parent / output
-            assign(source, spec)
+            if source not in mirrors:
+                raise ValueError(f"Missing dedicated Source prompt for {source}")
+            assign(source, mirrors[source])
             if (record.get("source_sha256") != promptc.digest((root / spec).read_bytes())
                     or record.get("output_sha256") != promptc.digest((root / source).read_bytes())):
                 raise ValueError(f"Stale coverage for {source} from {spec}")
@@ -117,7 +136,13 @@ def check_files(root):
     missing = sorted(sources - covered.keys())
     if missing:
         raise ValueError("Missing prompt for " + ", ".join(map(str, missing)))
-    orphaned = sorted(prompts - set(covered.values()))
+    for spec, tree in declarations.items():
+        if "implementation" in tree or tree.get("kind") in ("tests", "benchmark"):
+            owner = spec.with_name((tree.get("implementation") or tree["module"]) + ".prompt")
+            if owner not in contracts:
+                raise ValueError(f"Orphan supplementary prompt {spec}")
+            contracts.add(spec)
+    orphaned = sorted(prompts - set(covered.values()) - contracts)
     if orphaned:
         raise ValueError("Orphan prompt " + ", ".join(map(str, orphaned)))
     return covered
@@ -137,7 +162,7 @@ def check_prompt(src, source_only):
     saved = json.loads(snapshot.read_bytes())
     if json.dumps(saved, sort_keys=True) != json.dumps(tree, sort_keys=True):
         raise ValueError(f"Stale AST in {snapshot}. Refresh with promptc.py ast {src}")
-    if "binding" in tree:
+    if "binding" in tree or "implementation" in tree or tree.get("kind") in ("tests", "benchmark"):
         driver("check", src)
         return 0, 0, 0
     project = promptc.Project.find(src)
@@ -267,6 +292,8 @@ def main():
         check_mixed()
         if args.with_cuda:
             check_signal_gpu()
+            for module in ("fire_grid", "wildfire", "emberline"):
+                driver("test", ROOT / f"src/{module}.prompt", "--instance", "hybrid")
         else:
             print("Skipped GPU execution. Use --with-cuda on a Linux x86-64 CUDA machine.")
         print(f"Ran {cases} examples in each of {len(LANGUAGES)} languages and checked Python/C++ bindings.")

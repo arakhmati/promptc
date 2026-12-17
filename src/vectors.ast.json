@@ -115,6 +115,10 @@
     }
   },
   "module": "library",
+  "visibility": {
+    "dot": "public",
+    "add": "public"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

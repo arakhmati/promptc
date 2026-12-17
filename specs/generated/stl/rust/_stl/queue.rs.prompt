@@ -1,0 +1,19 @@
+Source: generated/stl/rust/_stl/queue.rs
+  Behavior:
+    Implement stl/queue.prompt as public Rust Queue<T> wrapping a
+    private std::collections::VecDeque<T> in a tuple struct. Derive
+    Clone and create an empty deque in new(). Have enqueue move its
+    value to the back and dequeue remove the front as an Option<T>.
+    Keep both operations amortized constant time and return the deque's
+    usize length directly from size().
+
+    With a method-level T: Clone bound, let front() clone the oldest
+    item when present and let items() collect clones into a Vec<T> in
+    departure order. Reads leave the queue unchanged. An empty queue
+    returns None from both front and dequeue.
+  Examples:
+    Given:
+      type: "Queue<String>"
+      calls: [["enqueue","Ada"],["enqueue","Max"],["dequeue"],["front"],["size"],["items"]]
+    Expect:
+      results: [null,null,"Ada","Max",1,["Max"]]

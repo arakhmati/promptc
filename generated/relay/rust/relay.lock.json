@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
+    "behavior": "8743311a64a5a5c4d8d4d06ba450b9be5ea092c4088f21798e0731116573296b",
+    "examples": "979308aeaa9c2728b3f7da2b635b677a9341b1ade5f5522b52eaf1b5b09efd46",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/relay/rust/relay.rs": "bade844b149d3978434046f98bacd197ae693ac0a1ea25a1a06a2e4576da4af7"
+    },
+    "checks": "3fe6a8c176121ffd391d125a4e2f790b8ad3ec47ff566a04ffea66cae3a92354"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "relay.prompt",
   "output": "relay.rs",
-  "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
-  "output_sha256": "4714b1f1eaa125be13f3a867ce6c8b93ad8b57734e1ebdb96ef76459661dcd25",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
+  "output_sha256": "5a8efaf74609dd27f39f7be1356dd4b175601b5e25194e24003836c2d57e5c07",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -22,9 +32,10 @@
   "instance_sha256": "724c2a2a0e84f84e12140ea9df44e8a3e198d2858341428daa63724bc8cbdbe2",
   "support_sha256": {
     "relay.rules.py": "6d22e909ebd4f5e558483efb5b8e45b0f53a56be9bf0730dee066438840af837",
-    "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
+    "relay.template.html": "3e0b611cfac171340983aa9b18a7f58e3970293b68c5a5e65fa72307b01593c1",
+    "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
   },
   "dependency_locks_sha256": {
-    "ecs": "c043117e6cd5d7090a2b6928df476651aabf935d87fbed3be8d71dee0e95eadc"
+    "ecs": "04bbfd12ae3e75dd7bf6071ecbc1af514249ec9168fb1cfb5f6f2b18138f0512"
   }
 }

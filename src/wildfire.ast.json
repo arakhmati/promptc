@@ -1,0 +1,151 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "forecast": {
+      "inputs": {
+        "heat": "Tensor[int32, H, W]",
+        "wind": "integer"
+      },
+      "returns": "Tensor[int32, H, W]",
+      "behavior": "Advance one turn from a single snapshot of the map. Rows run south and\ncolumns run east. Heat ranges from zero to nine. Water and stone have\nvalue -1 and stay unchanged. No fire enters through the map boundary.\n\nA cell at four or above gains one heat. A cooler cell loses one down\nto zero. Add two for each orthogonal neighbor whose original heat is\nfive or higher. A burning neighbor directly upwind contributes another\ntwo. Wind blows toward north, east, south or west for 1, 2, 3 or 4.\nZero means calm. Cap the result at nine. Preserve the input tensor.",
+      "complexity": "Linear work in the number of cells.",
+      "examples": [
+        {
+          "given": {
+            "heat": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                6,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ],
+            "wind": 2
+          },
+          "expect": {
+            "result": [
+              [
+                0,
+                2,
+                0
+              ],
+              [
+                2,
+                7,
+                4
+              ],
+              [
+                0,
+                2,
+                -1
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                9,
+                4,
+                3,
+                -1
+              ],
+              [
+                5,
+                0,
+                1,
+                5
+              ]
+            ],
+            "wind": 0
+          },
+          "expect": {
+            "result": [
+              [
+                9,
+                7,
+                2,
+                -1
+              ],
+              [
+                8,
+                2,
+                2,
+                6
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "heat": [
+              [
+                -1
+              ],
+              [
+                4
+              ],
+              [
+                2
+              ]
+            ],
+            "wind": 1
+          },
+          "expect": {
+            "result": [
+              [
+                -1
+              ],
+              [
+                5
+              ],
+              [
+                1
+              ]
+            ]
+          }
+        }
+      ],
+      "pure": true,
+      "parameters": [
+        "H",
+        "W"
+      ]
+    }
+  },
+  "module": "library",
+  "package": "emberline",
+  "visibility": {
+    "forecast": "public"
+  },
+  "type_refs": {
+    "Tensor[int32, H, W]": {
+      "name": "Tensor",
+      "arguments": [
+        {
+          "name": "int32",
+          "arguments": []
+        },
+        {
+          "name": "H",
+          "arguments": []
+        },
+        {
+          "name": "W",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+Source: generated/similarity/cpp/vectors.cpp
+  Behavior:
+    Implement src/vectors.prompt in namespace vectors using vectors.hpp.
+    Check that the input lengths match in a private helper called by both
+    functions. Compute dot with std::inner_product and an explicit signed
+    64-bit zero accumulator. Compute add with std::transform and std::plus
+    into a pre-sized vector. Read inputs by const reference and leave them
+    unchanged for reuse by the native distance calculation.
+  Examples:
+    Given:
+      left: [1,2]
+      right: [4,6]
+    Expect:
+      dot: 16
+      add: [5,8]
+
+    Given:
+      left: [65536]
+      right: [65536]
+    Expect:
+      dot: 4294967296
+      add: [131072]

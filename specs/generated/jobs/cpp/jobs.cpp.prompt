@@ -1,0 +1,20 @@
+Source: generated/jobs/cpp/jobs.cpp
+  Behavior:
+    Implement schedule from src/jobs.prompt with the Scheduler declared in
+    jobs.hpp. Remove the current queue for each priority from the pending
+    binary search tree, defaulting to an empty Queue of strings. Enqueue the
+    job, then move the queue back into the tree. Visit the ordered items and
+    drain each queue in arrival order. Reserve space for all names,
+    including repeats. Read command-line arguments in priority and name
+    pairs and print each scheduled name on its own line. Report an unmatched
+    argument.
+  Examples:
+    Given:
+      jobs: [[2,"save"],[-1,"fetch"],[2,"send"],[2,"save"]]
+    Expect:
+      result: ["fetch","save","send","save"]
+
+    Given:
+      arguments: []
+    Expect:
+      stdout: ""

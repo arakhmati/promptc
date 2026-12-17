@@ -1,24 +1,24 @@
 Uses: ecs
 Requires: files, browser
 
-Class Room:
+Public Class Room:
   Fields:
     rows: Tuple[text]  # Equal-length rows from top to bottom.
     name: text = "Practice"  # Room title.
 
-Class Position:
+Public Class Position:
   Fields:
     cell: integer  # Count from zero across each row, starting at the top left.
 
-Class Drive:
+Public Class Drive:
   Fields:
     sign: integer  # Horizontal steering multiplier, 1 for amber and -1 for blue.
 
-Class Intent:
+Public Class Intent:
   Fields:
     cell: integer  # Proposed destination for this turn.
 
-Class Run:
+Public Class Run:
   Fields:
     amber: integer  # Cell occupied by the amber courier.
     blue: integer  # Cell occupied by the blue courier.
@@ -26,7 +26,7 @@ Class Run:
     gate_open: boolean  # True while a courier stands on a switch.
     won: boolean  # True when both couriers occupy their own docks at once.
 
-Pure Function rooms:
+Public Pure Function rooms:
   Inputs:
   Returns: Tuple[Room]
   Behavior:
@@ -42,7 +42,7 @@ Pure Function rooms:
     Switchback     ..a.#b. ..#.##= A#..#B. ..#.#.. +......
     Last crossing  a..#..b ...=... ##.#### ....B.. .A+.#..
 
-Pure Function start:
+Public Pure Function start:
   Inputs:
     room: Room
   Returns: ecs.EntityComponentDatabase
@@ -51,7 +51,7 @@ Pure Function start:
     Give each a Position at its start and the corresponding Drive.
     The starts are ordinary floor when vacated.
 
-Pure Function step:
+Public Pure Function step:
   Inputs:
     room: Room
     world: ecs.EntityComponentDatabase
@@ -70,7 +70,7 @@ Pure Function step:
     into a just-vacated square is fine. Clear the intents for the next turn.
     Preserve the input world. Once both are docked the puzzle is complete.
 
-Pure Function replay:
+Public Pure Function replay:
   Inputs:
     room: Room
     commands: text  # Successive commands.
@@ -151,7 +151,7 @@ Pure Function replay:
       moves: 2
       won: true
 
-Pure Function compile_room:
+Public Pure Function compile_room:
   Inputs:
     room: Room
   Returns: json  # Playable state graph.
@@ -180,19 +180,20 @@ Pure Function compile_room:
     Expect:
       par: 17
 
-Pure Function render_game:
+Public Pure Function render_game:
   Inputs:
   Returns: text  # Self-contained offline HTML.
   Behavior:
     Compile all rooms with compile_room. The browser follows the resulting
     edges and hints so there is only one implementation of the game rules.
+    Inline relay.js into relay.template.html before inserting the room data.
     Make each courier and dock distinct in both color and shape. Explain
     mirrored steering and introduce switches when they first appear.
     Support arrow keys, WASD, swipes and on-screen controls. Include undo,
     restart, a one-move hint, a room picker, a move counter and par.
     Let the player advance after docking and replay any completed puzzle.
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

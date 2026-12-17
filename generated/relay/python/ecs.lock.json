@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "98c42b3046d9bf4820a86b61478a6421a9c5f863df5b04db8423b58cdfe6a916",
+    "behavior": "977c0468bb15871bf09a4c0aa1a39756caaabfc8f73f9ff2b5844d52e67b877a",
+    "examples": "1c71e15a3898699a98e4e62353b53196d16ddb1a9e70450efe7660c28459e44c",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/relay/python/ecs.py": "8dc533d0975626ee0e598ef1b2110f074f5e3e22c42a47d58fba8f437363eccb"
+    },
+    "checks": "6c859d8de82774b21e63e2c88d1d0cdeb0e352b33605d24ca5be6079bfb18a78"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "ecs.prompt",
   "output": "ecs.py",
-  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "72adaace32504e30272ac18a2493c9f5e3dec62d5f2cc8f502c6b68e863c1ed1",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

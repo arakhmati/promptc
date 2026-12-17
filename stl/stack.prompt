@@ -1,6 +1,6 @@
 Module: library
 
-Class Stack[Element]:
+Public Class Stack[Element]:
   Behavior:
     Start empty. Push onto the top. Pop the most recent element.
     Top peeks at that same element. An empty stack has no top and popping it

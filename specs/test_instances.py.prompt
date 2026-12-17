@@ -1,6 +1,7 @@
 Test: test_instances.py
   Behavior:
-    Copy the similarity project, prompts, bindings and settings into a
+    Copy the similarity project, file specifications, prompts, bindings
+    and settings into a
     temporary workspace. Exercise instance selection, the profile alias
     and target spellings. Reject missing instances and unregistered
     targets. Check a binding against its selected host without any locks.

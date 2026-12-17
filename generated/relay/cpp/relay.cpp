@@ -236,7 +236,13 @@ static std::string load_template(const char* program) {
     for (const auto& dir : {fs::path(__FILE__).parent_path(), fs::path(program).parent_path(),
                             fs::current_path()}) {
         std::ifstream file(dir / "relay.template.html", std::ios::binary);
-        if (file) return std::string(std::istreambuf_iterator<char>(file), {});
+        std::ifstream script(dir / "relay.js", std::ios::binary);
+        if (file && script) {
+            std::string page(std::istreambuf_iterator<char>(file), {});
+            std::string js(std::istreambuf_iterator<char>(script), {});
+            constexpr std::string_view tag = R"(<script src="relay.js"></script>)";
+            return page.replace(page.find(tag), tag.size(), "<script>" + js + "</script>");
+        }
     }
     throw std::runtime_error("Could not find relay.template.html beside relay.cpp or the executable");
 }

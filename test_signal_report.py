@@ -25,7 +25,7 @@ def sha256(path):
 class SignalReportTests(TemporaryDriver):
     def setUp(self):
         super().setUp()
-        for name in ("src", "bindings", "generated/signal_report"):
+        for name in ("src", "bindings", "generated/signal_report", "specs"):
             shutil.copytree(ROOT / name, self.project / name, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(ROOT / "promptc.toml", self.project)
         self.host = self.project / "src/signal_report.prompt"
@@ -88,7 +88,7 @@ class SignalReportTests(TemporaryDriver):
         self.assertFalse({"links", "abi_header", "header_spec"} & settings.keys())
 
         folder = Path("specs/generated/signal_report/hybrid")
-        (self.project / folder).mkdir(parents=True)
+        (self.project / folder).mkdir(parents=True, exist_ok=True)
         spec = folder / "signal_ops.hpp.prompt"
         shutil.copyfile(ROOT / spec, self.project / spec)
         interfaces, settings = request(self.ops, "C++")
@@ -111,6 +111,16 @@ class SignalReportTests(TemporaryDriver):
         path.write_text(misplaced)
         message = self.cli("bindings", self.host, *self.select, ok=False)
         self.assertIn("Unsupported binding signal_report (Python) -> energy (CUDA)", message)
+
+    def test_c_abi_respects_the_cuda_functions_visibility(self):
+        path = self.host.with_name("energy.prompt")
+        source = path.read_text()
+        for old, new in (("Internal Pure Function", "Private Pure Function"),
+                         ("Package: signal_report", "Package: other")):
+            with self.subTest(change=new):
+                self.assertIn(old, source)
+                path.write_text(source.replace(old, new))
+                self.assertIn("visible", self.cli("bindings", self.host, *self.select, ok=False))
 
     def test_each_private_module_has_its_own_target_and_lock(self):
         header_hash = sha256(self.hybrid / "signal_ops.abi.h")

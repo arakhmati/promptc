@@ -1,0 +1,19 @@
+Source: generated/stl/cpp/_stl/queue.hpp
+  Behavior:
+    Implement stl/queue.prompt as a header-only promptc::Queue<Element>
+    backed by a private std::deque. Move each enqueued value to the back and
+    dequeue by moving the oldest value out before popping the front. Return
+    an optional element from front and dequeue, empty when the queue is
+    empty. Mark front, size and items const. Return a fresh vector in
+    dequeue order from items.
+  Examples:
+    Given:
+      type: "Queue[text]"
+      calls: [["enqueue","Ada"],["enqueue","Max"],["items"],["dequeue"],["front"],["size"]]
+    Expect:
+      results: [null,null,["Ada","Max"],"Ada","Max",1]
+
+    Given:
+      calls: [["front"],["dequeue"]]
+    Expect:
+      results: [null,null]

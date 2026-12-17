@@ -1,0 +1,26 @@
+Source: generated/emberline/rust/wildfire.rs
+  Behavior:
+    Implement src/wildfire.prompt as a Rust library. Expose pub fn
+    forecast(heat: &[Vec<i32>], wind: i64) -> Vec<Vec<i32>>. Clone the
+    rows once to form the result. Enumerate each original row and cell,
+    leaving -1 untouched in the copy. Increase heat at least four by one
+    and decrease lower heat by one to a minimum of zero.
+
+    Inspect the four neighboring cells in the immutable slice. Check
+    the map edges before subtracting from a usize or indexing a row.
+    A neighbor at least five adds two. Double this contribution from
+    the south for wind 1, west for 2, north for 3 or east for 4. Cap at
+    nine and write only to the new grid. Return it after the entire
+    linear pass. Keep this module independent of terminal and file I/O.
+  Examples:
+    Given:
+      heat: [[0,0,0],[0,6,0],[0,0,-1]]
+      wind: 2
+    Expect:
+      result: [[0,2,0],[2,7,4],[0,2,-1]]
+
+    Given:
+      heat: [[-1],[4],[2]]
+      wind: 1
+    Expect:
+      result: [[-1],[5],[1]]

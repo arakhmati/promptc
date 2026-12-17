@@ -55,6 +55,10 @@
   "uses": [
     "signal_ops"
   ],
+  "visibility": {
+    "report": "public",
+    "main": "public"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

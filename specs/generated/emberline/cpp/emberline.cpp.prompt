@@ -1,0 +1,26 @@
+Source: generated/emberline/cpp/emberline.cpp
+  Behavior:
+    Implement src/emberline.prompt using emberline.hpp and wildfire.hpp. In
+    emberline::step copy the rows, cool the target and cardinal neighbors
+    within bounds, preserve firebreaks and call wildfire::forecast once. A
+    private land check serves both step and the terminal.
+    Keep the three scenarios as private static data. Render numbered rows
+    and columns with H for homes, ~ for water, dots for grass and ! for
+    active fire. Show wind and remaining drops. Play the default scenario or
+    choose one with --level. Handle one-based moves, restart, quit and
+    invalid targets without consuming water on invalid input. Print the
+    final score. For --step read whitespace-separated rows and print a
+    single JSON matrix with no prompts.
+  Examples:
+    Given:
+      arguments: ["--step","2","0","3"]
+      stdin: "5 0 -1 9\n"
+    Expect:
+      result: [[6,4,-1,2]]
+
+    Given:
+      arguments: ["--level","1"]
+      moves: ["2 3","5 4","4 3"]
+    Expect:
+      title: "Pine Hollow"
+      score: 350

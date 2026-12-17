@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
+    "behavior": "8743311a64a5a5c4d8d4d06ba450b9be5ea092c4088f21798e0731116573296b",
+    "examples": "979308aeaa9c2728b3f7da2b635b677a9341b1ade5f5522b52eaf1b5b09efd46",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/relay/cpp/relay.cpp": "853debb969a78e1e93b07b454b7e86361725442b9b0ea1b26cfd3a723a39e46b",
+      "generated/relay/cpp/relay.hpp": "8bae18f274107eb2002bf3bddc3b5cd1ab3871ba665088bb846f5c5760bad92c"
+    },
+    "checks": "3fe6a8c176121ffd391d125a4e2f790b8ad3ec47ff566a04ffea66cae3a92354"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "relay.prompt",
   "output": "relay.cpp",
-  "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
-  "output_sha256": "2cde31619e36067a61f59b9ffeda9e34be5e6807b2cb13d84c20501071b27d4c",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
+  "output_sha256": "8416e173ffc3cd15a5bf5f56c20cbcff9f395a150230371e8a610efba1702d99",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -25,9 +36,10 @@
   "header_sha256": "30f7ca7a698f85e0988dfc9ed047d43371de0838734876b0ad21fe583eec9dca",
   "support_sha256": {
     "relay.rules.py": "6d22e909ebd4f5e558483efb5b8e45b0f53a56be9bf0730dee066438840af837",
-    "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
+    "relay.template.html": "3e0b611cfac171340983aa9b18a7f58e3970293b68c5a5e65fa72307b01593c1",
+    "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
   },
   "dependency_locks_sha256": {
-    "ecs": "c1786df120e31aa6739a991bc2b1f32d5a19ffaaf49c6a98ebc3d099273e3144"
+    "ecs": "3270308502c0382d085680c910e4d206535c4b51d6ea6f6bb76d9aab22424eb3"
   }
 }

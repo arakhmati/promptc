@@ -1,0 +1,44 @@
+{
+  "inputs": {
+    "api": "eff60fcf609952044d530d47a77b4c4c1ef2930f05dfc8a9930e5f6b5ad3059c",
+    "behavior": "a0acc7d7deb0bd52542786de2addd127bc6ed9c604f3b9f96d4bd3cac13cad46",
+    "examples": "93ee27660ee5963a6ce8f2ce8f4075db7c1e84bebfca30b80b45a186814a5172",
+    "target": "3ef7566a8461da549695732f9922dbb56316f8de0e569f90e024950c6937926e",
+    "file_prompts": {
+      "generated/emberline/hybrid/fire_grid.cu": "deb3299ef2a8fd15d80863d8b0bf39f0455968972892b8bcf2257105034f708b",
+      "generated/emberline/hybrid/wildfire.abi.h": "ad95677c850c2cbae6ea875f835a4fbc94b6b9705d7d404f052f8d0bbf12eb3a"
+    },
+    "checks": "9257f99ccc0f6520572e6f6b5c173b658835f9c0006ff1e4e8e093db6872c88c"
+  },
+  "format": 5,
+  "validation": "source-only",
+  "target": "CUDA",
+  "source": "fire_grid.prompt",
+  "output": "fire_grid.cu",
+  "source_sha256": "e90ee9e490d0c275e040fe03535055f6fbb3d0c9524638055602b814efffaec5",
+  "output_sha256": "9140bb6da97b3df96f5704840ae38fcf497c1abb20bc555428251d23caf3a7a7",
+  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
+  "settings": {
+    "language": "cuda",
+    "standard": "c++17",
+    "arch": "native"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "implementation_sha256": {
+    "fire_grid.cuda.prompt": "721c77f516a01b8a94022b792037cb8a91eb315d57fd7ebc1afe2279099ac5ff"
+  },
+  "project": "emberline",
+  "instance": "hybrid",
+  "instance_sha256": "49713648a2c987714e0d1be6936eb3bb4ece47c3400f5a375a4b182e63bf83da",
+  "abi_header": "wildfire.abi.h",
+  "abi_header_sha256": "0037429eddb393ec1b16c1d7c1c1887d94d853f6451d0b8dc79068454eb2ebeb",
+  "symbol": "ember_forecast",
+  "support_sha256": {
+    "fire_grid_test.cpp": "5faca73a455ff07d41979b8b4c3a8845cc54f8e3efb0471e8fd788c88f1a3c29"
+  }
+}

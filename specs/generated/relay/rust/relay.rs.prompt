@@ -1,0 +1,51 @@
+Source: generated/relay/rust/relay.rs
+  Behavior:
+    Implement src/relay.prompt as a Rust executable using the sibling
+    ecs module. Represent Room with owned rows and name. Expose Position,
+    Drive, Intent and Run with the declared fields. Use zero-based
+    row-major cell indices. In rooms() preserve the exact six layouts
+    and names from the prompt. Start an ECS world with amber first and
+    blue second and drive signs 1 and -1. Read positions in creation
+    order through typed component queries.
+
+    Implement step with two planning systems at priority zero and one
+    resolver at priority one. Compute switch status before movement.
+    Mirror only horizontal commands for blue. Keep a courier in place
+    for an edge, wall or closed gate. Store both intents in the new
+    world, cancel a meeting or swap, then commit positions and clear
+    intents. Return a clone unchanged after docking. In replay apply
+    step for each command and count only changed position pairs.
+
+    In compile_room explore reachable worlds in discovery order from
+    index zero, keying a BTreeMap by ordered position pairs. Record four
+    outgoing indices in URDL order and all incoming edges. Use a VecDeque
+    for reverse breadth-first search from the solved state. The starting
+    distance is par. For each reachable solution choose the first URDL
+    edge reducing distance by one. Use done for the goal and undo where
+    no route remains. Serialize each graph with name, rows, par and
+    states containing amber, blue, open, next and hint.
+
+    In render_game use include_str! for both relay.template.html and
+    relay.js. Replace the script reference with an inline script before
+    replacing __ROOMS__ with all six compiled graphs as JSON. With no
+    arguments write relay.html, print its absolute path and launch the
+    default browser using the platform opener. With --export FILE write
+    the page and print its path without opening a browser. For --compile
+    ROWS and --replay ROWS COMMANDS split rows on slash, name the room
+    Practice and print the graph or final run as JSON.
+  Examples:
+    Given:
+      arguments: ["--replay","A+.b/a.=B","RR"]
+    Expect:
+      amber: 2
+      blue: 6
+      moves: 2
+      gate_open: false
+      won: false
+
+    Given:
+      arguments: ["--compile","A...B/.a.b."]
+    Expect:
+      name: "Practice"
+      rows: ["A...B",".a.b."]
+      par: 2

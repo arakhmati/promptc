@@ -1,0 +1,18 @@
+Source: generated/signal_report/cpp/signal_report.cpp
+  Behavior:
+    Implement report from src/signal_report.prompt using signal_report.hpp
+    and signal_ops.hpp. Call signal_ops::analyze once with the input vector.
+    Convert each field to decimal with std::to_string and join min, max,
+    variation and energy in that order with single spaces. In main parse
+    each command-line argument with std::stoll and print the report followed
+    by one newline.
+  Examples:
+    Given:
+      samples: [-3,1,1,-2]
+    Expect:
+      result: "min=-3 max=1 variation=7 energy=15"
+
+    Given:
+      arguments: []
+    Expect:
+      stdout: "min=0 max=0 variation=0 energy=0\n"

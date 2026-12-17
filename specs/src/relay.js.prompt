@@ -1,0 +1,25 @@
+Script: src/relay.js
+  Behavior:
+    Control the two couriers in the HTML page from relay.template.html.
+    Preserve a single marker in "const rooms = __ROOMS__;" so each
+    renderer can insert its six compiled room graphs for offline play.
+    Draw seven-column rooms on a dark board. Distinguish the amber circular
+    dock and cyan diamond, walls, green switches and striped gates. Announce
+    positions in the board label and update moves, par and status on each draw.
+    Load room zero initially and start each room with history [0]. Translate
+    arrow buttons, arrow keys, WASD and swipes of at least 17 pixels on the
+    dominant axis into indices in URDL order. Follow the current state's next
+    array. On a self-loop give blocked feedback and leave history unchanged.
+    Z undoes one turn, R restarts and H highlights a hint or recommends undo.
+    Ignore movement on a solved board and suspend shortcuts in the help dialog.
+    Mark cleared rooms for the session, recognize par, and let the next button
+    advance or wrap to the start. Offer numbered room selection and a guide.
+  Examples:
+    Given:
+      history: [0,2]
+      current_state: {"next":[4,2,7,0],"hint":"D"}
+      key: "ArrowRight"
+    Expect:
+      history: [0,2]
+      moves: "01"
+      feedback: "Blocked · Try another direction"

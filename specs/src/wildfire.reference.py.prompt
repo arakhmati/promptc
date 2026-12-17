@@ -1,0 +1,14 @@
+Test: src/wildfire.reference.py
+  Behavior:
+    Provide an independent forecast oracle for property, differential and
+    benchmark checks. Cool cells under four by one, increase hotter cells
+    by one and preserve -1. Scatter two heat units from every original
+    value of five or more into each flammable neighbor. Scatter four in
+    the direction of the wind instead of two. Stop at nine and preserve
+    the input. Return ordinary row-major arrays.
+  Examples:
+    Given:
+      heat: [[0,5,-1]]
+      wind: 4
+    Expect:
+      result: [[4,6,-1]]

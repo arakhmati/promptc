@@ -1,0 +1,19 @@
+Source: generated/stl/rust/_stl/deque.rs
+  Behavior:
+    Implement stl/deque.prompt as a public Rust tuple struct Deque<T>
+    containing a private std::collections::VecDeque<T>. Derive Clone.
+    Initialize empty storage in new(). Forward push_front, push_back,
+    pop_front and pop_back to the corresponding end of the deque, moving
+    values in and returning owned Option<T> values on removal. Report
+    length as usize from size().
+
+    Require T: Clone for the read-only front, back and items methods.
+    Clone the requested endpoint or return None if empty. Traverse from
+    front to back and collect clones into a fresh Vec<T> for items().
+    Keep operations at either end amortized constant time.
+  Examples:
+    Given:
+      type: "Deque<String>"
+      calls: [["push_back","B"],["push_front","A"],["push_back","C"],["items"],["pop_back"],["pop_front"],["front"],["back"]]
+    Expect:
+      results: [null,null,null,["A","B","C"],"C","A","B","B"]

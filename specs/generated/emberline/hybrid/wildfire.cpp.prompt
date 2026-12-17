@@ -1,0 +1,27 @@
+Source: generated/emberline/hybrid/wildfire.cpp
+  Behavior:
+    Implement the C++ side of src/wildfire.prompt in namespace wildfire. Use
+    wildfire.hpp for the public function and wildfire.abi.h for the private
+    CUDA call. Accept nested vectors of signed 32-bit heat values by const
+    reference. Check for rectangular shape, nonzero width and a
+    representable buffer size. Reserve one contiguous row-major vector and
+    append each row.
+    Pass input, height, width, wind and a separate output buffer to
+    ember_forecast. Raise a runtime error for a non-null error string.
+    Reconstruct the result as consecutive rows of the original width for the
+    Python binding.
+  Examples:
+    Given:
+      heat: [[0,5,0],[-1,0,0]]
+      wind: 2
+    Expect:
+      flat_input: [0,5,0,-1,0,0]
+      height: 2
+      width: 3
+      result: [[2,6,4],[-1,2,0]]
+
+    Given:
+      heat: [[1],[2,3]]
+      wind: 0
+    Expect:
+      exception: "std::invalid_argument"

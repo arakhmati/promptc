@@ -250,7 +250,9 @@ impl Graph {
 
 pub fn render_game() -> String {
     let data = rooms().iter().map(|room| compile_room(room).json()).collect::<Vec<_>>().join(",");
-    include_str!("relay.template.html").replace("__ROOMS__", &format!("[{data}]"))
+    include_str!("relay.template.html")
+        .replace(r#"<script src="relay.js"></script>"#, concat!("<script>", include_str!("relay.js"), "</script>"))
+        .replace("__ROOMS__", &format!("[{data}]"))
 }
 
 fn open_browser() {

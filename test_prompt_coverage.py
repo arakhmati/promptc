@@ -51,6 +51,20 @@ class PromptCoverageTests(unittest.TestCase):
             Path(name): Path(f"specs/{name}.prompt") for name in paths
         })
 
+    def test_configuration_is_data_even_if_a_tool_uses_a_script_extension(self):
+        for name in ("game.json", "tools/controls.yaml", "game.cfg", "music.ini", "settings.custom"):
+            self.write(name, "preset")
+        self.write("tools/vite.config.js", "export default {}")
+        self.write("tools/settings.py", "raise AssertionError('must not be executed')")
+        manifest = self.write("promptc.toml", '[workspace]\nconfiguration_files = ["tools/vite.config.js", "tools/settings.py"]\n')
+        self.assertEqual(check_files(self.root), {})
+        self.write("tools/play.js", "")
+        with self.assertRaisesRegex(ValueError, "Missing prompt for tools/play.js"):
+            check_files(self.root)
+        manifest.write_text('[workspace]\nconfiguration_files = ["tools/*.js"]\n')
+        with self.assertRaisesRegex(ValueError, "exact relative file paths"):
+            check_files(self.root)
+
     def test_builds_caches_and_exports_are_ignored(self):
         for path in ("build/old.py", "stl/build/queue.cpp", ".git/hooks/job.sh", "relay.html",
                      ".venv/tool.py", "__pycache__/old.py", "tools/node_modules/index.js"):
@@ -80,7 +94,7 @@ class PromptCoverageTests(unittest.TestCase):
             check_files(self.root)
 
     def test_generated_source_needs_a_matching_lock_and_unique_spec(self):
-        spec = self.write("src/values.prompt", "Constant LIMIT: integer = 1\n")
+        spec = self.write("src/values.prompt", "Public Constant LIMIT: integer = 1\n")
         output = self.write("generated/sample/python/values.py", "LIMIT = 1\n")
         source = output.relative_to(self.root)
         with self.assertRaisesRegex(ValueError, "Missing prompt"):
@@ -92,7 +106,11 @@ class PromptCoverageTests(unittest.TestCase):
             "output_sha256": hashlib.sha256(output.read_bytes()).hexdigest(),
         }
         lock = self.write(source.with_suffix(".lock.json"), json.dumps(record))
-        self.assertEqual(check_files(self.root), {source: Path("src/values.prompt")})
+        with self.assertRaisesRegex(ValueError, "Missing dedicated Source"):
+            check_files(self.root)
+        dedicated = Path(f"specs/{source.as_posix()}.prompt")
+        self.write(dedicated, SPEC.replace("Test:", "Source:").format(source=source.as_posix()))
+        self.assertEqual(check_files(self.root), {source: dedicated})
         for field in ("source", "output", "source_sha256", "output_sha256"):
             with self.subTest(field=field):
                 lock.write_text(json.dumps({**record, field: "wrong"}))
@@ -100,7 +118,7 @@ class PromptCoverageTests(unittest.TestCase):
                     check_files(self.root)
         lock.write_text(json.dumps(record))
         self.write(f"specs/{source.as_posix()}.prompt", SPEC.format(source=source.as_posix()))
-        with self.assertRaisesRegex(ValueError, "Duplicate"):
+        with self.assertRaisesRegex(ValueError, "Missing dedicated Source"):
             check_files(self.root)
 
     def test_binding_wrapper_must_match_the_configured_library(self):

@@ -1,6 +1,6 @@
 Uses: vectors
 
-Pure Function squared_distance:
+Public Pure Function squared_distance:
   Inputs:
     left: List[integer]
     right: List[integer]
@@ -28,7 +28,7 @@ Pure Function squared_distance:
     Expect:
       result: 0
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

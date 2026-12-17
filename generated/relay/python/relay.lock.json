@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7da5019ea61d3aa3abd8b18ae02cd09c17de07829b19ae121d5db363911bdd42",
+    "behavior": "8743311a64a5a5c4d8d4d06ba450b9be5ea092c4088f21798e0731116573296b",
+    "examples": "979308aeaa9c2728b3f7da2b635b677a9341b1ade5f5522b52eaf1b5b09efd46",
+    "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
+    "file_prompts": {
+      "generated/relay/python/relay.py": "6985c537da21d960622e364e2d7decbf94d0fc7a6bd18a37b795daf5f42f341b"
+    },
+    "checks": "f81f40f899cc5e24e2afbd87c9ffd2d514046f8faa045feb61518edf19318d38"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "relay.prompt",
   "output": "relay.py",
-  "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
-  "output_sha256": "f45088669e240fc1e1bf981c1b41948d8d0967534fa01094c07a5f543faf0b3d",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
+  "output_sha256": "489fb3711a1a815f0970518b70cc44ca538aa836456e4e305c07de2ab14b30cb",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -20,7 +30,11 @@
   "project": "relay",
   "instance": "python",
   "instance_sha256": "99c8959a34df31805a3022d625bdd9542be17c584cd34b41cb449a50ebace2eb",
+  "support_sha256": {
+    "relay.template.html": "3e0b611cfac171340983aa9b18a7f58e3970293b68c5a5e65fa72307b01593c1",
+    "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
+  },
   "dependency_locks_sha256": {
-    "ecs": "1dacea1ab859960974c39fa6fef72fce3ff722b2304e7c61134f60f54121dcce"
+    "ecs": "8843ca2e04448f94d3b8633ff549709587621a82307e765e4094c185b892e485"
   }
 }

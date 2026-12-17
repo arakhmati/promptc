@@ -101,6 +101,11 @@
   "uses": [
     "stl"
   ],
+  "visibility": {
+    "Scheduler": "public",
+    "schedule": "public",
+    "main": "public"
+  },
   "type_refs": {
     "BinarySearchTree[integer, Queue[text]]": {
       "name": "BinarySearchTree",

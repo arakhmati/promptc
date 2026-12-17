@@ -1,10 +1,10 @@
-Class Problem:
+Public Class Problem:
   Fields:
     width: integer  # positive number of Boolean variables
     ones: Tuple[integer]  # minterm numbers where the function must be one
     dont_cares: Tuple[integer] = []  # minterm numbers where either output is acceptable
 
-Class Solution:
+Public Class Solution:
   Fields:
     primes: Tuple[text]  # all useful prime implicant masks
     essentials: Tuple[text]  # primes that are the sole cover for some required minterm
@@ -13,7 +13,7 @@ Class Solution:
     Property term_count: integer
     Property literal_count: integer
 
-Pure Function prime_implicants:
+Public Pure Function prime_implicants:
   Inputs:
     problem: Problem
   Returns: Tuple[text]
@@ -44,7 +44,7 @@ Pure Function prime_implicants:
     Expect:
       result: ["0--"]
 
-Pure Function minimize:
+Public Pure Function minimize:
   Inputs:
     problem: Problem
   Returns: Solution
@@ -116,7 +116,7 @@ Pure Function minimize:
       literal_count: 0
       expression: "1"
 
-Pure Function format_sop:
+Public Pure Function format_sop:
   Inputs:
     terms: Tuple[text]  # masks in the order to display
   Returns: text
@@ -142,7 +142,7 @@ Pure Function format_sop:
     Expect:
       result: "1"
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

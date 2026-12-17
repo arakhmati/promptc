@@ -1,0 +1,44 @@
+Script: play_emberline.py
+  Behavior:
+    Launch the Emberline browser game from this workspace. Use the active
+    Python interpreter and the generated Python host to export the bundled
+    page in a temporary directory. Serve those bytes from memory on
+    127.0.0.1 only. Print the URL ending in /?live=1 and open it unless
+    --no-browser is set. Honor --port, defaulting to an available port.
+    Name the four backends python, rust, cpp and hybrid. Default to python
+    or honor --backend. If the requested engine cannot play, report why
+    and exit. Never substitute a different implementation for the request.
+    Python runs the checked-in generated/emberline/python player. Look for
+    Rust and C++ executables under build/emberline in the respective instance
+    folders. For hybrid use the staged Python player and explicitly load its
+    sibling wildfire extension, isolating it from Python reference modules.
+    Launch only known commands without the shell. Run a known --step move
+    at startup to verify each available implementation and compare the
+    result with the expected grid. A missing or failing optional engine
+    should remain listed with a reason. Never build automatically. Only
+    when --build is given, run the driver build for src/emberline.prompt
+    for the named optional instances, or for all three when none are named.
+    GET /backends returns the selected ID and a backends array giving
+    id, label, available and reason for each engine. POST /step takes a
+    JSON move with heat, wind, row and column. A single backend query
+    parameter chooses a different engine for that request. Limit the body
+    to 1 MiB. Require a nonempty rectangle of integers from -1 to 9, wind
+    from 0 through 4 and zero-based coordinates on land. Pass the integer
+    arguments and space-separated rows to --step with a ten-second timeout.
+    Return the resulting heat rectangle in JSON. Reject malformed input or
+    unknown choices with 400, unavailable or broken engines with 503, and
+    unknown routes with 404. Keep the server usable after errors.
+  Examples:
+    Given:
+      endpoint: "/step?backend=python"
+      move: {"heat":[[5,0,-1,9]],"wind":2,"row":0,"column":3}
+    Expect:
+      status: 200
+      body: {"heat":[[6,4,-1,2]]}
+    Given:
+      endpoint: "/step?backend=rust"
+      rust_available: false
+      move: {"heat":[[9]],"wind":0,"row":0,"column":0}
+    Expect:
+      status: 503
+      ran_python: false

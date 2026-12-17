@@ -293,7 +293,7 @@
     "render_game": {
       "inputs": {},
       "returns": "text",
-      "behavior": "Compile all rooms with compile_room. The browser follows the resulting\nedges and hints so there is only one implementation of the game rules.\nMake each courier and dock distinct in both color and shape. Explain\nmirrored steering and introduce switches when they first appear.\nSupport arrow keys, WASD, swipes and on-screen controls. Include undo,\nrestart, a one-move hint, a room picker, a move counter and par.\nLet the player advance after docking and replay any completed puzzle.",
+      "behavior": "Compile all rooms with compile_room. The browser follows the resulting\nedges and hints so there is only one implementation of the game rules.\nInline relay.js into relay.template.html before inserting the room data.\nMake each courier and dock distinct in both color and shape. Explain\nmirrored steering and introduce switches when they first appear.\nSupport arrow keys, WASD, swipes and on-screen controls. Include undo,\nrestart, a one-move hint, a room picker, a move counter and par.\nLet the player advance after docking and replay any completed puzzle.",
       "examples": [],
       "pure": true
     },
@@ -311,6 +311,20 @@
     "files",
     "browser"
   ],
+  "visibility": {
+    "Room": "public",
+    "Position": "public",
+    "Drive": "public",
+    "Intent": "public",
+    "Run": "public",
+    "rooms": "public",
+    "start": "public",
+    "step": "public",
+    "replay": "public",
+    "compile_room": "public",
+    "render_game": "public",
+    "main": "public"
+  },
   "notes": {
     "Room": {
       "rows": "Equal-length rows from top to bottom.",

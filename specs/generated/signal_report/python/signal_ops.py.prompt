@@ -1,0 +1,16 @@
+Source: generated/signal_report/python/signal_ops.py
+  Behavior:
+    Implement src/signal_ops.prompt for the python instance. Read the
+    channel as a sequence of Python integers. Construct a Metrics value
+    with min, max, adjacent absolute differences and exact sum of squares.
+    Avoid input mutation and any I/O. Return zero fields for an empty
+    channel.
+  Examples:
+    Given:
+      declaration: "analyze"
+      samples: [-3, 1, 1, -2]
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15

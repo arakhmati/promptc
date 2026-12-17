@@ -1,0 +1,42 @@
+Test: test_advanced_types.py
+  Behavior:
+    Test the portable type system directly in Python without a compiler
+    or model. Check that validation preserves the input tree. Exercise
+    both endpoints of every fixed-width integer, typed map keys and the
+    finite limits of float16, bfloat16, float32 and float64. Reject
+    booleans as numbers, overflows and nonfinite floating-point values.
+
+    Check Array lengths, Set duplicates, Buffer and view elements,
+    Reference payloads and the two Result cases including dotted paths.
+    Check that the Python argument builder reconstructs nested pairs,
+    sets, typed map keys and successful results from JSON.
+
+    Parse a generic two-dimensional forecast and a fixed three-dimensional
+    tensor. Check dimension syntax, numeric element types, nonempty
+    rectangular rows, rank and element diagnostics. Share named sizes
+    across axes, inputs, defaults and results. Bind them anew for the
+    next example. Check each new family of types in Python, Rust and C++.
+    Inspect an aliased pybind11 wrapper with a GIL guard and fixed-width
+    nested vectors. Reject missing, unused and type-valued parameters.
+  Examples:
+    Given:
+      declared_type: "Tensor[int32, H, W]"
+      heat: [[0,6,-1],[4,2,0]]
+      result: [[2,7,-1],[5,3,0]]
+    Expect:
+      accepted: true
+      spellings: ["list[list[int]]","Vec<Vec<i32>>","std::vector<std::vector<std::int32_t>>"]
+
+    Given:
+      declared_type: "Tensor[int32, H, W]"
+      heat: [[1],[1,2]]
+    Expect:
+      accepted: false
+      diagnostic_contains: "heat[1]: Tensor shape at axis 2 (W): expected 1, got 2"
+
+    Given:
+      declared_type: "Result[uint8, text]"
+      value: {"Ok":-1}
+    Expect:
+      accepted: false
+      diagnostic_contains: "expected uint8 in range [0, 255]"

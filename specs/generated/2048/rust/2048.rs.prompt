@@ -1,0 +1,47 @@
+Source: generated/2048/rust/2048.rs
+  Behavior:
+    Implement src/2048.prompt as a Rust executable with the standard
+    library. Use WIN_TILE = 2048, a copyable Board containing a 4 by 4
+    u64 array, a Direction borrowing a string, a MoveResult with board,
+    changed and score_delta, and a copyable GameState with board, score
+    and continued. Expose slide, spawn, reset, status and r#move.
+
+    For slide borrow the board and map lane offsets to coordinates in
+    destination-first order. Filter out zero tiles and use a peekable
+    iterator to consume equal consecutive values in pairs. Write each
+    output once into a zero board and add each merged value to the
+    score delta. Compare boards to determine whether anything changed.
+    Status first checks for an unacknowledged win, then tests all four
+    slides for a playable direction, otherwise reporting loss.
+
+    Give Random a seeded SplitMix64 state and an optional iterator of
+    scripted index and draw pairs. Rejection-sample the empty-cell index
+    without modulo bias and use 53 random bits for the fractional draw.
+    Spawn into a row-major empty cell, assigning two below 0.9 and four
+    otherwise. A full board consumes no draws. Reset with two spawns.
+    Only a changed slide while playing gets one spawn and a score update.
+
+    With --case accept a function, direction, score, continued flag,
+    sixteen cells and either a seed or scripted draw pairs. Print JSON
+    and require exact consumption of the script. With --play seed from
+    the clock and flush one JSON state including status before reading
+    each line. Handle directions, restart, continue after winning, quit
+    and end of input. With no arguments locate 2048_ui.py beside the
+    binary, source or working directory, launch it with Python and the
+    executable path, and propagate the UI exit status.
+  Examples:
+    Given:
+      arguments: ["--case","slide","left","0","0","2","2","4","0","0","0","0","0","0","0","0","0","0","0","0","0","script"]
+    Expect:
+      board: {"cells":[[4,4,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]}
+      changed: true
+      score_delta: 4
+
+    Given:
+      function: "reset"
+      script: [[0,0.899],[14,0.9]]
+    Expect:
+      board: {"cells":[[2,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,4]]}
+      score: 0
+      continued: false
+      status: "playing"

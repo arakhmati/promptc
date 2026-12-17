@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "e80b5b84660a12b9ca6ede624163aaec7f5e64e29ee76f13b96053f4e25550ab",
+    "behavior": "10be7fc55c7a56a6a85c90c51e14c1d4ff23d28eeb636b41a871d00f3aba98c2",
+    "examples": "556dbd6e3ea3c12d46dd14dfb61ebd3063b458e4b2b9361c911ee79fc96e8d91",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/lookup/cpp/lookup.cpp": "a5e3d798b631a032eeefecdae298b819f8ff23577334bb01e560ba1ffa046655",
+      "generated/lookup/cpp/lookup.hpp": "f6d5063ab8c7c2963c5eb9ab01b75a83f107ed9869dfce5f7255975a0e5d54ea"
+    },
+    "checks": "d5029f8a5c2f8fdf9da87fb45e97077326a7b1bb7f694af65a6b85ac1381fa29"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "lookup.prompt",
   "output": "lookup.cpp",
-  "source_sha256": "756fd06bba08e5569c6e4d2d9ae55776cb39d26c661d2c01deec030acbf4b4ba",
+  "source_sha256": "018984d27ac1dc677ffd4049706f080ceeb71351b11b257d8d2b3209ce0c0456",
   "output_sha256": "8e2fdf76bf1a992d234b6768ceedfccbe4edf2c6334f76e6a808db9b591e89b6",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

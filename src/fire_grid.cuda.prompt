@@ -1,0 +1,15 @@
+Implementation: fire_grid
+Target: cuda
+
+Function fire_grid:
+  Strategy:
+    Launch a two-dimensional grid of 16 by 16 thread blocks. One thread
+    writes each in-bounds output, reading the original row-major input
+    and its four cardinal neighbors without crossing edges. Keep separate
+    input and output buffers. Use ember_forecast from wildfire.abi.h.
+  Configuration:
+    block_width: 16
+    block_height: 16
+  Optimization:
+    Adjacent lanes access adjacent columns. Use exact integer arithmetic.
+    Return the first CUDA error and release all acquired device memory.

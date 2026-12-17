@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "6ee551883518969cc308386a64d474ac6310f2f4aa86f06308ba35f4457678c1",
+    "behavior": "7314c2ebbb070d90ee1c8e2ed1ed0d1e6a63bc7a678d04483eb8418b64f9fd64",
+    "examples": "0ac45c7dc20ea4a2b77624b241298da14873704ffbc9c508fd6bea097e3769fc",
+    "target": "f32de54e5c0de77effd4e382dc5de62a612c5d8b9573d6fde2f42362c2735709",
+    "file_prompts": {
+      "generated/2048/python/2048.py": "4ce9e964417028f56e67aa22826ff91f0b786ab6f78405d3b412000f2ad84a6b"
+    },
+    "checks": "9e53325e79672937ac92e7e5e85d95f205fd51dfadb40ff23b2a2e2a1d6d7aa4"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "2048.prompt",
   "output": "2048.py",
-  "source_sha256": "54f4d4ea94fae26ef95f6ed92ac9e02679e356037b07290e9f486fd6b122a4bb",
+  "source_sha256": "95cb05f1599f77b8273dedc5118f0fe415c5bb7634fc4e7e9f83aec8340ee494",
   "output_sha256": "54d26b941353a2af2c33425490227198a5fb0b7aff5a68021604405e88e016c4",
-  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library.",

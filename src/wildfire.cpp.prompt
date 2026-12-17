@@ -1,0 +1,9 @@
+Implementation: wildfire
+Target: cpp
+
+Function forecast:
+  Strategy:
+    Keep the API as a vector of rows of 32-bit integers. In a CPU instance
+    read neighbors from the original rows. When a private accelerator link
+    is supplied, flatten once and call it through the configured ABI,
+    then return the reshaped result. Preserve errors from the accelerator.

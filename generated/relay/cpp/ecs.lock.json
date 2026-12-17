@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "98c42b3046d9bf4820a86b61478a6421a9c5f863df5b04db8423b58cdfe6a916",
+    "behavior": "977c0468bb15871bf09a4c0aa1a39756caaabfc8f73f9ff2b5844d52e67b877a",
+    "examples": "1c71e15a3898699a98e4e62353b53196d16ddb1a9e70450efe7660c28459e44c",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/relay/cpp/ecs.cpp": "47e783540e10bbac1c6270bb9c2a4efb9951119442bb9f9d04bee77c59f3f82d",
+      "generated/relay/cpp/ecs.hpp": "e6e12a138eb6599724e6664a6a814d8c845f74a1d5cdafeb3b3286630f580161"
+    },
+    "checks": "b7e09bbc29ce5dd2e406b5d9f49965679cc63c7ce36a91eb7ef004b659010082"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "ecs.prompt",
   "output": "ecs.cpp",
-  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "d099f3bbecfddf428d5c49a694bc7b9f638cf32543a2cca842e1b61f2c82d7e4",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

@@ -1,0 +1,23 @@
+[instance]
+entry = "emberline"
+
+[modules]
+emberline = "python"
+wildfire = "cpp"
+fire_grid = "cuda"
+
+[bindings.emberline]
+wildfire = { via = "pybind11", prompt = "bindings/wildfire.prompt" }
+
+[bindings.wildfire]
+fire_grid = { via = "c-abi", symbol = "ember_forecast" }
+
+[targets.python]
+version = "3.12"
+
+[targets.cpp]
+standard = "c++20"
+
+[targets.cuda]
+standard = "c++17"
+arch = "native"

@@ -3,10 +3,14 @@ Script: check_all.py
     Check the whole workspace from its root, including new sources
     that have yet to be committed. Match every source, test and script
     to one prompt before running any tests. Ignore build products,
-    caches, temporary staging copies and local environments.
-    Use the module lock for an instance's
-    primary implementation, the selected binding prompt for a wrapper
-    and the exact mirrored path in specs for other files. Parse each
+    caches, temporary staging copies and local environments. Exempt
+    configuration data in any format. Honor exact configuration_files
+    paths under workspace when a tool uses a source extension for
+    its settings. Never interpret those settings as program code.
+    Require a dedicated Source prompt for every locked implementation.
+    Use its module lock to find the shared contract too. Use the selected
+    binding prompt for a wrapper and exact path mirrors for other files.
+    Verify supplementary strategies, tests and benchmarks. Parse each
     file specification and report missing, duplicate or orphaned prompts.
 
     With --list-sources print each source path and its prompt in sorted
@@ -18,7 +22,7 @@ Script: check_all.py
     In a full check run the Python test suite, exercise every portable
     module in Python, Rust and C++, compare the three Relay exports and
     test the accelerated similarity binding. With --with-cuda also run
-    each private signal module's client and test the hybrid library
+    each private signal and wildfire client and test the hybrid library
     and program on a GPU. Compare metrics with exact integer arithmetic
     at warp, block and grid boundaries and verify the CLI output.
     Report failures with a nonzero exit status.
@@ -26,7 +30,7 @@ Script: check_all.py
     Given:
       arguments: ["--list-sources"]
     Expect:
-      includes: ["check_all.py -> specs/check_all.py.prompt","src/energy_test.cpp -> specs/src/energy_test.cpp.prompt","generated/signal_report/hybrid/energy.cu -> src/energy.prompt"]
+      includes: ["check_all.py -> specs/check_all.py.prompt","src/energy_test.cpp -> specs/src/energy_test.cpp.prompt","generated/signal_report/hybrid/energy.cu -> specs/generated/signal_report/hybrid/energy.cu.prompt"]
       runs_compiler: false
 
     Given:

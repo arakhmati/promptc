@@ -1,0 +1,123 @@
+{
+  "function": "forecast",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "source_sha256": "201c704b5cdcd9777734cf6e037c8a8f19546957c8b8cb5ccf33996fc68d7be6",
+  "benchmark": {
+    "kind": "benchmark",
+    "module": "wildfire",
+    "function": "forecast",
+    "seed": 9901,
+    "inputs": {
+      "heat": "tensor(-1, 9, 128, 128)",
+      "wind": "2"
+    },
+    "performance": {
+      "warmup": 3,
+      "repeats": 15,
+      "maximum_median_ms": 10,
+      "minimum_calls_per_second": 100
+    },
+    "accuracy": {
+      "absolute": 0,
+      "relative": 0
+    },
+    "explore": {
+      "_KERNEL": [
+        "scalar",
+        "tiled"
+      ],
+      "_TILE_ROWS": [
+        8,
+        32,
+        128
+      ]
+    }
+  },
+  "test_sha256": "a1c2646782fa1e013195ef1ce354fcab7014a0e36ab70d044f598199f2599d8c",
+  "cases_per_variant": 49,
+  "baseline": {
+    "median_ms": 0.874772,
+    "p95_ms": 1.024824,
+    "calls_per_second": 1143.155016392843
+  },
+  "candidates": [
+    {
+      "settings": {
+        "_KERNEL": "scalar",
+        "_TILE_ROWS": 8
+      },
+      "median_ms": 4.395573,
+      "p95_ms": 8.616387,
+      "calls_per_second": 227.50162493035606,
+      "speedup": 0.19901205144357745,
+      "passed": true
+    },
+    {
+      "settings": {
+        "_KERNEL": "scalar",
+        "_TILE_ROWS": 32
+      },
+      "median_ms": 4.417405,
+      "p95_ms": 5.616325,
+      "calls_per_second": 226.37725089730282,
+      "speedup": 0.19802848052193542,
+      "passed": true
+    },
+    {
+      "settings": {
+        "_KERNEL": "scalar",
+        "_TILE_ROWS": 128
+      },
+      "median_ms": 4.335814,
+      "p95_ms": 4.822273,
+      "calls_per_second": 230.6371998429822,
+      "speedup": 0.20175496458104522,
+      "passed": true
+    },
+    {
+      "settings": {
+        "_KERNEL": "tiled",
+        "_TILE_ROWS": 8
+      },
+      "median_ms": 1.115761,
+      "p95_ms": 1.400602,
+      "calls_per_second": 896.2492863615057,
+      "speedup": 0.784013780729027,
+      "passed": true
+    },
+    {
+      "settings": {
+        "_KERNEL": "tiled",
+        "_TILE_ROWS": 32
+      },
+      "median_ms": 0.851179,
+      "p95_ms": 1.213065,
+      "calls_per_second": 1174.8410146396939,
+      "speedup": 1.0277180240583943,
+      "passed": true
+    },
+    {
+      "settings": {
+        "_KERNEL": "tiled",
+        "_TILE_ROWS": 128
+      },
+      "median_ms": 0.935695,
+      "p95_ms": 5.27191,
+      "calls_per_second": 1068.7243172187518,
+      "speedup": 0.9348901084220819,
+      "passed": true
+    }
+  ],
+  "best": {
+    "settings": {
+      "_KERNEL": "tiled",
+      "_TILE_ROWS": 32
+    },
+    "median_ms": 0.851179,
+    "p95_ms": 1.213065,
+    "calls_per_second": 1174.8410146396939,
+    "speedup": 1.0277180240583943,
+    "passed": true
+  }
+}

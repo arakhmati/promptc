@@ -1,0 +1,16 @@
+Test: src/fire_grid_test.cpp
+  Behavior:
+    Exercise the private implementation of src/fire_grid.prompt directly
+    through wildfire.abi.h. Read height, width, signed 32-bit row-major
+    cells and the signed 64-bit wind in whitespace-separated form.
+    Reject missing values, zero dimensions and size multiplication overflow.
+    Give ember_forecast an input buffer and a separate output buffer.
+    On failure write the returned error to standard error and exit with
+    status one. On success write one compact JSON line containing the
+    output as a nested array in the original shape.
+  Examples:
+    Given:
+      stdin: "3 3 0 0 0 0 6 0 0 0 -1 2"
+    Expect:
+      stdout: "[[0,2,0],[2,7,4],[0,2,-1]]\n"
+      exit_code: 0

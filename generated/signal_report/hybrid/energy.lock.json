@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "7b5e1cf6895be4f30bcd7ba1cb7d9f430b76b998e3f6d401781510667e074843",
+    "behavior": "d80812c83710a62035f1c49b9ce39772ddf5c2f672e2a219230148838d4c69e8",
+    "examples": "3bbe4ab187dc71406fd04e1f93a55192f04faf2c80fd7e13c92716fee96908be",
+    "target": "580784340e2043cad4c9b28e971ff7a1d7340ff6a783e49c624ce61d1d1e5874",
+    "file_prompts": {
+      "generated/signal_report/hybrid/energy.cu": "c5752f17722ce54d1abef6ea55051fb538b767178ef45a1f71a81d9e78040bee",
+      "generated/signal_report/hybrid/signal_ops.abi.h": "0507bced7c442eabc4a6408d24af24816145f1b4eca9086b7143487a77d1ff45"
+    },
+    "checks": "b7fcc8ff596c068dc7c56c8f00886af2bfe7f419ab2665f5ceca193343461402"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "CUDA",
   "source": "energy.prompt",
   "output": "energy.cu",
-  "source_sha256": "6210ee066c8414060acc314c9b4fb1554023358dffbacbb51b5b9eaf5aa917a6",
+  "source_sha256": "73d9ac995e85dd985492a88b6f00a85d507d908f4cd2fb823e17b242fa59c242",
   "output_sha256": "5285878000ab5dc96dc09460c83668a6b24edd30e2d95b8bec1ee9df8f740e2a",
-  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
   "settings": {
     "language": "cuda",
     "arch": "native",
@@ -17,6 +28,9 @@
   "generation": {
     "provider": "authored source",
     "model": null
+  },
+  "implementation_sha256": {
+    "energy.cuda.prompt": "8988b19d924459cd8869746f0fb83cb760dadc539073b1eea0920e552b585c03"
   },
   "project": "signal_report",
   "instance": "hybrid",

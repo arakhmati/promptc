@@ -1,0 +1,30 @@
+Source: generated/2048/cpp/2048.cpp
+  Behavior:
+    Implement src/2048.prompt against 2048.hpp. Traverse each of four lanes
+    from the destination edge, compact nonzero tiles, merge equal adjacent
+    inputs once and add each merged value to score_delta. Compare the new
+    board to the original before spawning. Enumerate empty cells in
+    row-major order and use Random.pick to choose an index and draw. Spawn
+    two tiles on reset. A win takes precedence over a loss until the player
+    continues.
+    Keep protocol and display helpers private. Launch 2048_ui.py with the
+    native executable when invoked without arguments. Stream JSON states in
+    --play mode. In --case mode accept a board and seeded or scripted
+    randomness, emit the requested JSON result and report unused draws.
+  Examples:
+    Given:
+      function: "slide"
+      direction: "right"
+      cells: [[2,2,2,2],[4,0,4,8],[0,0,0,0],[0,0,0,0]]
+    Expect:
+      cells: [[0,0,4,4],[0,0,8,8],[0,0,0,0],[0,0,0,0]]
+      changed: true
+      score_delta: 16
+
+    Given:
+      function: "reset"
+      script: [[0,0.4],[0,0.9]]
+    Expect:
+      cells: [[2,4,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+      score: 0
+      continued: false

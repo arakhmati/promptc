@@ -1,13 +1,14 @@
 Module: library
+Package: signal_report
 
-Class Metrics:
+Public Class Metrics:
   Fields:
     minimum: integer
     maximum: integer
     variation: integer
     energy: integer
 
-Pure Function analyze:
+Public Pure Function analyze:
   Inputs:
     samples: List[integer]
   Returns: Metrics

@@ -1,0 +1,24 @@
+Script: promptc_language.py
+  Behavior:
+    Read optional target and architecture guidance separately from a
+    module's portable behavior. Select the layers for one implementation,
+    combine their per-function settings from general to specific and pin
+    the exact inputs. Resolve package-qualified imports, aliases and
+    selective names. Use each declaration's explicit visibility. Expose
+    public names and validated re-exports to any caller, internal names
+    only inside their own package and private names only in their module.
+    A Function heading in target guidance selects an existing function
+    and never changes its visibility.
+  Examples:
+    Given:
+      caller_package: "arcade"
+      library_package: "arcade"
+      visibility: {"draw":"public","tick":"internal","cache":"private"}
+    Expect:
+      available: ["draw","tick"]
+    Given:
+      target: "cuda"
+      architecture: "sm_90"
+      module: "fire_grid"
+    Expect:
+      order: ["fire_grid.cuda.prompt","fire_grid.cuda.sm_90.prompt"]

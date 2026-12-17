@@ -12,11 +12,15 @@ import subprocess
 import sys
 import sysconfig
 
+from promptc_language import surface
+from promptc_types import FIXED_SCALARS, NUMERIC
+
 
 _SCALARS = {"integer": "std::int64_t", "real": "double", "boolean": "bool", "text": "std::string"}
+_SCALARS.update(FIXED_SCALARS["C++"])
 _TEMPLATES = {
     "List": ("std::vector", 1), "Tuple": ("std::vector", 1), "Pair": ("std::pair", 2),
-    "Map": ("std::map", 2), "Optional": ("std::optional", 1),
+    "Map": ("std::map", 2), "Optional": ("std::optional", 1), "Buffer": ("std::vector", 1),
 }
 _INSTALL = "Python bindings need pybind11. Install it with python -m pip install pybind11."
 
@@ -104,6 +108,8 @@ def parse_binding(text: str) -> dict:
 
 def bound_interface(name: str, tree: dict, binding: dict) -> dict:
     """Return the Python-facing names for caller checks and extension examples."""
+    if "visibility" in tree:
+        tree = surface(tree)
     if binding["binding"] != name:
         raise ValueError(f"Expected Binding {name}, got {binding['binding']}")
     if tree.get("module") != "library":
@@ -126,11 +132,13 @@ def bound_interface(name: str, tree: dict, binding: dict) -> dict:
     return public
 
 
-def _cpp_type(text, records, where):
+def _cpp_type(text, records, where, dimensions=None):
     # Portable type applications have the same syntax as Python subscriptions.
     # Only names and whitelisted templates can contribute to generated C++.
     def translate(node):
         if isinstance(node, ast.Name):
+            if dimensions and node.id in dimensions:
+                raise ValueError
             if node.id in _SCALARS:
                 return _SCALARS[node.id]
             if node.id in records:
@@ -138,6 +146,17 @@ def _cpp_type(text, records, where):
         if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name):
             template, arity = _TEMPLATES.get(node.value.id, (None, 0))
             args = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            if node.value.id == "Tensor" and len(args) >= 2:
+                if not isinstance(args[0], ast.Name) or args[0].id not in NUMERIC:
+                    raise ValueError
+                result = translate(args[0])
+                for dim in args[1:]:
+                    if isinstance(dim, ast.Name) and dimensions and dim.id in dimensions:
+                        dimensions[dim.id] = True
+                    elif not (isinstance(dim, ast.Constant) and type(dim.value) is int and dim.value > 0):
+                        raise ValueError
+                    result = f"std::vector<{result}>"
+                return result
             if template and len(args) == arity:
                 return f"{template}<{', '.join(map(translate, args))}>"
         raise ValueError
@@ -153,6 +172,8 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
     _identifier(name)
     if binding is not None:
         tree = bound_interface(name, tree, binding)
+    elif "visibility" in tree:
+        tree = surface(tree)
     if tree.get("module") != "library":
         raise ValueError("Python bindings require Module: library")
     for group, label in (("variables", "mutable variables"), ("variants", "variants"),
@@ -170,10 +191,10 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
     options = binding or {}
     originals = {alias: source for source, alias in options.get("functions", {}).items()}
 
-    def arguments(owner, params):
+    def arguments(owner, params, dimensions=None):
         types, keywords = [], []
         for field, annotation in params.items():
-            types.append(_cpp_type(annotation, records, f"{owner}.{field}"))
+            types.append(_cpp_type(annotation, records, f"{owner}.{field}", dimensions))
             keywords.append(f', pybind11::arg("{_identifier(field)}")')
         return types, "".join(keywords)
 
@@ -202,9 +223,12 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
 
     for key, fn in tree.get("functions", {}).items():
         _identifier(key)
-        if fn.get("parameters"):
-            raise ValueError(f"Python bindings do not support generic function {key}")
-        types, keywords = arguments(key, fn["inputs"])
+        # Dimensions describe the example shapes. The ABI carries one vector
+        # per axis, so no C++ template instantiation depends on their values.
+        dimensions = dict.fromkeys(fn.get("parameters", ()), False)
+        if dimensions and "inputs" not in fn:
+            raise ValueError(f"Unsupported generic function {key}")
+        types, keywords = arguments(key, fn["inputs"], dimensions)
         original = _identifier(originals.get(key, key))
         if fn.get("positional_only"):
             keywords = ""
@@ -212,7 +236,9 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
             keywords += ", pybind11::call_guard<pybind11::gil_scoped_release>()"
         params = ", ".join(f"{kind} a{i}" for i, kind in enumerate(types))
         args = ", ".join(f"a{i}" for i in range(len(types)))
-        result = "void" if fn["returns"] == "none" else _cpp_type(fn["returns"], records, key)
+        result = "void" if fn["returns"] == "none" else _cpp_type(fn["returns"], records, key, dimensions)
+        if not all(dimensions.values()):
+            raise ValueError(f"Unsupported generic function {key}: only tensor dimensions can be generic")
         lines.extend([f'    m.def("{key}", []({params}) -> {result} {{',
                       f"        return ::{name}::{original}({args});", f"    }}{keywords});"])
     return ("\n".join(lines) + "\n}\n").encode()
@@ -249,5 +275,5 @@ def compile_extension(source: Path, name: str, standard: str, implementation: Pa
     cmd.append(str(source))
     if implementation is not None:
         cmd.append(str(implementation))
-    subprocess.run([*cmd, "-o", str(output)], check=True, timeout=120)
+    subprocess.run([*cmd, "-o", str(output)], check=True, timeout=120, stderr=subprocess.PIPE)
     return output

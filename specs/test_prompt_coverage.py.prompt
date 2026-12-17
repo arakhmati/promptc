@@ -4,15 +4,19 @@ Test: test_prompt_coverage.py
     In temporary repositories check that a new Python test, shell script,
     Rust client, script with a shebang and any extension, and header
     each require a distinct prompt that mirrors its complete path.
+    Accept configuration in arbitrary data formats. Honor exact paths
+    for configuration with a script extension while still requiring a
+    prompt for a neighboring script. Refuse broad path exemptions.
     Ignore old builds, caches, installed dependencies and exported relay.html.
     Skip temporary copies staged by a concurrent example runner while
     detecting other new files in the same instance.
     Require an error for a missing target, a second prompt under the wrong
     name and an example with invalid JSON.
-    Model a generated module with its source prompt and adjacent lock.
+    Model a generated module with its contract, adjacent lock and
+    dedicated Source prompt. A shared contract alone is insufficient.
     Verify the mapping of relative paths, then change each recorded filename
-    or digest separately and require a failure. Reject a second file prompt
-    for the same generated module. Configure a Python binding in an instance
+    or digest separately and require a failure. Reject an incorrectly typed
+    file prompt for the same generated module. Configure a Python binding in an instance
     and check that its wrapper maps to the prompt for that specific library.
     Use only local text fixtures. Never execute a candidate implementation.
   Examples:

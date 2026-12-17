@@ -1,6 +1,7 @@
 Module: library
+Package: signal_report
 
-Pure Function extrema:
+Internal Pure Function extrema:
   Inputs:
     samples: List[integer]
   Returns: Pair[integer, integer]
@@ -9,13 +10,6 @@ Pure Function extrema:
     handles empty channels and supplies at most 2147483647 samples.
     Preserve the full signed 64-bit values so the caller can detect
     samples outside the signed 16-bit PCM range.
-
-    Implement signal_extrema in C using the private declaration in
-    signal_ops.abi.h. The arguments are a read-only int64_t array, its
-    size_t count and two int64_t output pointers for the minimum and
-    maximum. Initialize both bounds from the first sample. Scan the
-    remaining samples once, updating either bound when needed. Write
-    both results through the output pointers and return void.
   Examples:
     Given:
       samples: [-3, 1, 1, -2]

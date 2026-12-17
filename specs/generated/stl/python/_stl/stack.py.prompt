@@ -1,0 +1,13 @@
+Source: generated/stl/python/_stl/stack.py
+  Behavior:
+    Implement stl/stack.prompt for the python instance. Use a private
+    Python list for each generic stack. Append on push, inspect the last
+    element for top and pop from the end. Empty reads return None. Return
+    independent snapshots.
+  Examples:
+    Given:
+      declaration: "Stack"
+      type: "Stack[integer]"
+      calls: [["push", 7], ["push", 8], ["top"], ["items"], ["pop"], ["size"], ["pop"], ["pop"]]
+    Expect:
+      results: [null, null, 8, [8, 7], 8, 1, 7, null]

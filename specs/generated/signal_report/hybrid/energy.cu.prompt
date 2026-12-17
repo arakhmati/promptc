@@ -1,0 +1,30 @@
+Source: generated/signal_report/hybrid/energy.cu
+  Behavior:
+    Implement src/energy.prompt in CUDA C++17 following src/energy.cuda.prompt.
+    Include signal_ops.abi.h
+    and cuda_runtime.h. Define extern "C" const char* signal_energy_cuda(
+    const int64_t* samples, size_t count, int64_t* energy). The caller
+    supplies a nonempty channel of signed 16-bit samples in 64-bit words.
+    Use one device allocation for the input followed by an aligned
+    unsigned long long total. Copy the input and zero that total.
+
+    Keep the device reduction and kernel in an unnamed namespace. Launch
+    256 threads per block and round up to at most 4096 blocks. Each thread
+    accumulates exact squares using a grid-stride loop. Even threads
+    without samples participate with zero. Reduce each warp with full-mask
+    shuffle-down operations at offsets 16, 8, 4, 2 and 1. Lane zero stores
+    its sum in an eight-element shared array. Synchronize the block. Have
+    the first warp reduce the eight partials with the other lanes zero and
+    issue one unsigned 64-bit atomic addition from lane zero.
+
+    Check allocation, transfer, initialization, launch, download and free.
+    Always free acquired storage, keeping the earliest CUDA error. Return
+    its runtime error string and leave the host destination unchanged on
+    failure. On success store the total as int64_t and return null.
+  Examples:
+    Given:
+      samples: [-32768,32767,-32768]
+      count: 3
+    Expect:
+      energy: 3221159937
+      error: null

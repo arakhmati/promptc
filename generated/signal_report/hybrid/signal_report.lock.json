@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "baecf53af9fa61b61e4c6ef438c07e34c8afdd993a5a3394596757665ca2480d",
+    "behavior": "44830e6aad2440caa6eb4fefc5e0c202baf459d1ce4e688dcbcabe9e7b64980f",
+    "examples": "d08d1025af5857a15e3ccdb60b0d84f20fad01b3c9844cd9403d7070bb48423b",
+    "target": "244fb7add2d169e85a7b0f69f93e7271d1da473fff2223f2a79f7b7ac9f89d78",
+    "file_prompts": {
+      "generated/signal_report/hybrid/signal_report.py": "64e40228ab7ff020a9723a1c114a15eb9117648c7494339983cf753988c2433f"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Python",
   "source": "signal_report.prompt",
   "output": "signal_report.py",
-  "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
+  "source_sha256": "bb738027e21a61c6bd11cdcb048d304eb06bf25c3f4822a00c169caedb0cad84",
   "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
-  "compiler_sha256": "b76886ec867f56d9a08371ad592efb0b2471fb0f7be5b43ce277c6ee3f447409",
+  "compiler_sha256": "125eccb9cacbe37c953bbc9154b1fb385e656ae893a3e6e0478bb705a4cf929a",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -21,7 +31,7 @@
   "instance": "hybrid",
   "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
   "dependency_locks_sha256": {
-    "signal_ops": "b3d7adb7916eb4765922f49c6a820e23167a9a1c0b6cb91b69a28ad6df5c09e5"
+    "signal_ops": "a9c943104935b0456d7439c7b50ae124b27abebbe4003decf6afc4cceb67cbde"
   },
   "bindings": {
     "signal_ops": {

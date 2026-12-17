@@ -1,0 +1,29 @@
+Source: generated/relay/cpp/relay.cpp
+  Behavior:
+    Implement src/relay.prompt in namespace relay with the records declared
+    in relay.hpp. Store the six rooms, add amber then blue to an ECS world
+    and run both planning systems at priority zero. Resolve shared
+    destinations and swaps at priority one, clear intents and count only
+    changed moves. Use the switch state at the start of each tick.
+    Enumerate reachable position pairs from state zero and store transitions
+    in URDL order. Search incoming edges backward from the goal for par and
+    shortest hints. Serialize state and replay results to JSON for --compile
+    and --replay. Load relay.template.html and relay.js together, inline the
+    script in place of its reference, then substitute the six room graphs
+    for __ROOMS__. Write a standalone page with --export or open the default
+    relay.html.
+  Examples:
+    Given:
+      arguments: ["--replay","A+.b/a.=B","RR"]
+    Expect:
+      amber: 2
+      blue: 6
+      moves: 2
+      gate_open: false
+      won: false
+
+    Given:
+      arguments: ["--compile","ABb/a=+"]
+    Expect:
+      par: 2
+      initial_hint: "D"

@@ -817,6 +817,19 @@
     "graphics",
     "keyboard"
   ],
+  "visibility": {
+    "WIN_TILE": "public",
+    "Board": "public",
+    "Direction": "public",
+    "MoveResult": "public",
+    "GameState": "public",
+    "slide": "public",
+    "spawn": "public",
+    "reset": "public",
+    "status": "public",
+    "move": "public",
+    "main": "public"
+  },
   "constants": {
     "WIN_TILE": {
       "type": "integer",

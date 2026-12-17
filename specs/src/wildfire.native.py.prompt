@@ -1,0 +1,22 @@
+Test: src/wildfire.native.py
+  Behavior:
+    Read the JSON syntax tree of src/wildfire.prompt on standard input.
+    For each forecast example send height, width, row-major heat cells
+    and wind to the client executable in the first argument. Separate
+    integers with spaces and allow thirty seconds for each call. Parse
+    the JSON result and compare the full nested array to the expectation.
+
+    Exercise tile boundaries on an 18 by 19 zero grid with heat five at
+    row 15 and column 15, counted from zero. Try calm wind and all four
+    cardinal directions. Expect six at the source and two immediately
+    north, east, south and west, increasing the downwind cell to four
+    for a directional wind. All other cells stay at zero. Report mismatches
+    with the wind and both results, or print the counts on success.
+  Examples:
+    Given:
+      heat: [[-1],[4],[2]]
+      wind: 1
+      client_output: "[[-1],[5],[1]]\n"
+    Expect:
+      client_input: "3 1 -1 4 2 1"
+      result: [[-1],[5],[1]]

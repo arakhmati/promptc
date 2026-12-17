@@ -1,0 +1,64 @@
+Script: src/emberline.js
+  Behavior:
+    Run Emberline on the local page without external assets. Present three 7 by 7
+    forest firefighting missions, Pine Hollow, Fox River and Cinder Peak.
+    Draw a raised isometric island against a mountainous sunset. Use layered
+    pines, water, rock, lit cabins, flames and drifting sparks. Show fire
+    heat on the board and show the wind in map coordinates. Make the board
+    playable immediately on both desktop and mobile without remote assets.
+    Read numbers as initial heat, H as a cabin at zero heat, dots as forest
+    at zero heat and tilde as water at -1. Set the three initial boards to
+    [".~.....","~~65..~","~.4..~~","~....H~","..46...","H...H..","......."],
+    [".H..~..","....~~H",".....~.","~45..5.","~~...4.","..~.H..","H.~..46"]
+    and ["..~..46","H.~~..4","....~..",".45.~.H","H..~~..","...~.44","..H..45"].
+    Give them 5, 7 and 8 drops with winds toward east, north and west.
+    Allow pointer and keyboard targeting. Show the drop footprint before a
+    click. Ignore water as a target. Each drop cools the center by six and
+    its four direct neighbors by three. Keep water unchanged and floor all
+    other heat at zero. Forecast every cell simultaneously from that grid.
+    Heat at least four grows by one. Lower heat falls by one toward zero.
+    Each neighbor with heat at least five adds two, plus another two if
+    upwind. Cap heat at nine. Keep water fixed and ignore off-board neighbors.
+    In live mode selected by ?live=1, post heat, wind, row and column as JSON
+    to /step and use the returned heat grid. Leave state and drops untouched
+    on failure. Never issue concurrent drops. In live mode, check /backends
+    for a selected backend ID and an array named backends. Let players
+    switch engines between turns without resetting the game. Show each
+    label, disabling unavailable choices and displaying their reasons.
+    Pass the chosen ID as the backend query parameter of /step. When
+    discovery fails support older servers by posting to /step unchanged.
+    A local file always plays offline without sending network requests.
+    Lose if any cabin reaches five, win if every cell falls below four, and
+    otherwise lose when out of drops. Award 100 per saved cabin and 25 per
+    unused drop on victory. Show the result, allow undo and restart, offer
+    a mission picker, sound toggle, a short guide and highlights for hints.
+    Honor reduced motion. Keep the state history local to each playthrough.
+    Refresh the board and HUD after each turn. Draw animated flames and a
+    brief water splash between turns without advancing the simulation.
+    Accept Enter or space to drop, arrow keys to aim, U to undo and R to
+    restart. A hint should mark a move on a known winning path or suggest
+    undo after an unsuccessful search. Keep the mission best in local storage
+    where available. Sound should start muted and use synthesized tones.
+  Examples:
+    Given:
+      mission: "Pine Hollow"
+      drops_row_column: [[1,2],[4,3],[3,2]]
+    Expect:
+      outcome: "won"
+      remaining: 2
+      score: 350
+    Given:
+      mission: "Pine Hollow"
+      target: [0,1]
+    Expect:
+      remaining: 5
+      turn: 0
+    Given:
+      url: "/?live=1"
+      selected: "python"
+      available: ["python","rust"]
+      switch_to: "rust"
+      drops_remaining: 4
+    Expect:
+      next_endpoint: "/step?backend=rust"
+      drops_remaining: 4

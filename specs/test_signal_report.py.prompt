@@ -1,6 +1,7 @@
 Test: test_signal_report.py
   Behavior:
-    Work on a temporary copy of the signal report project. Recompute the
+    Copy the signal report project and file specifications into a
+    temporary workspace. Recompute the
     expected minimum, maximum, total adjacent variation and sum of squares
     independently for each of the five module prompts. Also check the
     exact formatting and order of the Python report.
@@ -11,6 +12,8 @@ Test: test_signal_report.py
     Verify the C, assembly and CUDA modules separately by target. Compare
     each lock with its prompt, source, symbol and shared header. Require
     each caller's lock to pin only the direct dependency locks.
+    Reject a C ABI edge if the CUDA function is Private or belongs to
+    another package as an Internal declaration.
 
     Edit the CUDA source and renew snapshots one at a time. The other
     two private modules should still verify. A shared ABI header edit must
@@ -49,3 +52,11 @@ Test: test_signal_report.py
     Expect:
       accepted: false
       diagnostic_contains: "variation is private to an instance"
+
+    Given:
+      caller: "signal_ops"
+      callee: "energy"
+      visibility: "private"
+    Expect:
+      accepted: false
+      diagnostic_contains: "visible"

@@ -1,6 +1,7 @@
 Module: library
+Package: signal_report
 
-Pure Function variation:
+Internal Pure Function variation:
   Inputs:
     samples: List[integer]
   Returns: integer
@@ -9,17 +10,6 @@ Pure Function variation:
     order. The C++ caller handles empty channels and supplies at most
     2147483647 signed 16-bit PCM samples stored in signed 64-bit words.
     A single sample has variation zero.
-
-    Implement signal_variation from the private header signal_ops.abi.h
-    in x86-64 assembly for Linux using the System V AMD64 calling
-    convention. RDI holds the read-only int64_t array, RSI its size_t
-    count and RAX the signed 64-bit result.
-
-    Keep the previous sample in a register. Load each next sample once,
-    subtract it from the previous one and use a conditional move to
-    select the nonnegative difference from that value and its negation.
-    Add the difference to the running total, remember the new sample and
-    advance by eight bytes. Stop after the last adjacent pair.
   Examples:
     Given:
       samples: [-3, 1, 1, -2]

@@ -1,0 +1,25 @@
+Script: promptc_trials.py
+  Behavior:
+    Parse test and benchmark specifications for one module function. Generate
+    deterministic tensors and scalar cases with shared symbolic dimensions.
+    Read properties with a small expression interpreter restricted to known
+    names and operations. Compare nested results to examples and to an
+    optional independent reference with absolute and relative tolerances.
+    Invoke Python through its module interface and native test clients using
+    row-major input and JSON output. Show the case and seed on failure.
+    A pure function must preserve its inputs. Run the same suite for every
+    selected implementation. Require a reference when tuning candidates.
+  Examples:
+    Given:
+      seed: 713
+      example_count: 1
+      property_count: 2
+      trials: 24
+    Expect:
+      cases_per_target: 49
+    Given:
+      expression: "shape(result) == shape(heat)"
+      heat: [[0,5,0]]
+      result: [[2,6,4]]
+    Expect:
+      holds: true

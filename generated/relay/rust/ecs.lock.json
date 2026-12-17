@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "98c42b3046d9bf4820a86b61478a6421a9c5f863df5b04db8423b58cdfe6a916",
+    "behavior": "977c0468bb15871bf09a4c0aa1a39756caaabfc8f73f9ff2b5844d52e67b877a",
+    "examples": "1c71e15a3898699a98e4e62353b53196d16ddb1a9e70450efe7660c28459e44c",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/relay/rust/ecs.rs": "8a6ac25bc594d3c18a6fc3097411847550adc16ed2f6b754f1bc60b7b9236110"
+    },
+    "checks": "aebf1e13c8adb753a00df92c67f67bbcf067475def1d2a68af13e36d6d5f27c6"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "ecs.prompt",
   "output": "ecs.rs",
-  "source_sha256": "4d48277968a9a92d037ed3bce40f7e4a1438e252b2a2e4ecc3d34c33cc3281ba",
+  "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "7d0fd97ff7e3a04db7a178785dfdfb4b78c1d3d2107f5d4d6134c423a43369ca",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

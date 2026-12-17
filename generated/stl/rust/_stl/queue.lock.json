@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "637b38628681330846d49d8fe0a47fa4f6b5483295c28805c4be2283bbde60c9",
+    "behavior": "422fac94140618518341ff52d8956edd9ef29348a56ef0b839fd8ab29d1dc75a",
+    "examples": "676a577c7cd5e79e5c2eeb43a3fcd5de0ece297fcc1f0f1d24d19b5f853e6b54",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/stl/rust/_stl/queue.rs": "84055d62a789375241af7a11a7d367b3f4d0b2a3baaf4b25e9095b6c70964eba"
+    },
+    "checks": "e934ae94a1776508d9eed927f2481313c0c2ad74c857300c93da91d2c9db6a67"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "queue.prompt",
   "output": "queue.rs",
-  "source_sha256": "f6b9a4d8a9dab95ffcc7bcd82f0bd1a73ec80268fe083df843cc28b68ae4dcdf",
+  "source_sha256": "a1a9f7a6182b153152bc93706027cceb7257b7ee4988852bb42a0e29c2c155a0",
   "output_sha256": "eb6734ac85b0cb057a57af73bbe6adc698c6bc774702621c7093fd1fe46937fe",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

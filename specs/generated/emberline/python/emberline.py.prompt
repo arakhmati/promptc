@@ -1,0 +1,16 @@
+Source: generated/emberline/python/emberline.py
+  Behavior:
+    Implement src/emberline.prompt for the python instance. Use the sibling
+    wildfire interface for each new heat map after cooling. Import it
+    lazily so offline export requires no backend. Support --step and the
+    loopback JSON endpoint. Bundle emberline.js and emberline.template.html
+    for the browser and --export. Preserve the grid when a move fails.
+  Examples:
+    Given:
+      declaration: "step"
+      heat: [[9]]
+      wind: 0
+      row: 0
+      column: 0
+    Expect:
+      result: [[2]]

@@ -6,7 +6,10 @@ Test: test_bindings.py
     the Python name leaves the original library AST unchanged.
 
     Require explicit selection of classes used in signatures. Constants
-    can be selected independently. Reject private and malformed names,
+    can be selected independently. Given a full module AST, omit Private
+    and Internal declarations from the default wrapper. Reject explicit
+    attempts to expose either through the interface or generated code,
+    including a renamed function. Reject malformed names,
     duplicate exports, unknown directives, mismatched modules and GIL
     policies referring to unselected functions. Diagnose unsupported
     types, defaults, generic declarations, methods, properties, variants,
@@ -34,6 +37,14 @@ Test: test_bindings.py
     Expect:
       accepted: false
       diagnostic_contains: "vectors.check_size"
+
+    Given:
+      library: "meter"
+      visibility: {"LIMIT":"public","read":"internal","SEED":"private"}
+      selection: ["read as measure"]
+    Expect:
+      accepted: false
+      default_exports: ["LIMIT"]
 
     Given:
       function: "vectors.dot"

@@ -1,6 +1,6 @@
 Module: library
 
-Pure Function dot:
+Public Pure Function dot:
   Inputs:
     left: List[integer]
     right: List[integer]
@@ -27,7 +27,7 @@ Pure Function dot:
     Expect:
       result: 0
 
-Pure Function add:
+Public Pure Function add:
   Inputs:
     left: List[integer]
     right: List[integer]

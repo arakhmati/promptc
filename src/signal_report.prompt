@@ -1,6 +1,6 @@
 Uses: signal_ops
 
-Pure Function report:
+Public Pure Function report:
   Inputs:
     samples: List[integer]
   Returns: text
@@ -24,7 +24,7 @@ Pure Function report:
     Expect:
       result: "min=-32768 max=32767 variation=131070 energy=3221159937"
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

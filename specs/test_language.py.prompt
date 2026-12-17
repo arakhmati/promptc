@@ -1,0 +1,41 @@
+Test: test_language.py
+  Behavior:
+    Require exactly one Public, Internal or Private modifier on every
+    top-level class, variant, function, pure function, constant and variable.
+    Check the AST's visibility map and purity independently. Report the
+    offending line for missing, misplaced or repeated modifiers, even
+    after a valid declaration. Internal requires a named package.
+
+    Exercise the package surface through temporary sibling modules,
+    including an aliased selective import and rejection of private or
+    cross-package internal access. Allow a private name with a leading
+    underscore and keep it hidden. Allow a public class to be re-exported.
+    Reject re-exporting an internal class even from its own package.
+    Check that target guidance layers
+    select an existing function by name and merge settings in
+    architecture order without altering the contract.
+    Validate that a concrete implementation prompt reaches the generator.
+  Examples:
+    Given:
+      prompt: "Package: forest.sim\nPublic Class Cell:\nInternal Constant LIMIT: integer = 9\nPrivate Variable count: integer = 0"
+    Expect:
+      visibility: {"Cell":"public","LIMIT":"internal","count":"private"}
+
+    Given:
+      prompt: "Public Constant LIMIT: integer = 9\n\nVariable count: integer = 0"
+    Expect:
+      accepted: false
+      error_line: 3
+
+    Given:
+      imported_type: "Internal Class Event:"
+      same_package: true
+      header: "Exports: Event"
+    Expect:
+      accepted: false
+
+    Given:
+      settings: {"threads":256,"unroll":2}
+      overrides: {"unroll":4}
+    Expect:
+      effective: {"threads":256,"unroll":4}

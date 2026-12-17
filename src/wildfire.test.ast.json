@@ -1,0 +1,56 @@
+{
+  "kind": "tests",
+  "module": "wildfire",
+  "function": "forecast",
+  "seed": 713,
+  "trials": 24,
+  "reference": "wildfire.reference.py",
+  "cases": [
+    {
+      "name": "Flames blow east",
+      "given": {
+        "heat": [
+          [
+            0,
+            5,
+            0
+          ]
+        ],
+        "wind": 2
+      },
+      "expect": {
+        "result": [
+          [
+            2,
+            6,
+            4
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Heat is bounded and firebreaks stay put",
+      "generators": {
+        "heat": "tensor(-1, 9, H, W)",
+        "wind": "integer(0, 4)"
+      },
+      "assertions": [
+        "shape(result) == shape(heat)",
+        "minimum(result) >= -1",
+        "maximum(result) <= 9",
+        "mask(result, -1) == mask(heat, -1)"
+      ]
+    },
+    {
+      "name": "Fire cannot start by itself",
+      "generators": {
+        "heat": "tensor(0, 3, H, W)",
+        "wind": "integer(0, 4)"
+      },
+      "assertions": [
+        "maximum(result) <= maximum(heat)",
+        "minimum(result) >= 0"
+      ]
+    }
+  ]
+}

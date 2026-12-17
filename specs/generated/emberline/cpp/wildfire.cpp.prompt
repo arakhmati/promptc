@@ -1,0 +1,21 @@
+Source: generated/emberline/cpp/wildfire.cpp
+  Behavior:
+    Implement wildfire::forecast from src/wildfire.prompt using the
+    signature in wildfire.hpp. Check rectangular rows and copy the map.
+    Iterate over the original rows and columns while writing into the copy.
+    Keep firebreaks, apply the base heating or cooling and inspect only
+    in-bounds orthogonal neighbors of at least five heat. Add four when the
+    wind carries fire from that neighbor and two otherwise. Cap each result
+    at nine. The CPU implementation needs only the standard library.
+  Examples:
+    Given:
+      heat: [[0,5,0]]
+      wind: 2
+    Expect:
+      result: [[2,6,4]]
+
+    Given:
+      heat: [[-1],[4],[2]]
+      wind: 1
+    Expect:
+      result: [[-1],[5],[1]]

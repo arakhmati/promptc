@@ -1,0 +1,13 @@
+Source: generated/similarity/python/vectors.py
+  Behavior:
+    Implement src/vectors.prompt for the python instance. Use strict paired
+    iteration over the two lists. Use a sum of products for dot and a new
+    list comprehension for add. Return an integer zero and an empty list
+    for two empty inputs.
+  Examples:
+    Given:
+      declaration: "dot"
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: 32

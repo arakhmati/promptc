@@ -1,0 +1,15 @@
+Test: src/wildfire_test.cpp
+  Behavior:
+    Include wildfire.hpp and exercise the public C++ forecast from
+    src/wildfire.prompt in both the CPU and hybrid instances. Read
+    whitespace-separated height, width, row-major signed 32-bit cells,
+    then signed 64-bit wind from standard input. Require nonzero dimensions
+    and return status one for missing input. Call wildfire::forecast with
+    the nested row vectors and wind. Print the result as one line of JSON
+    with an array for each row and no spaces.
+  Examples:
+    Given:
+      stdin: "3 1 -1 4 2 1"
+    Expect:
+      stdout: "[[-1],[5],[1]]\n"
+      exit_code: 0

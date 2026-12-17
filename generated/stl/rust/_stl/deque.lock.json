@@ -1,12 +1,22 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "9eb2ffe11a98e20c1dc2a682e42a9339d436a011da3af231df94bb3a944d314b",
+    "behavior": "03007e2135bc1ede77dec6b3feb3630e83b843f7df73078e474022884c6e4be8",
+    "examples": "3e7f1faf8f393dd7667269ad48995eb7ceab09c30edc060f6ed0c954eb8cceb0",
+    "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
+    "file_prompts": {
+      "generated/stl/rust/_stl/deque.rs": "8a68d04f5d40acbb886d44d0a53236d1b31e34f7ce212b4a5d0e7325da7cf30e"
+    },
+    "checks": "e934ae94a1776508d9eed927f2481313c0c2ad74c857300c93da91d2c9db6a67"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "Rust",
   "source": "deque.prompt",
   "output": "deque.rs",
-  "source_sha256": "d38cc1f89c07bfa8d898962582be3342f9c7f387786a862b755901421b1deb22",
+  "source_sha256": "705091ec5a814068110621239daef630649bdc161f4f2025278ce573c9899d61",
   "output_sha256": "50f0ff6915af3cd31128f9d704d785def25983e2a9a3034e9494d6e3810633a2",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

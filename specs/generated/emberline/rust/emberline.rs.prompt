@@ -1,0 +1,43 @@
+Source: generated/emberline/rust/emberline.rs
+  Behavior:
+    Implement src/emberline.prompt as a Rust terminal game using the
+    sibling wildfire module. Expose pub fn step(heat: &[Vec<i32>],
+    wind: i64, row: i64, column: i64) -> Vec<Vec<i32>>. Require wind
+    zero through four and a land cell. Copy the input, cool the target
+    by six and each orthogonal land neighbor by three, flooring heat
+    at zero. Use checked row and column access in a private land test.
+    Call wildfire::forecast once with the cooled grid and return its
+    output. Keep all input, output and scenario state outside step.
+
+    Store the three seven-row layouts from src/emberline.prompt as
+    static Level records. Start at Pine Hollow with five drops and east
+    wind. Support --level 2 for Fox River with seven drops and north wind,
+    and --level 3 for Cinder Peak with eight drops and west wind. Convert
+    water to -1, digits to heat and homes and grass to zero. Keep home
+    locations in the original layout. Show the wind, water supply,
+    one-based grid labels, homes and heat, marking active fires with !.
+    Flush the prompt. Accept one-based row and column pairs, r to reset
+    the current level and q or end of input to stop. Invalid targets
+    consume no water. Apply step once per valid move and redraw.
+
+    Award 100 points per home plus 25 per remaining drop when all cells
+    are below four. End with zero when a home reaches five or water runs
+    out with active fire. In --step WIND ROW COLUMN mode use zero-based
+    coordinates, read space-separated rows from stdin, skip blank lines,
+    check widths and heat range, and print only the resulting nested
+    integer vector as JSON. Send invalid command errors to stderr and
+    exit with status one.
+  Examples:
+    Given:
+      arguments: ["--step","2","0","3"]
+      stdin: "5 0 -1 9\n"
+    Expect:
+      stdout: "[[6, 4, -1, 2]]\n"
+
+    Given:
+      arguments: ["--level","2"]
+      stdin: "q\n"
+    Expect:
+      title: "Fox River"
+      wind: "North"
+      drops: 7

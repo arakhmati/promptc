@@ -1,0 +1,27 @@
+Module: library
+Package: emberline
+
+Internal Pure Function fire_grid[H, W]:
+  Inputs:
+    heat: Tensor[int32, H, W]
+    wind: integer
+  Returns: Tensor[int32, H, W]
+  Behavior:
+    Compute the wildfire forecast on a rectangular grid in a single
+    simultaneous step. Preserve fireproof cells (-1). Increase heat at
+    least four by one and cool lower values by one down to zero.
+    Add two per orthogonal neighbor initially at five or higher, doubling
+    the contribution directly upwind. Wind 1, 2, 3, 4 blows north, east,
+    south, west respectively. Zero is calm. Ignore the space outside the
+    grid, cap the result at nine and leave the input untouched.
+  Examples:
+    Given:
+      heat: [[0,0,0],[0,6,0],[0,0,-1]]
+      wind: 2
+    Expect:
+      result: [[0,2,0],[2,7,4],[0,2,-1]]
+    Given:
+      heat: [[9,4,3,-1],[5,0,1,5]]
+      wind: 0
+    Expect:
+      result: [[9,7,2,-1],[8,2,2,6]]

@@ -13,6 +13,27 @@ Script: promptc_types.py
     exactly one declared case in a variant and validate its payload.
     Expand recursive types one level at a time.
 
+    Define the signed and unsigned integer limits at 8, 16, 32 and 64
+    bits. Check float16, bfloat16, float32 and float64 against their
+    finite ranges. Reject booleans as numbers. Share fixed scalar target
+    spellings with the CLI and bindings, widening both half formats to
+    Python float, Rust f32 and C++ float without rounding the examples.
+
+    Treat Buffer, View and MutableView as lists of the declared element
+    type and Reference as its referent. A Set uses an array of distinct
+    values. A Result has exactly one typed Ok or Err case. Preserve the
+    meaning of existing class and variant declarations named View or
+    Result in the local module or a direct dependency.
+
+    An Array has one positive length. A Tensor has a numeric element
+    type and at least one axis. A length may be a positive integer or
+    a declared generic parameter. Require a nonempty rectangular array
+    at each axis, bind each symbol to its first length and reuse that
+    binding across inputs, effective defaults and expected outputs of
+    one example. Reset lengths between examples. Report the location,
+    axis, expected and actual lengths for shape mismatches, and report
+    the expected rank for missing or extra tensor axes.
+
     Check class and function inputs against their required names and
     defaults. Permit shorthand fields for a single class input. Follow
     dotted expectations through properties, optional values, map keys and
@@ -37,5 +58,20 @@ Script: promptc_types.py
     Given:
       declared_type: "Pair[text, Optional[boolean]]"
       value: ["active",null]
+    Expect:
+      accepted: true
+
+    Given:
+      parameters: ["H","W"]
+      input_and_output: "Tensor[int32, H, W]"
+      heat: [[1,2,3],[4,5,6]]
+      result: [[0,1],[2,3]]
+    Expect:
+      accepted: false
+      diagnostic_contains: "shape at axis 2 (W): expected 3, got 2"
+
+    Given:
+      declared_type: "Result[Array[uint8, 2], text]"
+      value: {"Ok":[0,255]}
     Expect:
       accepted: true

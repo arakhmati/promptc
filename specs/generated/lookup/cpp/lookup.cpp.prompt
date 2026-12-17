@@ -1,0 +1,20 @@
+Source: generated/lookup/cpp/lookup.cpp
+  Behavior:
+    Implement src/lookup.prompt with the Lookup variant from lookup.hpp.
+    Take a const vector of signed 64-bit values and a signed index. Check
+    negative indices first and compare against size with
+    std::cmp_greater_equal before converting to std::size_t. Return
+    std::monostate for Missing or the stored integer for Found. Parse a
+    comma-separated vector and index at the command line. Use std::get_if to
+    distinguish a found zero from a missing result and print one tagged JSON
+    object.
+  Examples:
+    Given:
+      arguments: ["8,0,5","1"]
+    Expect:
+      result: {"Found":0}
+
+    Given:
+      arguments: ["","0"]
+    Expect:
+      result: {"Missing":null}

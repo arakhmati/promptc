@@ -1,0 +1,11 @@
+{
+  "binding": "wildfire",
+  "description": "Forecast one turn of fire spread on a rectangular map.",
+  "functions": {
+    "forecast": "forecast"
+  },
+  "arguments": "named",
+  "release_gil": [
+    "forecast"
+  ]
+}

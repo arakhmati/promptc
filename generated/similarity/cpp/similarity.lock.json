@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "25ef31ded84635a26e1373bf895766f0a9b1fd4dd862fdfd18d9fd351007a250",
+    "behavior": "6dd00d2e01cab395d25e821510972cc5c144e01457e06221df9d064969fee865",
+    "examples": "ddc46693f8a1d29b556da748a096e82c2cc7bc005a48b84d14481ecc00b543e4",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/similarity/cpp/similarity.cpp": "85017a6944ded1331c523abb0f573b93619e4bcace7efbc18d548b178ca1ada1",
+      "generated/similarity/cpp/similarity.hpp": "1c714d662c8a478eafd8775f23bf5210b0d06a6308b3148d5ef2c2b5bef1f004"
+    },
+    "checks": "756de777a10b6f9c64a3b9573a7f6ba0a85e2847d93a564550bf34c5988735fa"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "similarity.prompt",
   "output": "similarity.cpp",
-  "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
+  "source_sha256": "c31171a1d9b324c88fe30a97f7c669fe15d1293a61dfc6cb8a81793ecb9ef8a8",
   "output_sha256": "246f0ebe9b7b94e251274abf559996c567dbc20bc31dd7e864cc626e74c4e0ad",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -24,6 +35,6 @@
   "header": "similarity.hpp",
   "header_sha256": "48736a37ebf3d7f11a75256e52ff9c5dad06cc635c4bf478dc6f3c5ee04a0714",
   "dependency_locks_sha256": {
-    "vectors": "fe354b6caf28bb0d121336feca9a363b90f12263628534097b52e339517ec6a6"
+    "vectors": "cf2bae5c5b66e40a7f2db5fd2e63e229974f07673a38f74b0a5cbe7e9996fb93"
   }
 }

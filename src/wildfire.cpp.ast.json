@@ -1,0 +1,9 @@
+{
+  "implementation": "wildfire",
+  "target": "cpp",
+  "functions": {
+    "forecast": {
+      "strategy": "Keep the API as a vector of rows of 32-bit integers. In a CPU instance\nread neighbors from the original rows. When a private accelerator link\nis supplied, flatten once and call it through the configured ABI,\nthen return the reshaped result. Preserve errors from the accelerator."
+    }
+  }
+}

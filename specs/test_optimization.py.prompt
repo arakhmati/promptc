@@ -1,0 +1,58 @@
+Test: test_optimization.py
+  Behavior:
+    Exercise the trial and tuning engines with isolated Python fixtures and
+    a simulated clock so the winner never depends on machine speed.
+
+    Check the property language on rectangular tensors. Permit arithmetic,
+    comparisons and named shape, mask, reverse and reduction operations.
+    Reject attribute access, imports, indexing, dynamic calls, expressions
+    outside the grammar and ragged shapes. Check fixed-seed replay, fresh
+    copies of examples, shared symbolic dimensions and bounded tensor sizes.
+    Reject malformed suites, unsafe reference paths and missing inputs.
+    Include the property name, case number and seed in failure messages for
+    input mutation or a failed assertion. Compare nested results with exact
+    shape and keys. Test both relative and absolute numeric tolerances,
+    preserving boolean types and rejecting negative or nonfinite tolerances.
+
+    Write a temporary sum module, oracle, test suite and benchmark. Require
+    a pure function and matching independent reference for tuning. Check
+    limits on private settings, literal rewrites and performance thresholds.
+    Benchmark only the defaults and discard warmup times. During tuning,
+    reject a wrong implementation and another that only works on short
+    lists, even if a wrong answer takes less time. Check the report, source
+    hash, median, 95th percentile, throughput and speedup. Each configured
+    threshold must pass, including equality. With apply enabled, expect
+    the evaluator to return a proposed source and settings without editing
+    the original. If no candidate passes, retain a report and fail.
+  Examples:
+    Given:
+      inputs: {"values":[1,-3,7]}
+      trials: 4
+      seed: 37
+    Expect:
+      result: 5
+      cases_per_variant: 5
+
+    Given:
+      warmup_ms: 100
+      samples_ms: [6,5,4]
+    Expect:
+      median_ms: 5
+      p95_ms: 6
+      calls_per_second: 200
+
+    Given:
+      baseline_ms: 5
+      candidate_ms: [1,2,3]
+      apply: true
+    Expect:
+      settings: {"_KERNEL":"fast"}
+      speedup: 2.5
+      original_unchanged: true
+
+    Given:
+      minimum_speedup: 3
+      best_speedup: 2.5
+    Expect:
+      best: null
+      patch_returned: false

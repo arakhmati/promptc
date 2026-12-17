@@ -1,12 +1,23 @@
 {
-  "format": 4,
+  "inputs": {
+    "api": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
+    "behavior": "cb7dde3fc4fe02205f74c3c90186905e3fc23f382418d3f691cdafc77d43ec6a",
+    "examples": "59b7a29057dbf010417098e95cfe3f86706b5dd3116f6f9e24bae29eb205e79c",
+    "target": "8a4f2f2ad5f2dd5251e156b4026833c713b71fb37f24f8db3ef3bf2c779a887a",
+    "file_prompts": {
+      "generated/quine_mccluskey/cpp/quine_mccluskey.cpp": "fd4870eaf4e5a5d6868f2cfc87cd69f6936ee508a1592e98ed83cb55bff72b63",
+      "generated/quine_mccluskey/cpp/quine_mccluskey.hpp": "13fc338939acacc54fd5963bbc405c2a89d173ffa38a31bb486af6cbb4dbeda6"
+    },
+    "checks": "73ee78b63b2ecd617b73e4d88f19170cb27fec3ca90ea3593418726497889b45"
+  },
+  "format": 5,
   "validation": "source-only",
   "target": "C++",
   "source": "quine_mccluskey.prompt",
   "output": "quine_mccluskey.cpp",
-  "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
+  "source_sha256": "f6a8455f8e63debac8545ee70baaeaf8cc2d9930bae2fa612aa3862067bedfaa",
   "output_sha256": "4758668c0abd86a80385c399244d7b25f21d0f502fb77d70199b1d7a6894b95e",
-  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

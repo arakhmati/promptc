@@ -1,0 +1,25 @@
+Source: generated/relay/cpp/ecs.cpp
+  Behavior:
+    Implement the non-template definitions of src/ecs.prompt in namespace
+    ecs using ecs.hpp. Compare entities by numeric ID. Store each row as
+    std::any components, using std::type_index to replace an existing
+    component in place. Copy the entity index for edits and share unchanged
+    immutable rows. Increment next_id only when adding an entity. Keep
+    lookup and edit helpers private.
+    Visit entities in ID order for query. Require all requested types and
+    project them in request order. Pass the entire original row to the
+    optional filter. Return matching IDs with their projected rows.
+  Examples:
+    Given:
+      next_id: 7
+      components: ["red",3,"blue"]
+    Expect:
+      unique_id: 7
+      next_id: 8
+      row: ["blue",3]
+
+    Given:
+      components: ["courier",3]
+      requested: ["integer","text"]
+    Expect:
+      row: [3,"courier"]

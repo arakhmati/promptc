@@ -1,0 +1,14 @@
+Source: generated/similarity/python/similarity.py
+  Behavior:
+    Implement src/similarity.prompt for the python instance. Read two
+    comma-separated vectors, including the empty string for an empty
+    vector. Compute squared distance using three calls to the public dot
+    function on vectors. Print the integer in main and leave both arguments
+    untouched.
+  Examples:
+    Given:
+      declaration: "squared_distance"
+      left: [1, 2]
+      right: [4, 6]
+    Expect:
+      result: 25
