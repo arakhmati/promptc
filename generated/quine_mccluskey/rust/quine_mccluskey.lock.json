@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "dbaec1be56fb895748ab9d1093e89c0ddbc7e87628736431d2d1093a987fa7bd",
+    "api": "37b906b12a27718d62a28546a306e7bb6142538a097849ef74388d6538620e14",
     "behavior": "cb7dde3fc4fe02205f74c3c90186905e3fc23f382418d3f691cdafc77d43ec6a",
     "examples": "59b7a29057dbf010417098e95cfe3f86706b5dd3116f6f9e24bae29eb205e79c",
     "target": "58e993a673ca81b59cb3039d2b0bfbebfa190c5eb8a5c7717781b3b8271f432d",
@@ -14,9 +14,9 @@
   "target": "Rust",
   "source": "quine_mccluskey.prompt",
   "output": "quine_mccluskey.rs",
-  "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
+  "source_sha256": "f6a8455f8e63debac8545ee70baaeaf8cc2d9930bae2fa612aa3862067bedfaa",
   "output_sha256": "bce45b120e3cbfb894047271004c76b1e5dc49d094bf8e51a8948e9594b4eb0f",
-  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

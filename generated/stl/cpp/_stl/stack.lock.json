@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "b33eff383f0494a26c2eb2a8ea990d0c53248c6d41fd5dd343d8adb2d210a5d4",
+    "api": "23f35651db8b81fb5c450136e132673a393c33f0a8a34985dfbf214c2848432c",
     "behavior": "94c8019fbd97246916b830f4b9b7bb6345bc7bb2e457f4a5cd6c82f25572275a",
     "examples": "7a0a22bc6af5f87115cdb2032b42cd57a6b47938d48746a4dcb81e5a721952df",
     "target": "90576394ad9d0c0bfb48b9282dfb8ecdcc50e838b61bb9d30c2b3b2d9b0eadf7",
@@ -14,9 +14,9 @@
   "target": "C++",
   "source": "stack.prompt",
   "output": "stack.hpp",
-  "source_sha256": "a104326c9f70de98cbbb566ffc87f36e676be7378c480efb31b324d14891a04b",
+  "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "f577ac6781d38fbb584244baf0fb6b67b94c38c51d94b7e70ac80be7e9025127",
-  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

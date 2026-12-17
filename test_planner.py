@@ -187,7 +187,7 @@ class PlannerTests(TemporaryDriver):
         self.assertEqual(self.actions(), [("wildfire", "retest"), ("emberline", "retest")])
 
 
-DOUBLE = """Pure Function double:
+DOUBLE = """Public Pure Function double:
   Inputs:
     value: integer
   Returns: integer

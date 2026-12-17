@@ -117,6 +117,9 @@
   "variants": {},
   "functions": {},
   "module": "library",
+  "visibility": {
+    "Stack": "public"
+  },
   "type_refs": {
     "Optional[Element]": {
       "name": "Optional",

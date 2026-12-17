@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "api": "5483eec20adde16c8bcdbac7696e919b515e2acaed810bbf3f1ce55f2f1aa047",
+    "api": "a06bdbee7ebf63bcb560017a80d581cea64cf35e615f3636e08838d5bf7eb6d1",
     "behavior": "76f83553c607e4164a7451196a67c26226c078cc9d9e208bef6aca7ac9657dd3",
     "examples": "b2a66ee85c3a63339b46b913d186dd17d40f564ec4d005ffd84e61f3e173d857",
     "target": "d1e8a989e1df395dc22913cc8f16cabe09ed3406ad382d4254defa72016c1e99",
@@ -14,9 +14,9 @@
   "target": "Python",
   "source": "jobs.prompt",
   "output": "jobs.py",
-  "source_sha256": "2e35fac4119569327e18ac7387edd3f47a156656fc49d464c35f06f316319333",
+  "source_sha256": "fdfe6874df683a874cc8b74c2a5b8d8de831434f6fcd004aca770deeb3dcd651",
   "output_sha256": "c5cc2365a77e2dd3bde33c1246516c9861c3413c71f6aa597a82f63886602283",
-  "compiler_sha256": "d33956dc7724b527a8561256bb24f200775316384162c9738b82637714972a2b",
+  "compiler_sha256": "e69f4fedb730745f7a7b0d6cc7a7f6a6bd1e5d15d27f1964d05f69e7b78e0dd1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -31,6 +31,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "stl": "961fcdd83c565128ce9784d1a0165efdc77b8a6e6bd26a63a3e905242d94bc70"
+    "stl": "b27071fe6b389744dddbe0a85da65dd18b62b5da3dbd10c926f9780d00ed1d59"
   }
 }

@@ -112,6 +112,16 @@ class SignalReportTests(TemporaryDriver):
         message = self.cli("bindings", self.host, *self.select, ok=False)
         self.assertIn("Unsupported binding signal_report (Python) -> energy (CUDA)", message)
 
+    def test_c_abi_respects_the_cuda_functions_visibility(self):
+        path = self.host.with_name("energy.prompt")
+        source = path.read_text()
+        for old, new in (("Internal Pure Function", "Private Pure Function"),
+                         ("Package: signal_report", "Package: other")):
+            with self.subTest(change=new):
+                self.assertIn(old, source)
+                path.write_text(source.replace(old, new))
+                self.assertIn("visible", self.cli("bindings", self.host, *self.select, ok=False))
+
     def test_each_private_module_has_its_own_target_and_lock(self):
         header_hash = sha256(self.hybrid / "signal_ops.abi.h")
         for name, (language, filename, symbol) in KERNELS.items():

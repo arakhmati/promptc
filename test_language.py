@@ -24,6 +24,7 @@ Public Class Cell:
     heat: int32
 Internal Constant LIMIT: integer = 9
 Private Constant SEED: integer = 42
+Private Constant _SEED: integer = 43
 """)
         self.app = self.root / "game.prompt"
 
@@ -32,7 +33,7 @@ Private Constant SEED: integer = 42
 Uses:
   {owner}.events as engine: {names}
 
-Function view:
+Public Function view:
   Inputs:
     cell: engine.Cell
   Returns: int32
@@ -41,18 +42,74 @@ Function view:
 """)
         return promptc.load_module(self.app)
 
+    def test_visibility_is_recorded_for_each_declaration(self):
+        tree = promptc.parse("""Package: forest.sim
+Public Class Cell:
+Internal Constant LIMIT: integer = 9
+Private Variable count: integer = 0
+Internal Variant Weather:
+  Calm: none
+  Wind: integer
+Private Pure Function first[T]:
+  Inputs:
+    items: List[T]
+  Returns: T
+  Behavior:
+    Return the first item.
+Public Function reset:
+  Inputs:
+  Returns: none
+  Behavior:
+    Reset the count.
+""")
+        self.assertEqual(tree["visibility"], {
+            "Cell": "public", "LIMIT": "internal", "count": "private",
+            "Weather": "internal", "first": "private", "reset": "public",
+        })
+        self.assertTrue(tree["functions"]["first"]["pure"])
+        self.assertNotIn("pure", tree["functions"]["reset"])
+
+    def test_missing_visibility_points_to_the_unmarked_declaration(self):
+        function = "Function read:\n  Inputs:\n  Returns: integer\n  Behavior:\n    Return zero."
+        for declaration in ("Class Cell:", "Variant Weather:\n  Calm: none", function,
+                            "Pure " + function, "Constant SEED: integer = 42", "Variable count: integer = 0"):
+            with self.subTest(declaration=declaration):
+                with self.assertRaisesRegex(ValueError, "^Line 3:") as error:
+                    promptc.parse("Public Constant LIMIT: integer = 9\n\n" + declaration)
+                for modifier in ("Public", "Internal", "Private"):
+                    self.assertIn(modifier, str(error.exception))
+
+    def test_invalid_visibility(self):
+        for declaration in ("Private Private Class Cell:", "Public Internal Class Cell:",
+                            "Pure Public Function read:\n  Inputs:\n  Returns: integer\n  Behavior:\n    Return zero."):
+            with self.subTest(declaration=declaration), self.assertRaisesRegex(ValueError, "^Line 2:"):
+                promptc.parse("Package: forest.sim\n" + declaration)
+        with self.assertRaisesRegex(ValueError, r"^Line 1:.*[Pp]ackage"):
+            promptc.parse("Internal Class Cell:")
+
     def test_visibility(self):
         data = self.use("Cell, LIMIT")
         tree = data.deps["events"].api
+        self.assertEqual(tree["visibility"]["_SEED"], "private")
         self.assertEqual(promptc.public_names(surface(tree)), {"Cell"})
         self.assertEqual(promptc.public_names(surface(tree, data.tree, "events")), {"Cell", "LIMIT"})
         self.use("Cell", package="forest.ui")
-        for names, owner in [("Cell, SEED", "forest.sim"), ("Cell, LIMIT", "forest.ui"),
+        for names, owner in [("Cell, SEED", "forest.sim"), ("Cell, _SEED", "forest.sim"),
+                             ("Cell, LIMIT", "forest.ui"),
                              ("Cell, unknown", "forest.sim"), ("LIMIT", "forest.sim")]:
             with self.assertRaises(ValueError):
                 self.use(names, package=owner)
         with self.assertRaisesRegex(ValueError, "does not belong"):
             self.use("Cell", owner="elsewhere")
+
+    def test_re_exports_cannot_promote_an_internal_type(self):
+        self.lib.write_text("Module: library\nPackage: forest.sim\nPublic Class Cell:\nInternal Class Event:\n")
+        headers = "Module: library\nPackage: forest.sim\nUses: events\nExports: "
+        self.app.write_text(headers + "Cell\n")
+        self.assertEqual(promptc.public_names(surface(promptc.load_module(self.app).api)), {"Cell"})
+        self.app.write_text(headers + "Event\n")
+        with self.assertRaisesRegex(ValueError, "Event"):
+            promptc.load_module(self.app)
 
     def test_target_layers_are_independent(self):
         src = self.root / "spread.prompt"

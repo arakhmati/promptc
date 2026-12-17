@@ -280,6 +280,23 @@
     }
   },
   "module": "library",
+  "visibility": {
+    "Entity": "public",
+    "EntityComponentDatabase": "public",
+    "AddedEntity": "public",
+    "Systems": "public",
+    "create_ecdb": "public",
+    "add_entity": "public",
+    "remove_entity": "public",
+    "add_component": "public",
+    "get_component": "public",
+    "remove_component": "public",
+    "query": "public",
+    "create_systems": "public",
+    "add_system": "public",
+    "get_systems_by_priority": "public",
+    "process_systems": "public"
+  },
   "notes": {
     "Entity": {
       "unique_id": "Identifies the entity within a world."

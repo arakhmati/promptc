@@ -1,6 +1,6 @@
 Module: library
 
-Class LinkedList[Element]:
+Public Class LinkedList[Element]:
   Behavior:
     Start empty. Each node links to the next. Work at the front in constant time.
     Look at the first element with front. Take it out with pop_front.

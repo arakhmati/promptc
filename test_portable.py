@@ -17,19 +17,19 @@ RUST = shutil.which(os.environ.get("RUSTC", "rustc"))
 LANGUAGES = "Language: Python, Rust, C++\n"
 TYPES = """Module: library
 
-Class Lookup[Key, Value]:
+Public Class Lookup[Key, Value]:
   Behavior:
     Associate a key with a value.
   Methods:
     put(pair: Pair[Key, Value], label: text) -> none
     Pure get(key: Key) -> Optional[Value]
 
-Class Request[Element]:
+Public Class Request[Element]:
   Fields:
     jobs: stl.Queue[Pair[text, Element]]
     note: a short explanation for the reader
 
-Pure Function get[Element]:
+Public Pure Function get[Element]:
   Inputs:
     request: Request[Element]
   Returns: Optional[Element]
@@ -85,7 +85,7 @@ class PortableDriverTests(TemporaryDriver):
 
     def test_pure_method_examples_protect_the_receiver_and_console(self):
         self.src.write_text("""Language: Python
-Class Box[Element]:
+Public Class Box[Element]:
   Behavior:
     Store one item. Read it without changing the box.
   Methods:
@@ -145,7 +145,7 @@ class Box:
     @unittest.skipUnless(CPP, "needs a C++17 compiler")
     def test_examples_must_not_silently_pass_without_a_native_runner(self):
         self.src.write_text("""Language: C++
-Function main:
+Public Function main:
   Inputs:
   Returns: integer
   Behavior:
@@ -198,7 +198,7 @@ Function main:
         library = self.project / "stl"
         library.mkdir()
         (library / "stl.prompt").write_text(LANGUAGES + """Module: library
-Class Queue[Element]:
+Public Class Queue[Element]:
   Behavior:
     Remove items in arrival order.
   Methods:

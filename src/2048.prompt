@@ -1,28 +1,28 @@
 Requires: graphics, keyboard
 
-Constant WIN_TILE: integer = 2048
+Public Constant WIN_TILE: integer = 2048
 
-Class Board:
+Public Class Board:
   Fields:
     cells: Tuple[Tuple[integer]]  # immutable 4 by 4 grid, with zero for an empty cell
 
-Class Direction:
+Public Class Direction:
   Fields:
     value: text  # one of left, right, up, down
 
-Class MoveResult:
+Public Class MoveResult:
   Fields:
     board: Board
     changed: boolean
     score_delta: integer
 
-Class GameState:
+Public Class GameState:
   Fields:
     board: Board
     score: integer
     continued: boolean
 
-Pure Function slide:
+Public Pure Function slide:
   Inputs:
     board: Board
     direction: Direction
@@ -57,7 +57,7 @@ Pure Function slide:
       board.cells: [[0,0,0,0], [0,0,0,0], [2,0,0,0], [4,0,0,0]]
       score_delta: 4
 
-Function spawn:
+Public Function spawn:
   Inputs:
     board: Board
     rng: Random
@@ -81,7 +81,7 @@ Function spawn:
     Expect:
       cells: [[2,4,2,4], [4,2,4,2], [2,4,2,4], [4,2,4,2]]
 
-Function reset:
+Public Function reset:
   Inputs:
     rng: Random
   Returns: GameState
@@ -96,7 +96,7 @@ Function reset:
       score: 0
       continued: false
 
-Pure Function status:
+Public Pure Function status:
   Inputs:
     state: GameState
   Returns: text
@@ -120,7 +120,7 @@ Pure Function status:
     Expect:
       result: "playing"
 
-Function move:
+Public Function move:
   Inputs:
     state: GameState
     direction: Direction
@@ -158,7 +158,7 @@ Function move:
       score: 20480
       continued: false
 
-Function main:
+Public Function main:
   Inputs:
   Returns: none
   Behavior:

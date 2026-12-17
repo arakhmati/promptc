@@ -252,6 +252,14 @@
       "examples": []
     }
   },
+  "visibility": {
+    "Problem": "public",
+    "Solution": "public",
+    "prime_implicants": "public",
+    "minimize": "public",
+    "format_sop": "public",
+    "main": "public"
+  },
   "notes": {
     "Problem": {
       "width": "positive number of Boolean variables",

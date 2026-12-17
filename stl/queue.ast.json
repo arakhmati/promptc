@@ -120,6 +120,9 @@
   "variants": {},
   "functions": {},
   "module": "library",
+  "visibility": {
+    "Queue": "public"
+  },
   "type_refs": {
     "Optional[Element]": {
       "name": "Optional",

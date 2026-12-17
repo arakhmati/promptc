@@ -29,6 +29,8 @@ def interface(tree, deps):
         if len(providers) != 1 or any(name in tree.get(group, {}) for group in GROUPS):
             raise ValueError(f"Expected exactly one imported type for export {name}")
         dep, group = providers[0]
+        if dep.get("visibility", {}).get(name) in ("internal", "private"):
+            raise ValueError(f"Only public types can be re-exported: {name}")
         for key in (group, "defaults"):
             if name in dep.get(key, {}):
                 result[key] = {**result.get(key, {}), name: dep[key][name]}

@@ -109,6 +109,9 @@
   "variants": {},
   "functions": {},
   "module": "library",
+  "visibility": {
+    "LinkedList": "public"
+  },
   "type_refs": {
     "Optional[Element]": {
       "name": "Optional",

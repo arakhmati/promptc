@@ -203,6 +203,23 @@ and draws for random generators.
 
 ### Declarations, imports and visibility
 
+Start every top-level `Class`, `Variant`, `Function`, `Constant` and
+`Variable` with exactly one visibility keyword. Put it before `Pure`.
+Omitting it is a syntax error, including in older prompts with a
+`Language` header. To keep a previously implicit public API, add
+`Public` to each of its declarations.
+
+| Visibility | Who can use it | Example |
+| --- | --- | --- |
+| `Public` | Any importing module | `Public Pure Function forecast[H, W]:` |
+| `Internal` | Modules in the same named `Package` | `Internal Class Weather:` |
+| `Private` | The declaring module | `Private Constant _MAX_HEAT: integer = 9` |
+
+Class members and variant cases are part of the enclosing contract.
+Implementation helpers can stay private without a declaration. A
+`Function` heading in an `Implementation` prompt selects an existing
+function and inherits its visibility.
+
 Use `Class` with `Fields`, optional read-only `Property` entries, `Behavior`,
 `Methods` and `Examples` as needed. Use `Variant` for a value with one
 named case, such as `{"Found": 0}` or `{"Missing": null}` in
@@ -220,12 +237,9 @@ Uses:
 Requires: files, browser
 ```
 
-- `Public` is the default. `Internal` declarations are available to callers
-  in the same named package. `Private` declarations stay in the module.
-  Implementations may add private helpers.
 - The qualifier checks the sibling module's declared package. The alias
   can qualify imported types. An unambiguous type also works by its short
-  name. `Exports` re-exports selected imported types, as in the
+  name. `Exports` re-exports selected public types, as in the
   [standard library](stl/stl.prompt).
 - `Requires` lists capabilities. If the selected target declares a
   capability list, it must cover every requirement.

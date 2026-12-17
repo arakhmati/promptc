@@ -17,7 +17,7 @@
   "output": "extrema.c",
   "source_sha256": "79cc1fb863d84109d8ae1274d2e260a5c1991cad6b2708af70a73c212b0b32f4",
   "output_sha256": "63dfd07a03beb70e38f08364132a1b7bd16d15568a373fc40d8b8d136ea04e4b",
-  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
+  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
   "settings": {
     "language": "c",
     "standard": "c11"

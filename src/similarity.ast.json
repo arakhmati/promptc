@@ -64,6 +64,10 @@
   "uses": [
     "vectors"
   ],
+  "visibility": {
+    "squared_distance": "public",
+    "main": "public"
+  },
   "type_refs": {
     "List[integer]": {
       "name": "List",

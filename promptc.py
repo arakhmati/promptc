@@ -313,21 +313,24 @@ def parse(source):
             pos += 1
         return result
 
-    def declare(name):
+    def declare(name, visibility):
         if any(name in tree.get(g, {}) for g in ("classes", "variants", "functions", "variables", "constants")):
             raise error(f"Duplicate declaration {name}")
+        tree.setdefault("visibility", {})[name] = visibility.lower()
 
     while peek():
-        visibility = re.fullmatch(r"(Public|Internal|Private) ((?:Class|Variant|(?:Pure )?Function|Constant|Variable) (\w+).*)", peek())
-        if visibility:
-            if visibility[1] == "Internal" and not tree.get("package"):
-                raise error("Internal declarations require a package")
-            tree.setdefault("visibility", {})[visibility[3]] = visibility[1].lower()
-            lines[pos] = (lines[pos][0], visibility[2])
-        val = re.fullmatch(rf"(Variable|Constant) ({IDENT}): (.+)", peek())
+        visibility, _, declaration = peek().partition(" ")
+        if visibility == "Struct" or declaration.startswith("Struct "):
+            raise error("Use Class with an indented Fields section instead of Struct")
+        scopes = ("Public", "Internal", "Private")
+        if visibility not in scopes or declaration.partition(" ")[0] in scopes:
+            raise error("Begin each declaration with exactly one of Public, Internal or Private")
+        if visibility == "Internal" and not tree.get("package"):
+            raise error("Internal declarations require a package")
+        val = re.fullmatch(rf"(Variable|Constant) ({IDENT}): (.+)", declaration)
         if val:
             kind, name, raw = val.groups()
-            declare(name)
+            declare(name, visibility)
             typ, sep, init = raw.partition(" = ")
             item = {"type": annotation(typ)}
             if sep:
@@ -337,16 +340,14 @@ def parse(source):
             tree.setdefault(kind.lower() + "s", {})[name] = item
             pos += 1
             continue
-        if peek().startswith("Struct "):
-            raise error("Use Class with an indented Fields section instead of Struct")
-        head = re.fullmatch(rf"(Class|Variant|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", peek())
+        head = re.fullmatch(rf"(Class|Variant|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", declaration)
         if not head:
-            raise error("Expected a public declaration")
+            raise error("Expected a Class, Variant, Function, Pure Function, Constant or Variable declaration")
         kind, name, params = head.groups()
         params = [p.strip() for p in params.split(",")] if params else []
         if len(set(params)) != len(params) or any(not re.fullmatch(IDENT, p) for p in params):
             raise error("Expected distinct type parameters")
-        declare(name)
+        declare(name, visibility)
         pos += 1
         if kind == "Variant":
             cases = fields(2)
@@ -750,7 +751,9 @@ def generate(args, tree, modules, rules, extras, target, options):
                 instruction += (f"\nMatch the interface used by this test client ({path.name}). "
                                 "Do not include the client in the response.\n" + path.read_text(encoding="utf-8"))
     instruction += "\n" + PURITY_INSTRUCTION
-    instruction += "\nOnly prompt declarations are public. Access only the declared API of direct dependencies."
+    instruction += ("\nFollow the AST visibility map. Expose public names to all callers, internal names"
+                    " only within the named package and private names only inside this module."
+                    " Access only the supplied interfaces of direct dependencies.")
     instruction += " Keep implementation helpers private. Honor the typed fields, defaults and read-only properties."
     instruction += "\nCompilation settings: " + json.dumps(options, ensure_ascii=False)
     if tree.get("exports"):
@@ -764,7 +767,7 @@ def generate(args, tree, modules, rules, extras, target, options):
         instruction += "\nVariants hold exactly one named case. Use a tagged union (Rust enum, C++ std::variant)."
         instruction += " In Python use a typed mapping with one tag key and its payload, or None for an empty case."
     if modules:
-        instruction += "\nUse the supplied public interfaces.\n"
+        instruction += "\nDependency interfaces follow.\n"
         instruction += json.dumps(modules, ensure_ascii=False)
         instruction += "\nImplement only the following module."
     if feedback:
@@ -1029,7 +1032,10 @@ def run():
         if args.function:
             if args.function not in tree.get("functions", {}):
                 cli.error(f"Unknown function {args.function}")
-            tree = {args.function: tree["functions"][args.function]}
+            selected = tree["functions"][args.function]
+            if "visibility" in tree:
+                selected = {"visibility": tree["visibility"][args.function], **selected}
+            tree = {args.function: selected}
         print(json.dumps(tree, indent=2))
         return
     if args.action == "regenerate" and not (args.model or args.fixture):
@@ -1083,15 +1089,16 @@ def run():
             configured = (group.get(name, {}) for item, _ in choices for group in item.config.get("bindings", {}).values())
             if not any((library.project.root / entry.get("prompt", "")).resolve() == src for entry in configured):
                 raise ValueError(f"Instance {args.instance} does not select this binding")
-        bridge.render(name, surface(library.api), binding)
-        exported = bridge.bound_interface(name, surface(library.api), binding)
+        bridge.render(name, library.api, binding)
+        exported = bridge.bound_interface(name, library.api, binding)
         print("Checked binding", name, "public names:", ", ".join(sorted(public_names(exported))))
         return
     root = load_module(src)
     project = root.project
     if experimental:
         settings = (project.config or {}).get("targets", {}).get(args.target, {})
-        draft, _ = generate(args, root.tree, {k: d.api for k, d in root.deps.items()}, None, [], args.target, settings)
+        imports = imports_for(root.tree, {k: d.api for k, d in root.deps.items()})
+        draft, _ = generate(args, root.tree, imports, None, [], args.target, settings)
         path = project.root / "build" / "drafts" / args.target / f"{src.stem}.{args.target}"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(draft)
@@ -1183,9 +1190,9 @@ def load_module(src, cache=None, parents=()):
             raise ValueError(f"{name} is private to an instance. Use the public API of its caller.")
     imports = imports_for(tree, {name: mod.api for name, mod in deps.items()}, aliases=True)
     if not legacy:
-        for name in public_names(tree):
+        for name in public_names(surface(tree, tree)):
             if name.startswith("_"):
-                raise ValueError(f"Public declarations cannot start with an underscore: {name}")
+                raise ValueError(f"Public and Internal declarations cannot start with an underscore: {name}")
         validate(tree, imports, parse_type)
     mod = Module(src, source, tree, interface(tree, imports), deps, project, legacy)
     cache[src.stem] = mod
@@ -1227,6 +1234,16 @@ def file_specification(workspace, path, *, require_source=True):
     return spec
 
 
+def native_interface(name, child, caller):
+    """An instance link selects a callee but cannot widen its visibility."""
+    if child.get("module") != "library" or set(child["functions"]) != {name}:
+        raise ValueError(f"Expected a private module with function {name}")
+    visible = surface(child, caller, name)
+    if name not in visible["functions"]:
+        raise ValueError(f"Native function {name} is not visible to its caller")
+    return visible
+
+
 def binding_lines(mod, project, host):
     """Report the same directed edges that determine staging and linking."""
     name = mod.path.stem
@@ -1244,8 +1261,7 @@ def binding_lines(mod, project, host):
             lines.append(f"{prefix} via pybind11 [{exports}]  {edge['prompt']} -> {dep}.bind.cpp")
         else:
             child = load_module(mod.path.with_name(dep + ".prompt"))
-            if child.tree.get("module") != "library" or set(child.tree["functions"]) != {dep}:
-                raise ValueError(f"Expected a private module with function {dep}")
+            native_interface(dep, child.api, mod.tree)
             lines.append(f"{prefix} via C ABI [{edge['symbol']}]  {name}.abi.h")
         lines.extend(binding_lines(child, project, host))
     return lines
@@ -1412,7 +1428,7 @@ def build(mod, action, target, modules, project, args=None):
         level = "source-only" if action == "snapshot" else "tested"
 
     imports = imports_for(tree, {name: dep.tree for name, dep in direct.items() if name not in native})
-    imports.update({name: direct[name].tree for name in native})
+    imports.update({name: native_interface(name, direct[name].tree, tree) for name in native})
     glue, binding_records = {}, {}
     for name, settings in bindings.items():
         import promptc_bindings as bridge

@@ -7,18 +7,18 @@ from promptc import parse, parse_type
 from promptc_types import validate
 
 
-RECORDS = """Class Box[T]:
+RECORDS = """Public Class Box[T]:
   Fields:
     payload: T
     tag: text = "new"
     next: Optional[Box[T]] = null
     Property count: integer
 
-Class View:
+Public Class View:
   Fields:
     box: Box[List[Tuple[integer]]]
 
-Pure Function inspect:
+Public Pure Function inspect:
   Inputs:
     item: Box[List[Tuple[integer]]]
   Returns: View
@@ -33,11 +33,11 @@ Pure Function inspect:
       box.next: null
 """
 
-LOOKUP = """Variant Lookup[Value]:
+LOOKUP = """Public Variant Lookup[Value]:
   Found: Value
   Missing: none
 
-Pure Function first:
+Public Pure Function first:
   Inputs:
     items: List[integer]
   Returns: Lookup[integer]
@@ -54,7 +54,7 @@ Pure Function first:
       result: {"Missing": null}
 """
 
-LEDGER = """Class Ledger[Key, Value]:
+LEDGER = """Public Class Ledger[Key, Value]:
   Fields:
     entries: List[Pair[Key, Value]] = []
   Behavior:
@@ -97,22 +97,22 @@ class TypeTests(unittest.TestCase):
                 self.check(RECORDS.replace(old, new, 1))
 
     def test_public_types_resolve_in_their_declaring_module(self):
-        data = parse("""Class Token:
+        data = parse("""Public Class Token:
   Fields:
     id: integer
-Class Entry[T]:
+Public Class Entry[T]:
   Fields:
     owner: Token
     item: T
-Class _Hidden:
+Private Class _Hidden:
   Fields:
     secret: text
 """)
         source = """Uses: data
-Class Token:
+Public Class Token:
   Fields:
     label: text
-Function copy:
+Public Function copy:
   Inputs:
     entry: Entry[Token]
   Returns: data.Entry[Token]
@@ -132,7 +132,7 @@ Function copy:
             self.check(source.replace("Uses: data", "Uses: data, other"), data=data, other=data)
         for name in ("data._Hidden", "data.Missing", "other.Entry[text]", "Entry", "Entry[text, text]"):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, name.split("[")[0]):
-                self.check(f"Uses: data\nVariable example: {name}", data=data)
+                self.check(f"Uses: data\nPublic Variable example: {name}", data=data)
         with self.assertRaisesRegex(ValueError, "Missing"):
             self.check("Uses: data\nExports: Missing", data=data)
 
@@ -153,18 +153,18 @@ Function copy:
                 self.check(LOOKUP.replace(old, new))
 
     def test_imported_variant_arguments_and_partial_expectations(self):
-        data = parse("""Class Token:
+        data = parse("""Public Class Token:
   Fields:
     id: integer
-Variant Result[T]:
+Public Variant Result[T]:
   Ok: T
   Error: Token
 """)
         source = """Uses: data
-Class Token:
+Public Class Token:
   Fields:
     label: text
-Pure Function copy:
+Public Pure Function copy:
   Inputs:
     item: Result[Token]
   Returns: data.Result[Token]
@@ -192,23 +192,23 @@ Pure Function copy:
                 self.check(source.replace(old, new), data=data)
 
     def test_recursive_variant_with_nested_payloads(self):
-        source = """Variant Tree[T]:
+        source = """Public Variant Tree[T]:
   Leaf: T
   Branch: List[Tree[T]]
-Class Forest:
+Public Class Forest:
   Fields:
     root: Tree[integer] = {"Branch": [{"Leaf": 2}]}
-Constant EMPTY: Tree[text] = {"Branch": []}
+Public Constant EMPTY: Tree[text] = {"Branch": []}
 """
         self.check(source)
         with self.assertRaisesRegex(ValueError, r"root default\.Branch\[0\].Leaf.*integer"):
             self.check(source.replace('"Leaf": 2', '"Leaf": "x"'))
 
     def test_variant_payloads_use_concrete_method_types(self):
-        source = """Variant Lookup[T]:
+        source = """Public Variant Lookup[T]:
   Found: T
   Missing: none
-Class Cache[Value]:
+Public Class Cache[Value]:
   Methods:
     Pure find(key: text) -> Lookup[Value]
   Examples:
@@ -240,10 +240,10 @@ Class Cache[Value]:
                 self.check(LEDGER.replace(old, new))
 
     def test_initializers_and_generic_signatures(self):
-        self.check("""Constant SCALE: real = 2
-Variable names: Map[integer, text] = {"1": "one"}
-Variable state: Optional[Tuple[Random]]
-Pure Function apply[T]:
+        self.check("""Public Constant SCALE: real = 2
+Public Variable names: Map[integer, text] = {"1": "one"}
+Public Variable state: Optional[Tuple[Random]]
+Public Pure Function apply[T]:
   Inputs:
     stream: Iterator[T]
     f: Callable[T, TypeOf[any], T]
@@ -253,20 +253,20 @@ Pure Function apply[T]:
     Transform the values.
 """)
         for source, error in (
-            ("Constant MAX: integer = true", "MAX.*integer"),
-            ('Variable names: Map[integer, text] = {"x": "y"}', "expected integer"),
-            ('Variable names: Map[text, boolean] = {"x": 0}', "expected boolean"),
-            ("Variable item: Pair[real, integer] = [3]", "two items"),
-            ("Variable f: Callable", "return type"),
-            ("Variable maybe: Optional[Invalid]", "Invalid"),
-            ("Variable queue: Queue[integer]", "Queue"),
-            ("Class Box[T]:\n  Fields:\n    value: T[integer]", "type parameter"),
+            ("Public Constant MAX: integer = true", "MAX.*integer"),
+            ('Public Variable names: Map[integer, text] = {"x": "y"}', "expected integer"),
+            ('Public Variable names: Map[text, boolean] = {"x": 0}', "expected boolean"),
+            ("Public Variable item: Pair[real, integer] = [3]", "two items"),
+            ("Public Variable f: Callable", "return type"),
+            ("Public Variable maybe: Optional[Invalid]", "Invalid"),
+            ("Public Variable queue: Queue[integer]", "Queue"),
+            ("Public Class Box[T]:\n  Fields:\n    value: T[integer]", "type parameter"),
         ):
             with self.subTest(source=source), self.assertRaisesRegex(ValueError, error):
                 self.check(source)
 
     def test_function_defaults_and_whole_results(self):
-        source = """Function display:
+        source = """Public Function display:
   Inputs:
     prefix: text = "ok"
   Returns: Tuple[boolean]

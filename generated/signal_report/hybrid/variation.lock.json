@@ -17,7 +17,7 @@
   "output": "variation.S",
   "source_sha256": "396443d1bb26da5921914e790bfdeebf9cc60533991e9d8fe13604c5905138c6",
   "output_sha256": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
-  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
+  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
   "settings": {
     "language": "assembly",
     "arch": "x86_64",

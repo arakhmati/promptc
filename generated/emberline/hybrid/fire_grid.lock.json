@@ -17,7 +17,7 @@
   "output": "fire_grid.cu",
   "source_sha256": "e90ee9e490d0c275e040fe03535055f6fbb3d0c9524638055602b814efffaec5",
   "output_sha256": "9140bb6da97b3df96f5704840ae38fcf497c1abb20bc555428251d23caf3a7a7",
-  "compiler_sha256": "91c7330a7dcb64fc9bf854f771a44904e7a3d5f9ec4a1832f86dc720e06960d2",
+  "compiler_sha256": "99bed77d8b6126a82f83ff75b16231b7c0fe83238ba6d360908f2910bced5a17",
   "settings": {
     "language": "cuda",
     "standard": "c++17",

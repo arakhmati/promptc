@@ -11,15 +11,15 @@ from test_portable import TemporaryDriver
 
 
 PROVIDER = """Module: library
-Variable count: integer = 0
-Constant LIMIT: integer = 5
+Public Variable count: integer = 0
+Public Constant LIMIT: integer = 5
 
-Class Ticket:
+Public Class Ticket:
   Fields:
     number: integer
     Property valid: boolean
 
-Class Counter:
+Public Class Counter:
   Fields:
     value: integer = 0
   Behavior:
@@ -28,7 +28,14 @@ Class Counter:
     add(amount: integer) -> none
     Pure read() -> integer
 
-Pure Function issue:
+Private Pure Function clamp:
+  Inputs:
+    number: integer
+  Returns: integer
+  Behavior:
+    Return the smaller of number and LIMIT.
+
+Public Pure Function issue:
   Inputs:
     number: integer
     step: integer = 1
@@ -81,7 +88,7 @@ def issue(number, step=1):
 """
 
 CLIENT = """Uses: tickets
-Function reserve:
+Public Function reserve:
   Inputs:
     size: integer
   Returns: integer
@@ -177,11 +184,12 @@ class PublicApiTests(TemporaryDriver):
         self.assertEqual(tree["classes"]["Counter"]["fields"], {"value": "integer"})
         self.assertEqual(tree["classes"]["Ticket"]["properties"], {"valid": "boolean"})
         self.assertIn("Ticket", self.cli("check", self.provider))
-        self.src.write_text("Uses: tickets\nClass Order:\n  Fields:\n    first: tickets.Ticket\n    tally: Counter\n")
+        self.src.write_text("Uses: tickets\nPublic Class Order:\n  Fields:\n"
+                            "    first: tickets.Ticket\n    tally: Counter\n")
         self.cli("check", self.src)
         for kind in ("tickets.Missing", "tickets.Ticket[integer]", "unknown"):
             with self.subTest(kind=kind):
-                self.src.write_text(f"Uses: tickets\nVariable example: {kind}\n")
+                self.src.write_text(f"Uses: tickets\nPublic Variable example: {kind}\n")
                 self.assertIn(kind.partition("[")[0].split(".")[-1], self.cli("check", self.src, ok=False))
         self.provider.write_text(PROVIDER.replace("step: integer = 1", "step: integer = false"))
         self.assertIn("expected integer", self.cli("check", self.provider, ok=False))

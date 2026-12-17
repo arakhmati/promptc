@@ -1,6 +1,6 @@
 Module: library
 
-Class BinarySearchTree[Key, Value]:
+Public Class BinarySearchTree[Key, Value]:
   Behavior:
     Start with an empty, unbalanced binary search tree. Keys have a total order.
     Keep smaller keys on the left and larger keys on the right.

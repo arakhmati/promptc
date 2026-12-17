@@ -16,7 +16,7 @@
   "output": "stl.rs",
   "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
   "output_sha256": "838e80c1f17218200fc3a0d3b7ba131d06d43d79b50b7436831bd448bfa45ccc",
-  "compiler_sha256": "bec1e84ce7a6eeb28ea80be65a2285b51c3e10e2d791f7b514a286ff0e973d1a",
+  "compiler_sha256": "10f6dcef12dbfd603c60d989a0cf68533547dcfc687bcb88f1698708c7b4adcc",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -35,10 +35,10 @@
     "stl.rules.py": "8277f9173e46ab9d9d0e459d481249a94f555e9a3ed8fc190dbca56d48ffbe4d"
   },
   "dependency_locks_sha256": {
-    "linked_list": "4a1ee963b41861cad4d3b2a018e4faf06d1e60d2591357ac9ea22fe15b588e21",
-    "stack": "9398121d240dbecce8df2f0c89720cd6df7d556634ce9201e716b8004b83f623",
-    "deque": "4ccd59ce7dcef90ed204a18b449dff4f5dd8ff14897bade5b071a24e256e14f3",
-    "queue": "48e6fa61f92f22d7fe9e7271eebe6771734b17f999ce2703e1eb1eaea2a8116e",
-    "binary_search_tree": "e1ff5f754a20e2f1436c7746746b29e780b35f054278527acab106eda5fb3955"
+    "linked_list": "b324e65e9948dac6ef8738fce12749193fb1bfdb06117f57a774e4019c69df76",
+    "stack": "26293289969a5e869e90b1d9911b1d06d5150f6e77085e06fa9e460e4f4957b4",
+    "deque": "65c3cbf79b20d0fb5543702d962586414798364a0462056c31a8b9c4f0144168",
+    "queue": "7cc54f83c783c7065547afa7970f83bf115cc09fd1cc9943ff5d32d0df340385",
+    "binary_search_tree": "baa420d8b66bea6c08ae301f0857cc378f38d1195a06c011aaa0ebad0716e49e"
   }
 }
