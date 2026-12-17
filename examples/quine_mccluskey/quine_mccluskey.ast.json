@@ -231,8 +231,13 @@
     "main": {
       "inputs": {},
       "returns": "none",
-      "behavior": "Read the width from the command line. Accept space-separated minterms\nafter --ones and --dc. An omitted list is empty. Print the expression.\nWith --details also show the prime, essential and selected masks.\nImporting the module leaves the command line alone. Use only the Python\nstandard library.",
+      "behavior": "Read the width from the command line. Accept space-separated minterms\nafter --ones and --dc. An omitted list is empty. Print the expression.\nWith --details also show the prime, essential and selected masks.\nImporting the module leaves the command line alone. Use only the\ntarget language's standard library.",
       "examples": []
     }
-  }
+  },
+  "targets": [
+    "Python",
+    "Rust",
+    "C++"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "target": "C++",
+  "source": "quine_mccluskey.prompt",
+  "output": "quine_mccluskey.cpp",
+  "source_sha256": "c0ea328a44ebb956d2efd4cebd96e171540dde9087a16613ab57d58658da1098",
+  "output_sha256": "3eaaecad84180403bc0946960224e593b51f85c034df64431518fbced3f6dcf3",
+  "compiler_sha256": "43181bb00272e209a2268fa68c1423f628bc3d0cf41e586f91fcc266f5a2b9bb",
+  "contract_tests_sha256": "d4c75236b2339188156a9126d83ed2670785dacb0c928b71f5f0f7efae9acc45",
+  "example_count": 11,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "support_sha256": {
+    "rules.py": "164e1112c92bbae869832ca7ab144a01652c67b97c2ce1fd413d98c609f90cd4"
+  }
+}

@@ -188,7 +188,7 @@ def main():
     parser.add_argument("--export", type=Path, metavar="FILE", help="save HTML without opening it")
     args = parser.parse_args()
     path = args.export or Path("relay.html")
-    path.write_text(render_game(), encoding="utf-8")
+    path.write_text(render_game(), encoding="utf-8", newline="\n")
     print(path.resolve())
     if args.export is None:
         webbrowser.open(path.resolve().as_uri())

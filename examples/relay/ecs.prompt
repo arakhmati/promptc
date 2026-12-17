@@ -1,4 +1,5 @@
-Language: Python
+Language: Python, Rust, C++
+Module: library
 
 Struct Entity:
   unique_id: integer identifying the entity within a world
@@ -20,7 +21,7 @@ Pure Function create_ecdb:
   Behavior:
     Start an empty world. Each edit returns a new snapshot. Older snapshots
     stay playable, so games can undo a move or try several futures.
-    Count live entities with len(ecdb). Share unchanged rows across snapshots.
+    Provide a live entity count. Share unchanged rows across snapshots.
     Entity handles are immutable and compare by ID. Games supply immutable
     components of their own choosing, such as position, velocity or health.
   Examples:
@@ -36,7 +37,7 @@ Function add_entity:
   Behavior:
     Assign the next ID and advance it by one. Keep one component of each
     concrete type. Later values of a type replace earlier ones.
-    Return a named pair that can also be unpacked as ecdb, entity.
+    Return both the new world and the entity. In Python support pair unpacking.
   Examples:
     Given:
       ecdb: {}
@@ -164,4 +165,4 @@ Function process_systems:
     collected, passing each new world to the next action. The next priority
     sees the resulting world. For example, two travelers can both plan moves
     from the same positions before a later system resolves collisions.
-    Call both callbacks with the named keyword arguments. Return the final world.
+    In Python pass the named arguments by keyword. Return the final world.

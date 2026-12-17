@@ -1,4 +1,4 @@
-Language: Python
+Language: Python, Rust, C++
 Uses: ecs
 
 Struct Room:

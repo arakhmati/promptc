@@ -3,9 +3,9 @@
   "target": "Python",
   "source": "2048.prompt",
   "output": "2048.py",
-  "source_sha256": "6f168be6ec466491c393fbd37a0241304d7285109552463a50fa7a271ca0d0e9",
+  "source_sha256": "cf8900e8f200b97b999c38ed47851f9f53a3d907e4dc776543a034cde9d6e98a",
   "output_sha256": "9ed58d6d9d2ffdbc5bffa6367001653d4db8a38979750b4d11eae5699f5daaad",
-  "compiler_sha256": "4308472adf4b020c0b58a224f9e9749f2f12ec3b87841c1af7d445e53cd2f8b2",
+  "compiler_sha256": "43181bb00272e209a2268fa68c1423f628bc3d0cf41e586f91fcc266f5a2b9bb",
   "contract_tests_sha256": "24ff0c55b1af0f8662fe3973d2643e866f962d128683bf1dbee8cd6b50c5ed86",
   "example_count": 12,
   "generation": {

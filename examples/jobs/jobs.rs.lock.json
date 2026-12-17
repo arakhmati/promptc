@@ -1,0 +1,18 @@
+{
+  "format": 2,
+  "target": "Rust",
+  "source": "jobs.prompt",
+  "output": "jobs.rs",
+  "source_sha256": "89bcfa9148865311dfdf52a6a3c6bc2034e3e378fad1e3c140b0902ab9a3c37f",
+  "output_sha256": "6254754981db918fe7a6aa23e55aef4164614f4c1d2daf459e30acb2c0bfe980",
+  "compiler_sha256": "43181bb00272e209a2268fa68c1423f628bc3d0cf41e586f91fcc266f5a2b9bb",
+  "contract_tests_sha256": "73fe9565c964d9c752dfec1bfeadc9445a49bb39928c35d868570d759ae8a125",
+  "example_count": 3,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "dependency_locks_sha256": {
+    "stl": "0e412cbb412fbd43fa551b3351f4aa263a21413d316d3404473dc5d25e252bee"
+  }
+}

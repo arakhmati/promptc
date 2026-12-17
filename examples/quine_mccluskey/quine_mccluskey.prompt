@@ -1,4 +1,4 @@
-Language: Python
+Language: Python, Rust, C++
 
 Struct Problem:
   width: positive integer giving the number of Boolean variables
@@ -147,5 +147,5 @@ Function main:
     Read the width from the command line. Accept space-separated minterms
     after --ones and --dc. An omitted list is empty. Print the expression.
     With --details also show the prime, essential and selected masks.
-    Importing the module leaves the command line alone. Use only the Python
-    standard library.
+    Importing the module leaves the command line alone. Use only the
+    target language's standard library.

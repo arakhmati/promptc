@@ -1,4 +1,4 @@
-Language: Python
+Language: Python, Rust, C++
 
 Struct Board:
   cells: immutable 4 by 4 grid of integers

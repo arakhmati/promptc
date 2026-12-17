@@ -1,0 +1,130 @@
+Language: Python, Rust, C++
+Module: library
+
+Type LinkedList[Element]:
+  Behavior:
+    Start empty. Each node links to the next. Work at the front in constant time.
+    Look at the first element with front. Take it out with pop_front.
+    Both return nothing when the list is empty. List the items from front to back.
+  Methods:
+    push_front(value: Element) -> none
+    pop_front() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "LinkedList[text]"
+      calls: [["push_front","two"], ["push_front","one"], ["front"], ["items"], ["pop_front"], ["size"]]
+    Expect:
+      results: [null, null, "one", ["one","two"], "one", 1]
+
+    Given:
+      type: "LinkedList[integer]"
+      calls: [["pop_front"], ["push_front",0], ["pop_front"], ["front"]]
+    Expect:
+      results: [null, null, 0, null]
+
+Type Queue[Element]:
+  Behavior:
+    Start empty. Enqueue at the back. Dequeue from the front, oldest first.
+    Both operations take constant time on average. Front peeks without removing.
+    An empty queue has no front and dequeuing it returns nothing.
+    Return items in the order they would leave.
+  Methods:
+    enqueue(value: Element) -> none
+    dequeue() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Queue[text]"
+      calls: [["enqueue","Ada"], ["enqueue","Max"], ["dequeue"], ["front"], ["size"]]
+    Expect:
+      results: [null, null, "Ada", "Max", 1]
+
+    Given:
+      type: "Queue[integer]"
+      calls: [["front"], ["dequeue"], ["enqueue",2], ["enqueue",5], ["items"], ["dequeue"], ["items"]]
+    Expect:
+      results: [null, null, null, null, [2,5], 2, [5]]
+
+Type Stack[Element]:
+  Behavior:
+    Start empty. Push onto the top. Pop the most recent element.
+    Top peeks at that same element. An empty stack has no top and popping it
+    returns nothing. Return items from top to bottom.
+  Methods:
+    push(value: Element) -> none
+    pop() -> Optional[Element]
+    Pure top() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Stack[integer]"
+      calls: [["push",7], ["push",8], ["top"], ["items"], ["pop"], ["size"], ["pop"], ["pop"]]
+    Expect:
+      results: [null, null, 8, [8,7], 8, 1, 7, null]
+
+    Given:
+      type: "Stack[boolean]"
+      calls: [["push",false], ["top"], ["pop"], ["top"]]
+    Expect:
+      results: [null, false, false, null]
+
+Type Deque[Element]:
+  Behavior:
+    Start empty. Push, pop or peek at either end in constant time on average.
+    Popping removes the indicated element. Both peeks and pops return nothing
+    on an empty deque. Return items from front to back.
+  Methods:
+    push_front(value: Element) -> none
+    push_back(value: Element) -> none
+    pop_front() -> Optional[Element]
+    pop_back() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure back() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Deque[text]"
+      calls: [["push_back","B"], ["push_front","A"], ["push_back","C"], ["items"], ["pop_back"], ["pop_front"], ["front"], ["back"]]
+    Expect:
+      results: [null, null, null, ["A","B","C"], "C", "A", "B", "B"]
+
+    Given:
+      type: "Deque[integer]"
+      calls: [["push_front",9], ["pop_back"], ["size"], ["pop_front"], ["back"]]
+    Expect:
+      results: [null, 9, 0, null, null]
+
+Type BinarySearchTree[Key, Value]:
+  Behavior:
+    Start with an empty, unbalanced binary search tree. Keys have a total order.
+    Keep smaller keys on the left and larger keys on the right.
+    Inserting an existing key replaces its value without increasing the size.
+    Look up a value with get. Remove returns the old value and preserves the
+    order of the remaining tree, including when the root has two children.
+    Get and remove return nothing for a missing key. Return key and value pairs
+    in ascending key order.
+  Methods:
+    insert(key: Key, value: Value) -> none
+    Pure get(key: Key) -> Optional[Value]
+    remove(key: Key) -> Optional[Value]
+    Pure size() -> integer
+    Pure items() -> List[Pair[Key, Value]]
+  Examples:
+    Given:
+      type: "BinarySearchTree[integer, text]"
+      calls: [["insert",2,"b"], ["insert",1,"a"], ["insert",3,"c"], ["remove",2], ["items"], ["get",2]]
+    Expect:
+      results: [null, null, null, "b", [[1,"a"],[3,"c"]], null]
+
+    Given:
+      type: "BinarySearchTree[text, integer]"
+      calls: [["insert","x",9], ["insert","x",0], ["size"], ["get","x"], ["remove","x"], ["remove","x"], ["items"]]
+    Expect:
+      results: [null, null, 1, 0, 0, null, []]

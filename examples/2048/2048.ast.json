@@ -784,5 +784,10 @@
       "behavior": "Open a graphical Windows-playable Tkinter window. Show score and numbered tiles.\nArrow keys and WASD move. Offer restart at any time and continuation after winning.\nContinuing preserves board and score and sets continued to true. Show loss when stuck.\nImporting the module must not open a window. Private implementation helpers are allowed.",
       "examples": []
     }
-  }
+  },
+  "targets": [
+    "Python",
+    "Rust",
+    "C++"
+  ]
 }

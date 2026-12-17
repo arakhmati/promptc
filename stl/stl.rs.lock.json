@@ -1,0 +1,19 @@
+{
+  "format": 2,
+  "target": "Rust",
+  "source": "stl.prompt",
+  "output": "stl.rs",
+  "source_sha256": "7674c9f0026d3492c088fc0c4cf524f0c4feac4c33664e7b43fee4dd89616dee",
+  "output_sha256": "182b0eebee2ab00ee7741da42c7d3e8b883d08a11e1315a0f8f51139405194f5",
+  "compiler_sha256": "43181bb00272e209a2268fa68c1423f628bc3d0cf41e586f91fcc266f5a2b9bb",
+  "contract_tests_sha256": "43fc8db7e3b257079b4b5968d3a86cd6371d44c5b942928a0b4b37b0c1612a84",
+  "example_count": 10,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "support_sha256": {
+    "stl_test.rs": "d9eb6848df12b1ded4f72fa98c6d6fa764d352e1fa435183cfa4226af25a9841",
+    "stl.rules.py": "8277f9173e46ab9d9d0e459d481249a94f555e9a3ed8fc190dbca56d48ffbe4d"
+  }
+}

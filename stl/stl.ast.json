@@ -1,0 +1,659 @@
+{
+  "language": "Python",
+  "structs": {},
+  "functions": {},
+  "targets": [
+    "Python",
+    "Rust",
+    "C++"
+  ],
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "Optional[Value]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Value",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Pair[Key, Value]]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Pair",
+          "arguments": [
+            {
+              "name": "Key",
+              "arguments": []
+            },
+            {
+              "name": "Value",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "types": {
+    "LinkedList": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Each node links to the next. Work at the front in constant time.\nLook at the first element with front. Take it out with pop_front.\nBoth return nothing when the list is empty. List the items from front to back.",
+      "methods": {
+        "push_front": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop_front": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "front": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "LinkedList[text]",
+            "calls": [
+              [
+                "push_front",
+                "two"
+              ],
+              [
+                "push_front",
+                "one"
+              ],
+              [
+                "front"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "size"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              "one",
+              [
+                "one",
+                "two"
+              ],
+              "one",
+              1
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "LinkedList[integer]",
+            "calls": [
+              [
+                "pop_front"
+              ],
+              [
+                "push_front",
+                0
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "front"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              0,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "Queue": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Enqueue at the back. Dequeue from the front, oldest first.\nBoth operations take constant time on average. Front peeks without removing.\nAn empty queue has no front and dequeuing it returns nothing.\nReturn items in the order they would leave.",
+      "methods": {
+        "enqueue": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "dequeue": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "front": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "Queue[text]",
+            "calls": [
+              [
+                "enqueue",
+                "Ada"
+              ],
+              [
+                "enqueue",
+                "Max"
+              ],
+              [
+                "dequeue"
+              ],
+              [
+                "front"
+              ],
+              [
+                "size"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              "Ada",
+              "Max",
+              1
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "Queue[integer]",
+            "calls": [
+              [
+                "front"
+              ],
+              [
+                "dequeue"
+              ],
+              [
+                "enqueue",
+                2
+              ],
+              [
+                "enqueue",
+                5
+              ],
+              [
+                "items"
+              ],
+              [
+                "dequeue"
+              ],
+              [
+                "items"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              null,
+              null,
+              [
+                2,
+                5
+              ],
+              2,
+              [
+                5
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "Stack": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Push onto the top. Pop the most recent element.\nTop peeks at that same element. An empty stack has no top and popping it\nreturns nothing. Return items from top to bottom.",
+      "methods": {
+        "push": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "top": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "Stack[integer]",
+            "calls": [
+              [
+                "push",
+                7
+              ],
+              [
+                "push",
+                8
+              ],
+              [
+                "top"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "size"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "pop"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              8,
+              [
+                8,
+                7
+              ],
+              8,
+              1,
+              7,
+              null
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "Stack[boolean]",
+            "calls": [
+              [
+                "push",
+                false
+              ],
+              [
+                "top"
+              ],
+              [
+                "pop"
+              ],
+              [
+                "top"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              false,
+              false,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "Deque": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Push, pop or peek at either end in constant time on average.\nPopping removes the indicated element. Both peeks and pops return nothing\non an empty deque. Return items from front to back.",
+      "methods": {
+        "push_front": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "push_back": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop_front": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "pop_back": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "front": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "back": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "Deque[text]",
+            "calls": [
+              [
+                "push_back",
+                "B"
+              ],
+              [
+                "push_front",
+                "A"
+              ],
+              [
+                "push_back",
+                "C"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop_back"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "front"
+              ],
+              [
+                "back"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              null,
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              "C",
+              "A",
+              "B",
+              "B"
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "Deque[integer]",
+            "calls": [
+              [
+                "push_front",
+                9
+              ],
+              [
+                "pop_back"
+              ],
+              [
+                "size"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "back"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              9,
+              0,
+              null,
+              null
+            ]
+          }
+        }
+      ]
+    },
+    "BinarySearchTree": {
+      "parameters": [
+        "Key",
+        "Value"
+      ],
+      "behavior": "Start with an empty, unbalanced binary search tree. Keys have a total order.\nKeep smaller keys on the left and larger keys on the right.\nInserting an existing key replaces its value without increasing the size.\nLook up a value with get. Remove returns the old value and preserves the\norder of the remaining tree, including when the root has two children.\nGet and remove return nothing for a missing key. Return key and value pairs\nin ascending key order.",
+      "methods": {
+        "insert": {
+          "inputs": {
+            "key": "Key",
+            "value": "Value"
+          },
+          "returns": "none"
+        },
+        "get": {
+          "inputs": {
+            "key": "Key"
+          },
+          "returns": "Optional[Value]",
+          "pure": true
+        },
+        "remove": {
+          "inputs": {
+            "key": "Key"
+          },
+          "returns": "Optional[Value]"
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Pair[Key, Value]]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "BinarySearchTree[integer, text]",
+            "calls": [
+              [
+                "insert",
+                2,
+                "b"
+              ],
+              [
+                "insert",
+                1,
+                "a"
+              ],
+              [
+                "insert",
+                3,
+                "c"
+              ],
+              [
+                "remove",
+                2
+              ],
+              [
+                "items"
+              ],
+              [
+                "get",
+                2
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              null,
+              "b",
+              [
+                [
+                  1,
+                  "a"
+                ],
+                [
+                  3,
+                  "c"
+                ]
+              ],
+              null
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "BinarySearchTree[text, integer]",
+            "calls": [
+              [
+                "insert",
+                "x",
+                9
+              ],
+              [
+                "insert",
+                "x",
+                0
+              ],
+              [
+                "size"
+              ],
+              [
+                "get",
+                "x"
+              ],
+              [
+                "remove",
+                "x"
+              ],
+              [
+                "remove",
+                "x"
+              ],
+              [
+                "items"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              1,
+              0,
+              0,
+              null,
+              []
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

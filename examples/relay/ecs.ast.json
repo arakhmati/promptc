@@ -20,7 +20,7 @@
     "create_ecdb": {
       "inputs": {},
       "returns": "EntityComponentDatabase",
-      "behavior": "Start an empty world. Each edit returns a new snapshot. Older snapshots\nstay playable, so games can undo a move or try several futures.\nCount live entities with len(ecdb). Share unchanged rows across snapshots.\nEntity handles are immutable and compare by ID. Games supply immutable\ncomponents of their own choosing, such as position, velocity or health.",
+      "behavior": "Start an empty world. Each edit returns a new snapshot. Older snapshots\nstay playable, so games can undo a move or try several futures.\nProvide a live entity count. Share unchanged rows across snapshots.\nEntity handles are immutable and compare by ID. Games supply immutable\ncomponents of their own choosing, such as position, velocity or health.",
       "examples": [
         {
           "given": {},
@@ -37,7 +37,7 @@
         "components": "optional iterable of components, empty by default"
       },
       "returns": "AddedEntity",
-      "behavior": "Assign the next ID and advance it by one. Keep one component of each\nconcrete type. Later values of a type replace earlier ones.\nReturn a named pair that can also be unpacked as ecdb, entity.",
+      "behavior": "Assign the next ID and advance it by one. Keep one component of each\nconcrete type. Later values of a type replace earlier ones.\nReturn both the new world and the entity. In Python support pair unpacking.",
       "examples": [
         {
           "given": {
@@ -247,8 +247,14 @@
         "process_action": "callback taking ecdb and action and returning an updated world"
       },
       "returns": "EntityComponentDatabase",
-      "behavior": "Run one tick. All systems at a given priority observe the same snapshot.\nCollect all their actions before applying any. Apply them in the order\ncollected, passing each new world to the next action. The next priority\nsees the resulting world. For example, two travelers can both plan moves\nfrom the same positions before a later system resolves collisions.\nCall both callbacks with the named keyword arguments. Return the final world.",
+      "behavior": "Run one tick. All systems at a given priority observe the same snapshot.\nCollect all their actions before applying any. Apply them in the order\ncollected, passing each new world to the next action. The next priority\nsees the resulting world. For example, two travelers can both plan moves\nfrom the same positions before a later system resolves collisions.\nIn Python pass the named arguments by keyword. Return the final world.",
       "examples": []
     }
-  }
+  },
+  "targets": [
+    "Python",
+    "Rust",
+    "C++"
+  ],
+  "module": "library"
 }

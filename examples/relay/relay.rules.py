@@ -41,6 +41,41 @@ def distances(edges, goal):
         distance.update(layer)
 
 
+def check_graph(self, room, compiled, edges=None):
+    """Compare a Python or native graph with an independent movement model."""
+    board = "".join(room.rows)
+    start = board.index("A"), board.index("B")
+    goal = board.index("a"), board.index("b")
+    if edges is None:
+        edges = {}
+        pending = [start]
+        while pending:
+            pair = pending.pop()
+            if pair not in edges:
+                edges[pair] = transitions(room, board, pair, goal)
+                pending.extend(edges[pair])
+    distance = distances(edges, goal)
+    self.assertEqual(compiled["rows"], list(room.rows))
+    self.assertEqual(compiled["name"], room.name)
+    self.assertEqual(compiled["par"], distance[start])
+    states = compiled["states"]
+    ids = {(s["amber"], s["blue"]): i for i, s in enumerate(states)}
+    self.assertEqual(len(ids), len(states), "duplicate exported states")
+    self.assertEqual(ids[start], 0)
+    self.assertEqual(set(ids), set(edges))
+    for pair, targets in edges.items():
+        with self.subTest(state=pair):
+            state = states[ids[pair]]
+            self.assertEqual(state["open"], any(board[i] == "+" for i in pair))
+            self.assertEqual(state["next"], [ids[target] for target in targets])
+            hint = "done" if pair == goal else "undo"
+            if distance.get(pair):
+                hint = next(c for c, t in zip(COMMANDS, targets)
+                            if distance.get(t) == distance[pair] - 1)
+            self.assertEqual(state["hint"], hint)
+    return len(edges)
+
+
 class RelayTests(unittest.TestCase):
     def test_switch_timing(self):
         room = game.Room(("#######", "#A+.a.#", "#.b=B##", "#######"))
@@ -78,27 +113,8 @@ class RelayTests(unittest.TestCase):
                         worlds[target] = after
 
         self.check_actors(worlds[start], start)
-        distance = distances(edges, goal)
         compiled = json.loads(json.dumps(game.compile_room(room)))
-        self.assertEqual(compiled["rows"], list(room.rows))
-        self.assertEqual(compiled["name"], room.name)
-        self.assertEqual(compiled["par"], distance[start])
-        states = compiled["states"]
-        ids = {(s["amber"], s["blue"]): i for i, s in enumerate(states)}
-        self.assertEqual(len(ids), len(states), "duplicate exported states")
-        self.assertEqual(ids[start], 0)
-        self.assertEqual(set(ids), set(edges))
-        for pair, targets in edges.items():
-            with self.subTest(state=pair):
-                state = states[ids[pair]]
-                self.assertEqual(state["open"], any(board[i] == "+" for i in pair))
-                self.assertEqual(state["next"], [ids[target] for target in targets])
-                hint = "done" if pair == goal else "undo"
-                if distance.get(pair):
-                    hint = next(c for c, t in zip(COMMANDS, targets)
-                                if distance.get(t) == distance[pair] - 1)
-                self.assertEqual(state["hint"], hint)
-        return len(edges)
+        return check_graph(self, room, compiled, edges)
 
     def check_actors(self, world, expected):
         actors = list(ecs.query(world, [game.Drive, game.Position]))
