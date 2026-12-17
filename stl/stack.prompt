@@ -1,0 +1,25 @@
+Module: library
+
+Class Stack[Element]:
+  Behavior:
+    Start empty. Push onto the top. Pop the most recent element.
+    Top peeks at that same element. An empty stack has no top and popping it
+    returns nothing. Return items from top to bottom.
+  Methods:
+    push(value: Element) -> none
+    pop() -> Optional[Element]
+    Pure top() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Stack[integer]"
+      calls: [["push",7], ["push",8], ["top"], ["items"], ["pop"], ["size"], ["pop"], ["pop"]]
+    Expect:
+      results: [null, null, 8, [8,7], 8, 1, 7, null]
+
+    Given:
+      type: "Stack[boolean]"
+      calls: [["push",false], ["top"], ["pop"], ["top"]]
+    Expect:
+      results: [null, false, false, null]

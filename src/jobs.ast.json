@@ -1,0 +1,143 @@
+{
+  "structs": {
+    "Scheduler": {
+      "pending": "BinarySearchTree[integer, Queue[text]]"
+    }
+  },
+  "functions": {
+    "schedule": {
+      "inputs": {
+        "jobs": "List[Pair[integer, text]]"
+      },
+      "returns": "List[text]",
+      "behavior": "Each pair gives a priority and a job name. Put the names in a fresh\nscheduler with one queue per priority. Visit lower numbers first.\nWithin each priority, keep the order of arrival, including duplicates.\nReturn just the names and leave the input unchanged.",
+      "examples": [
+        {
+          "given": {
+            "jobs": [
+              [
+                2,
+                "send email"
+              ],
+              [
+                1,
+                "save"
+              ],
+              [
+                3,
+                "archive"
+              ],
+              [
+                2,
+                "print"
+              ]
+            ]
+          },
+          "expect": {
+            "result": [
+              "save",
+              "send email",
+              "print",
+              "archive"
+            ]
+          }
+        },
+        {
+          "given": {
+            "jobs": [
+              [
+                0,
+                "sync"
+              ],
+              [
+                -2,
+                "retry"
+              ],
+              [
+                -1,
+                "log"
+              ],
+              [
+                -2,
+                "retry"
+              ]
+            ]
+          },
+          "expect": {
+            "result": [
+              "retry",
+              "retry",
+              "log",
+              "sync"
+            ]
+          }
+        },
+        {
+          "given": {
+            "jobs": []
+          },
+          "expect": {
+            "result": []
+          }
+        }
+      ],
+      "pure": true
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Read alternating priorities and job names from command-line arguments.\nPrint the scheduled names, one per line. With no jobs, print nothing.",
+      "examples": []
+    }
+  },
+  "uses": [
+    "stl"
+  ],
+  "type_refs": {
+    "BinarySearchTree[integer, Queue[text]]": {
+      "name": "BinarySearchTree",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        },
+        {
+          "name": "Queue",
+          "arguments": [
+            {
+              "name": "text",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "List[Pair[integer, text]]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Pair",
+          "arguments": [
+            {
+              "name": "integer",
+              "arguments": []
+            },
+            {
+              "name": "text",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    "List[text]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "text",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

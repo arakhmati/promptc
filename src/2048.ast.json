@@ -1,0 +1,821 @@
+{
+  "structs": {
+    "Board": {
+      "cells": "Tuple[Tuple[integer]]"
+    },
+    "Direction": {
+      "value": "text"
+    },
+    "MoveResult": {
+      "board": "Board",
+      "changed": "boolean",
+      "score_delta": "integer"
+    },
+    "GameState": {
+      "board": "Board",
+      "score": "integer",
+      "continued": "boolean"
+    }
+  },
+  "functions": {
+    "slide": {
+      "inputs": {
+        "board": "Board",
+        "direction": "Direction"
+      },
+      "returns": "MoveResult",
+      "behavior": "Slide toward the named edge. Zero denotes an empty cell. Compact each line,\nmerge equal neighbors nearest the destination first, then compact again.\nEach tile merges at most once per move. Score the sum of new merged values.\nPreserve inputs. Report whether the grid changed. Never spawn here.",
+      "examples": [
+        {
+          "given": {
+            "board": {
+              "cells": [
+                [
+                  2,
+                  2,
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "direction": {
+              "value": "left"
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                4,
+                4,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score_delta": 8,
+            "changed": true
+          }
+        },
+        {
+          "given": {
+            "board": {
+              "cells": [
+                [
+                  2,
+                  2,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "direction": {
+              "value": "left"
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                4,
+                4,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score_delta": 4,
+            "changed": true
+          }
+        },
+        {
+          "given": {
+            "board": {
+              "cells": [
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "direction": {
+              "value": "down"
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                4,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score_delta": 4
+          }
+        }
+      ],
+      "pure": true
+    },
+    "spawn": {
+      "inputs": {
+        "board": "Board",
+        "rng": "Random"
+      },
+      "returns": "Board",
+      "behavior": "List the empty cells in row-major order. If the list is empty, return\nthe board unchanged without consuming randomness. Otherwise use the\nsupplied generator to choose a cell uniformly from the list, then draw a\nnumber in [0, 1). Place 2 if the draw is below 0.9, otherwise 4.",
+      "examples": [
+        {
+          "given": {
+            "board": {
+              "cells": [
+                [
+                  2,
+                  0,
+                  4,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              ]
+            },
+            "rng": {
+              "choices": [
+                1
+              ],
+              "draws": [
+                0.9
+              ]
+            }
+          },
+          "expect": {
+            "cells": [
+              [
+                2,
+                0,
+                4,
+                4
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        },
+        {
+          "given": {
+            "board": {
+              "cells": [
+                [
+                  2,
+                  4,
+                  2,
+                  4
+                ],
+                [
+                  4,
+                  2,
+                  4,
+                  2
+                ],
+                [
+                  2,
+                  4,
+                  2,
+                  4
+                ],
+                [
+                  4,
+                  2,
+                  4,
+                  2
+                ]
+              ]
+            },
+            "rng": {
+              "seed": 7
+            }
+          },
+          "expect": {
+            "cells": [
+              [
+                2,
+                4,
+                2,
+                4
+              ],
+              [
+                4,
+                2,
+                4,
+                2
+              ],
+              [
+                2,
+                4,
+                2,
+                4
+              ],
+              [
+                4,
+                2,
+                4,
+                2
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "reset": {
+      "inputs": {
+        "rng": "Random"
+      },
+      "returns": "GameState",
+      "behavior": "Start a 4 by 4 empty board and spawn twice. Set score to zero and continued to false.",
+      "examples": [
+        {
+          "given": {
+            "rng": {
+              "choices": [
+                0,
+                14
+              ],
+              "draws": [
+                0.899,
+                0.9
+              ]
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                2,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                4
+              ]
+            ],
+            "score": 0,
+            "continued": false
+          }
+        }
+      ]
+    },
+    "status": {
+      "inputs": {
+        "state": "GameState"
+      },
+      "returns": "text",
+      "behavior": "Return won when a tile reaches at least WIN_TILE and continued is false.\nOtherwise return playing if any direction changes the board, else lost.",
+      "examples": [
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    2,
+                    4,
+                    2,
+                    4
+                  ],
+                  [
+                    4,
+                    2,
+                    4,
+                    2
+                  ],
+                  [
+                    2,
+                    4,
+                    2,
+                    4
+                  ],
+                  [
+                    4,
+                    2,
+                    4,
+                    2
+                  ]
+                ]
+              },
+              "score": 0,
+              "continued": false
+            }
+          },
+          "expect": {
+            "result": "lost"
+          }
+        },
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    2048,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "score": 20480,
+              "continued": false
+            }
+          },
+          "expect": {
+            "result": "won"
+          }
+        },
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    2048,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "score": 20480,
+              "continued": true
+            }
+          },
+          "expect": {
+            "result": "playing"
+          }
+        }
+      ],
+      "pure": true
+    },
+    "move": {
+      "inputs": {
+        "state": "GameState",
+        "direction": "Direction",
+        "rng": "Random"
+      },
+      "returns": "GameState",
+      "behavior": "Only move while playing. An ineffective move returns the unchanged state,\nconsuming no randomness. After a valid move spawn exactly once and add the score delta.",
+      "examples": [
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    2,
+                    4,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "score": 4,
+              "continued": false
+            },
+            "direction": {
+              "value": "left"
+            },
+            "rng": {
+              "choices": [],
+              "draws": []
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                2,
+                4,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score": 4,
+            "continued": false
+          }
+        },
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    0,
+                    2,
+                    0,
+                    2
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "score": 8,
+              "continued": false
+            },
+            "direction": {
+              "value": "right"
+            },
+            "rng": {
+              "choices": [
+                0
+              ],
+              "draws": [
+                0.5
+              ]
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                2,
+                0,
+                0,
+                4
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score": 12,
+            "continued": false
+          }
+        },
+        {
+          "given": {
+            "state": {
+              "board": {
+                "cells": [
+                  [
+                    2048,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              },
+              "score": 20480,
+              "continued": false
+            },
+            "direction": {
+              "value": "right"
+            },
+            "rng": {
+              "seed": 7
+            }
+          },
+          "expect": {
+            "board.cells": [
+              [
+                2048,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "score": 20480,
+            "continued": false
+          }
+        }
+      ]
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Display a graphical board with numbered tiles and the current score.\nArrow keys and WASD move. Offer restart at any time and continuation after winning.\nContinuing preserves board and score and sets continued to true. Show loss when stuck.\nOpen the game window only when the game is launched.",
+      "examples": []
+    }
+  },
+  "requires": [
+    "graphics",
+    "keyboard"
+  ],
+  "constants": {
+    "WIN_TILE": {
+      "type": "integer",
+      "value": 2048
+    }
+  },
+  "notes": {
+    "Board": {
+      "cells": "immutable 4 by 4 grid, with zero for an empty cell"
+    },
+    "Direction": {
+      "value": "one of left, right, up, down"
+    }
+  },
+  "type_refs": {
+    "Tuple[Tuple[integer]]": {
+      "name": "Tuple",
+      "arguments": [
+        {
+          "name": "Tuple",
+          "arguments": [
+            {
+              "name": "integer",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

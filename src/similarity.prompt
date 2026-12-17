@@ -1,0 +1,37 @@
+Uses: vectors
+
+Pure Function squared_distance:
+  Inputs:
+    left: List[integer]
+    right: List[integer]
+  Returns: integer
+  Behavior:
+    Find the squared Euclidean distance between two vectors of equal length.
+    Use vectors.dot to take the dot product of each vector with itself.
+    From their sum subtract twice the dot product of left with right.
+  Examples:
+    Given:
+      left: [1, 2]
+      right: [4, 6]
+    Expect:
+      result: 25
+
+    Given:
+      left: [-1, 0, 2]
+      right: [2, -2, 1]
+    Expect:
+      result: 14
+
+    Given:
+      left: []
+      right: []
+    Expect:
+      result: 0
+
+Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Read two vectors as command-line arguments. Each is a comma-separated
+    list of integers. An empty string represents an empty vector.
+    Print the squared distance on one line.

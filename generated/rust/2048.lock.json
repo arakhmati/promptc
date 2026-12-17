@@ -1,0 +1,24 @@
+{
+  "format": 3,
+  "target": "Rust",
+  "source": "2048.prompt",
+  "output": "2048.rs",
+  "source_sha256": "17cfbfa7cc06443a31837bee11d4361e8ed035ce9c3fae37ee560415601a949a",
+  "output_sha256": "1f2d5f446fdb769995943162c1f9352224370bdd1866f7f0770e2b951a63396a",
+  "compiler_sha256": "2c4090eb467e1acf3eef9128c028db31441ae12df3d4ce194a58ecc83e3687dd",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results.",
+    "graphics": "Use the staged Tk display with a native game engine."
+  },
+  "contract_tests_sha256": "fc9cec1003ed75a8f83993a5e0091aab48d0e48744319932ea989853d57ad073",
+  "example_count": 12,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "support_sha256": {
+    "2048.rules.py": "24ff0c55b1af0f8662fe3973d2643e866f962d128683bf1dbee8cd6b50c5ed86",
+    "2048_ui.py": "282fad75643123e7301eb10d3f70b9efdc79920c06cf52c34046868aa8bff159"
+  }
+}

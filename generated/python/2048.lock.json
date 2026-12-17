@@ -1,0 +1,20 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "2048.prompt",
+  "output": "2048.py",
+  "source_sha256": "17cfbfa7cc06443a31837bee11d4361e8ed035ce9c3fae37ee560415601a949a",
+  "output_sha256": "54d26b941353a2af2c33425490227198a5fb0b7aff5a68021604405e88e016c4",
+  "compiler_sha256": "4f90b392868e68649d0ececa7113043a84eaa66e33f6ad2e92c7d6f2169afe95",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n",
+    "graphics": "Tkinter"
+  },
+  "contract_tests_sha256": "24ff0c55b1af0f8662fe3973d2643e866f962d128683bf1dbee8cd6b50c5ed86",
+  "example_count": 12,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  }
+}

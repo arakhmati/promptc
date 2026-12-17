@@ -1,0 +1,22 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "jobs.prompt",
+  "output": "jobs.py",
+  "source_sha256": "099eb79af4658e85369d2a43f9d50a8c9b7b4374f3e9301b8eed53458fadb141",
+  "output_sha256": "c5cc2365a77e2dd3bde33c1246516c9861c3413c71f6aa597a82f63886602283",
+  "compiler_sha256": "4f90b392868e68649d0ececa7113043a84eaa66e33f6ad2e92c7d6f2169afe95",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "dependency_locks_sha256": {
+    "stl": "f06344dc59c9c2b12723b58f69567ca184d20165628abbd80a09863e025703b7"
+  }
+}

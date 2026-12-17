@@ -1,0 +1,19 @@
+{
+  "format": 3,
+  "target": "C++",
+  "source": "deque.prompt",
+  "output": "deque.hpp",
+  "source_sha256": "d38cc1f89c07bfa8d898962582be3342f9c7f387786a862b755901421b1deb22",
+  "output_sha256": "f1c45d4ddf1ae688650d43ed73b7d0355850b25140b27093bfc5252f55690d2b",
+  "compiler_sha256": "2c4090eb467e1acf3eef9128c028db31441ae12df3d4ce194a58ecc83e3687dd",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers. Avoid unnecessary allocations."
+  },
+  "contract_tests_sha256": "959f6a28c016b2a93d729ec74ec07bb5ef9e91cec3d470f3b9104cce6c485973",
+  "example_count": 2,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  }
+}

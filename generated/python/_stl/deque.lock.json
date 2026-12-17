@@ -1,0 +1,19 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "deque.prompt",
+  "output": "deque.py",
+  "source_sha256": "d38cc1f89c07bfa8d898962582be3342f9c7f387786a862b755901421b1deb22",
+  "output_sha256": "8ce59b15813a48220cfdd71a0bc6a1535d184e69e4600b128ecaee6e28807a6b",
+  "compiler_sha256": "4f90b392868e68649d0ececa7113043a84eaa66e33f6ad2e92c7d6f2169afe95",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 2,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  }
+}

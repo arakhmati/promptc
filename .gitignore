@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 relay.html
 build/
+*.so
+*.pyd

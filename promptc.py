@@ -19,7 +19,13 @@ import symtable
 import tempfile
 from urllib.request import Request, urlopen
 
-INSTRUCTION = """Implement the AST as one Python 3.10 standard-library module.
+# Isolated example processes use -I, so add only the trusted driver directory.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from promptc_project import Project, SLUG, TARGETS, legacy_targets, check_python
+from promptc_api import check_python_api, interface, public_names, python_public_module
+from promptc_types import BUILTIN_ARITY, validate
+
+INSTRUCTION = """Implement the AST as one Python standard-library module.
 Return raw source only. Preserve the declared names, fields, argument order
 and behavior. Records must support keyword construction. Helpers are welcome.
 Examples are illustrative calls, with partial expectations on the result.
@@ -37,10 +43,9 @@ helpers too. Local scratch space and constructing new values are fine."""
 IDENT = r"[A-Za-z_]\w*"
 
 
-TARGETS = {"python": "Python", "rust": "Rust", "cpp": "C++", "c++": "C++"}
 # Portable names are independent of the implementation's storage choices.
 CONTAINERS = {"Queue": 1, "Stack": 1, "LinkedList": 1, "Deque": 1, "BinarySearchTree": 2}
-ARITY = {**CONTAINERS, "List": 1, "Optional": 1, "Pair": 2, "text": 0, "integer": 0, "boolean": 0}
+ARITY = {**CONTAINERS, **BUILTIN_ARITY}
 SPELLINGS = {
     "Python": ("int", "str", "bool", "list", "tuple", "Optional", "None"),
     "Rust": ("i64", "String", "bool", "Vec", "", "Option", "()"),
@@ -81,8 +86,20 @@ def parse_type(text):
 
 def spell_type(ref, target):
     names = dict(zip(("integer", "text", "boolean", "List", "Pair", "Optional", "none"), SPELLINGS[target]))
+    names.update(dict(zip(("real", "Tuple", "Map", "Iterator", "any", "TypeOf"), {
+        "Python": ("float", "tuple", "dict", "Iterator", "Any", "type"),
+        "Rust": ("f64", "Vec", "std::collections::BTreeMap", "Iterator", "dyn Any", "TypeId"),
+        "C++": ("double", "std::vector", "std::map", "iterator", "std::any", "std::type_index"),
+    }[target])))
     name = ref["name"].removeprefix("stl.")
     args = [spell_type(item, target) for item in ref["arguments"]]
+    if name == "Tuple" and target == "Python":
+        return f"tuple[{args[0]}, ...]"
+    if name == "Callable" and args:
+        inputs = ", ".join(args[:-1])
+        return {"Python": f"Callable[[{inputs}], {args[-1]}]",
+                "Rust": f"impl Fn({inputs}) -> {args[-1]}",
+                "C++": f"std::function<{args[-1]}({inputs})>"}[target]
     if target == "Rust" and name == "Pair":
         return "(" + ", ".join(args) + ")"
     base = names.get(name, name)
@@ -96,15 +113,10 @@ def parse(source):
     """Parse the declaration grammar. Behavior stays ordinary English."""
     lines = [(i, line.rstrip()) for i, line in enumerate(source.splitlines(), 1)
              if line.strip()]
-    if not lines or not lines[0][1].startswith("Language: "):
-        raise ValueError("Expected Language: Python, Rust or C++")
-    targets = [s.strip() for s in lines[0][1].split(":", 1)[1].split(",")]
-    if len(set(targets)) != len(targets) or any(t not in SPELLINGS for t in targets):
-        raise ValueError("List each language once, choosing Python, Rust or C++")
-    tree = {"language": targets[0], "structs": {}, "functions": {}}
-    if len(targets) > 1:
-        tree["targets"] = targets
-    pos = 1
+    if not lines:
+        raise ValueError("Empty prompt")
+    pos = 1 if legacy_targets(source) else 0
+    tree = {"structs": {}, "functions": {}}
 
     def peek():
         return lines[pos][1] if pos < len(lines) else None
@@ -119,11 +131,13 @@ def parse(source):
             raise error(f"Expected {header.strip()}")
         pos += 1
 
-    def fields(indent, *, data=False, paths=False):
+    def fields(indent, *, data=False, paths=False, owner=None):
         nonlocal pos
         values = {}
         key = IDENT + (rf"(?:\.{IDENT})*" if paths else "")
         while peek() and peek().startswith(" " * indent):
+            if owner and peek().startswith(" " * indent + "Property "):
+                break
             match = re.fullmatch(" " * indent + rf"({key}): +(.+)", peek())
             if not match:
                 raise error("Expected an indented name and value")
@@ -135,6 +149,8 @@ def parse(source):
                     value = json.loads(value)
                 except json.JSONDecodeError as exc:
                     raise error(f"Example value for {name} must be JSON ({exc.msg})") from exc
+            if owner:
+                value = annotation(value, owner, name, default=True)
             values[name] = value
             pos += 1
         return values
@@ -143,13 +159,14 @@ def parse(source):
         tree["module"] = "library"
         pos += 1
 
-    if (peek() or "").startswith("Uses:"):
-        names = [name.strip() for name in peek()[5:].split(",")]
-        if any(not re.fullmatch(IDENT, name) or keyword.iskeyword(name) for name in names):
-            raise error("Expected a comma-separated list of sibling module names")
-        if len(names) != len(set(names)):
-            raise error("Duplicate module in Uses")
-        tree["uses"] = names
+    while peek() and peek().partition(":")[0] in ("Uses", "Requires", "Exports"):
+        header, _, content = peek().partition(":")
+        names = [item.strip() for item in content.split(",")]
+        if any(not re.fullmatch(IDENT, n) or keyword.iskeyword(n) for n in names):
+            raise error(f"Expected names in {header}")
+        if len(names) != len(set(names)) or header.lower() in tree:
+            raise error(f"Duplicate {header}")
+        tree[header.lower()] = names
         pos += 1
 
     def behavior(name):
@@ -182,7 +199,15 @@ def parse(source):
                 raise error(f"Missing Given and Expect in {name}")
         return examples
 
-    def annotation(value):
+    def annotation(value, owner=None, key=None, default=False):
+        if owner:
+            value, _, note = value.partition("  #")
+            if note:
+                tree.setdefault("notes", {}).setdefault(owner, {})[key] = note.strip()
+            if default and " = " in value:
+                value, raw = value.split(" = ", 1)
+                tree.setdefault("defaults", {}).setdefault(owner, {})[key] = json.loads(raw)
+            value = value.strip()
         # Standalone generic types have a structural representation as well as
         # their readable spelling. Ordinary descriptions remain unrestricted.
         if re.fullmatch(rf"{IDENT}(?:\.{IDENT})*\[.*\]", value):
@@ -212,20 +237,44 @@ def parse(source):
             pos += 1
         return result
 
+    def declare(name):
+        if any(name in tree.get(g, {}) for g in ("types", "structs", "functions", "variables", "constants")):
+            raise error(f"Duplicate declaration {name}")
+
     while peek():
-        head = re.fullmatch(rf"(Type|Struct|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", peek())
+        val = re.fullmatch(rf"(Variable|Constant) ({IDENT}): (.+)", peek())
+        if val:
+            kind, name, raw = val.groups()
+            declare(name)
+            typ, sep, init = raw.partition(" = ")
+            item = {"type": annotation(typ)}
+            if sep:
+                item["value"] = json.loads(init)
+            elif kind == "Constant":
+                raise error(f"Missing constant value for {name}")
+            tree.setdefault(kind.lower() + "s", {})[name] = item
+            pos += 1
+            continue
+        head = re.fullmatch(rf"(Class|Type|Struct|Function|Pure Function) ({IDENT})(?:\[([^]]+)\])?:", peek())
         if not head:
-            raise error("Expected a Type, Struct, Function or Pure Function declaration")
+            raise error("Expected a public declaration")
         kind, name, params = head.groups()
         params = [p.strip() for p in params.split(",")] if params else []
         if len(set(params)) != len(params) or any(not re.fullmatch(IDENT, p) for p in params):
             raise error("Expected distinct type parameters")
-        if any(name in tree.get(group, {}) for group in ("types", "structs", "functions")):
-            raise error(f"Duplicate declaration {name}")
+        declare(name)
         pos += 1
-        if kind == "Type":
+        if kind in ("Type", "Class"):
+            public_fields = {}
+            if peek() == "  Fields:":
+                pos += 1
+                public_fields = fields(4, owner=name)
             item = {"parameters": params, "behavior": behavior(name), "methods": methods(),
                     "examples": examples(name)}
+            if public_fields:
+                item["fields"] = public_fields
+            if kind == "Class":
+                item["kind"] = "class"
             for case in item["examples"]:
                 ref = parse_type(case["given"].get("type", name))
                 if ref["name"] != name or len(ref["arguments"]) != len(params):
@@ -233,15 +282,23 @@ def parse(source):
             tree.setdefault("types", {})[name] = item
             continue
         if kind == "Struct":
-            tree["structs"][name] = {k: annotation(v) for k, v in fields(2).items()}
+            tree["structs"][name] = fields(2, owner=name)
+            while (peek() or "").startswith("  Property "):
+                prop, _, kind_text = peek()[11:].partition(": ")
+                properties = tree.setdefault("properties", {}).setdefault(name, {})
+                if (not re.fullmatch(IDENT, prop) or not kind_text or prop in properties
+                        or prop in tree["structs"][name]):
+                    raise error(f"Invalid or duplicate property in {name}")
+                properties[prop] = annotation(kind_text, name, prop)
+                pos += 1
             if params:
                 tree.setdefault("struct_parameters", {})[name] = params
             continue
         take("  Inputs:")
-        inputs = {k: annotation(v) for k, v in fields(4).items()}
+        inputs = fields(4, owner=name)
         if not peek() or not peek().startswith("  Returns: "):
             raise error(f"Missing Returns in {name}")
-        returns = annotation(peek().split(": ", 1)[1].strip())
+        returns = annotation(peek().split(": ", 1)[1].strip(), name, "returns")
         pos += 1
         fn = {"inputs": inputs, "returns": returns, "behavior": behavior(name), "examples": examples(name)}
         if kind == "Pure Function":
@@ -270,14 +327,25 @@ class _Draws:
         return self.draws.popleft()
 
 
-def _arguments(module, structs, inputs, given):
+def _arguments(module, structs, inputs, given, defaults=None):
     scripted = []
 
     def make(kind, value):
-        if kind in structs:
-            record = {field: make(structs[kind][field], v) for field, v in value.items()}
-            return getattr(module, kind)(**record)
-        if kind == "random generator":
+        base, _, inner = kind.partition("[")
+        if base in structs:
+            record = {field: make(structs[base][field], v) for field, v in value.items()}
+            return getattr(module, base)(**record)
+        if inner:
+            types = list(split_types(inner[:-1]))
+            if base in ("List", "Tuple", "Pair"):
+                items = [make(types[i if base == "Pair" else 0], v) for i, v in enumerate(value)]
+                return items if base == "List" else tuple(items)
+            if base == "Optional":
+                return None if value is None else make(types[0], value)
+            if base == "Map":
+                return {(json.loads(k) if types[0] in ("integer", "boolean", "real") else k):
+                        make(types[1], item) for k, item in value.items()}
+        if kind in ("random generator", "Random"):
             if "seed" in value:
                 return Random(value["seed"])
             rng = _Draws(value)
@@ -291,8 +359,9 @@ def _arguments(module, structs, inputs, given):
 
     if len(inputs) == 1:
         key, kind = next(iter(inputs.items()))
-        if kind in structs and key not in given:
+        if kind.partition("[")[0] in structs and key not in given and (given or key not in (defaults or {})):
             given = {key: given}
+    given = {**(defaults or {}), **given}
     if given.keys() != inputs.keys():
         raise ValueError(f"expected inputs {list(inputs)}, got {list(given)}")
     return [make(t, given[k]) for k, t in inputs.items()], scripted
@@ -329,7 +398,9 @@ def _run_examples(tree, candidate):
     sys.dont_write_bytecode = True
     if tree.get("uses"):
         sys.path.insert(0, str(candidate.resolve().parent))
-    spec = importlib.util.spec_from_file_location("_promptc_candidate", candidate)
+    extension = candidate.suffix in (".so", ".pyd")
+    module_name = candidate.name.split(".")[0] if extension else "_promptc_candidate"
+    spec = importlib.util.spec_from_file_location(module_name, candidate)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -337,7 +408,8 @@ def _run_examples(tree, candidate):
     for name, fn in tree["functions"].items():
         for i, case in enumerate(fn["examples"], 1):
             try:
-                args, scripts = _arguments(module, tree["structs"], fn["inputs"], case["given"])
+                args, scripts = _arguments(module, tree["structs"], fn["inputs"], case["given"],
+                                           tree.get("defaults", {}).get(name))
                 result = _call_example(getattr(module, name), args, fn.get("pure"))
                 for path, expected in case["expect"].items():
                     actual = _select(result, path)
@@ -414,11 +486,11 @@ def _mutable_literals(body):
             yield from (target.id for target in targets if isinstance(target, ast.Name))
 
 
-def _check_purity(module, symbols, declarations, pure, filename):
+def _check_purity(module, symbols, declarations, pure, filename, variables):
     """Diagnose obvious effects in marked Python functions and their direct local calls."""
     scopes = {scope.get_name(): scope for scope in symbols.get_children()}
     imports = dict(_imports(module.body))
-    mutable = set(_mutable_literals(module.body))
+    mutable = set(_mutable_literals(module.body)) | variables
     pending = [((name,), frozenset(fn["inputs"])) for name, fn in pure.items()]
     seen = set()
     while pending:
@@ -493,7 +565,7 @@ def _check_purity(module, symbols, declarations, pure, filename):
                         external.discard(target.id)
 
 
-def check(code, tree, filename="<generated>"):
+def check(code, tree, filename="<generated>", dependencies=None):
     module = ast.parse(code)
     compile(module, filename, "exec")
     declarations = {item.name: item for item in module.body if isinstance(item, (ast.ClassDef, ast.FunctionDef))}
@@ -508,9 +580,12 @@ def check(code, tree, filename="<generated>"):
         if not isinstance(func, ast.FunctionDef) or [a.arg for a in func.args.args] != list(fn["inputs"]):
             raise ValueError(f"Wrong function signature {name}")
     pure = {name: fn for name, fn in tree["functions"].items() if fn.get("pure")}
+    variables = set(tree.get("variables", {}))
+    for dep, spec in (dependencies or {}).items():
+        variables.update(dep + "." + key for key in spec.get("variables", {}))
     symbols = symtable.symtable(code, filename, "exec")
     if pure:
-        _check_purity(module, symbols, declarations, pure, filename)
+        _check_purity(module, symbols, declarations, pure, filename, variables)
     for name, decl in tree.get("types", {}).items():
         cls = declarations.get(name)
         if not isinstance(cls, ast.ClassDef):
@@ -525,28 +600,30 @@ def check(code, tree, filename="<generated>"):
             if signature.get("pure"):
                 readers[method] = {"inputs": args}
         if readers:
-            _check_purity(module, symbols.lookup(name).get_namespace(), methods, readers, filename)
+            _check_purity(module, symbols.lookup(name).get_namespace(), methods, readers, filename, variables)
 
 
 @dataclass(frozen=True)
 class _Dependency:
     tree: dict
-    output: str
+    output: Path
     code: bytes
     lock_sha256: str
+    target: str
 
 
-def generate(args, tree, modules, rules, extras):
+def generate(args, tree, modules, rules, extras, target, options):
     if args.fixture:
         data = args.fixture.read_bytes()
         return data, {"provider": "offline fixture", "model": None, "sha256": digest(data)}
-    target = tree["language"]
     instruction = INSTRUCTION
-    if target != "Python":
+    if target not in SLUG:
+        instruction = f"Implement one module in {target}. Preserve the declared API. Return raw source only."
+    elif target != "Python":
         kind = "library" if tree.get("module") == "library" else "executable"
         if target == "C++" and kind == "library":
             kind = "header-only library"
-        standard = "Rust 2021" if target == "Rust" else "C++17"
+        standard = "Rust " + options["edition"] if target == "Rust" else options["standard"]
         instruction = (f"Implement one {standard} {kind} using the standard library. "
                        "Return raw source. Preserve the API. Use native generics and optional values. "
                        "Use mod for sibling Rust modules and include sibling .hpp headers for C++.")
@@ -555,9 +632,16 @@ def generate(args, tree, modules, rules, extras):
                 instruction += (f"\nMatch the interface used by this test client ({path.name}). "
                                 "Do not include the client in the response.\n" + path.read_text(encoding="utf-8"))
     instruction += "\n" + PURITY_INSTRUCTION
+    instruction += "\nOnly prompt declarations are public. Access only the declared API of direct dependencies."
+    instruction += " Keep implementation helpers private. Honor the typed fields, defaults and read-only properties."
+    instruction += "\nCompilation settings: " + json.dumps(options, ensure_ascii=False)
+    if tree.get("exports"):
+        instruction += "\nRe-export only the listed imported types. Their implementation files are in _stl/."
     if tree.get("types"):
         instruction += "\nProvide generic types with empty constructors (new in Rust) and the listed methods."
-        instruction += " Pure methods also preserve the receiver. Use namespace promptc for C++ collections."
+        instruction += " Pure methods also preserve the receiver."
+        if target == "C++":
+            instruction += " Use namespace promptc for C++ collections."
     if modules:
         instruction += "\nImport the local modules in uses by name. Their specifications follow.\n"
         instruction += json.dumps({name: mod.tree for name, mod in modules.items()}, ensure_ascii=False)
@@ -577,21 +661,7 @@ def example_count(tree):
                for item in tree.get(group, {}).values())
 
 
-def target_tree(source, target):
-    tree = parse(source.decode("utf-8"))
-    if target not in tree.get("targets", [tree["language"]]):
-        raise ValueError(f"Target {target} is not declared in Language")
-    tree["language"] = target
-    return tree
-
-
-def output_path(src, tree):
-    suffix = {"Python": ".py", "Rust": ".rs",
-              "C++": ".hpp" if tree.get("module") == "library" else ".cpp"}
-    return src.with_suffix(suffix[tree["language"]])
-
-
-def support_files(src, target):
+def support_files(src, target, tree):
     """Return the test adapter, its auxiliary sources and the runtime assets."""
     ext = {"Python": ".py", "Rust": ".rs", "C++": ".cpp"}[target]
     suite = src.with_name(src.stem + "_test" + ext)
@@ -600,6 +670,8 @@ def support_files(src, target):
     if target == "Python":
         return rules, [suite] if suite.is_file() else [], []
     adapter = src.with_suffix(".native.py")
+    if tree.get("types") and not adapter.exists():
+        adapter = src.with_name("collections.native.py")
     assets = [p for p in (src.with_suffix(".template.html"), src.with_name(src.stem + "_ui.py"))
               if p.is_file()]
     # Native adapters may share a reference model with the Python suite.
@@ -607,16 +679,16 @@ def support_files(src, target):
     return adapter if adapter.exists() else None, extras, assets
 
 
-def compile_native(source, dest, *, tests=False):
+def compile_native(source, dest, standard, *, tests=False):
     """Compile an executable, test harness, Rust library or C++ header."""
     binary = dest / (source.stem + (".exe" if os.name == "nt" else ""))
     if source.suffix == ".rs":
-        cmd = [os.getenv("RUSTC", "rustc"), "--edition=2021", "--crate-name", "prompt_" + source.stem]
+        cmd = [os.getenv("RUSTC", "rustc"), standard, "--crate-name", "prompt_" + source.stem]
         if tests and "#[test]" in source.read_text(encoding="utf-8"):
             cmd.append("--test")
         cmd.extend([str(source), "-o", str(binary)])
     else:
-        cmd = [os.getenv("CXX", "g++"), "-std=c++17"]
+        cmd = [os.getenv("CXX", "g++"), standard]
         if source.suffix == ".hpp":
             # Include the header from a real translation unit.
             wrapper = dest / "_header.cpp"
@@ -629,28 +701,37 @@ def compile_native(source, dest, *, tests=False):
     return binary
 
 
-def compile_module(tree, source):
+def compile_module(tree, source, standard):
     if tree.get("module") == "library" and source.suffix == ".rs":
         dest = source.with_name(f"lib{source.stem}.rlib")
-        subprocess.run([os.getenv("RUSTC", "rustc"), "--edition=2021", "--crate-type=lib",
+        subprocess.run([os.getenv("RUSTC", "rustc"), standard, "--crate-type=lib",
                         str(source), "-o", str(dest)], check=True, timeout=120)
         return dest
-    return compile_native(source, source.parent)
+    return compile_native(source, source.parent, standard)
 
 
 def stage(folder, output, code, modules, assets):
     candidate = folder / output.name
     candidate.write_bytes(code)
     for mod in modules.values():
-        (folder / mod.output).write_bytes(mod.code)
+        path = folder / mod.output
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(mod.code)
     for item in assets:
         shutil.copyfile(item, folder / item.name)
     return candidate
 
 
-def run_tests(tree, candidate, rules, extras):
+def standard_flag(target, options):
+    if target == "Rust":
+        return "--edition=" + options["edition"]
+    if target == "C++":
+        return "-std=" + options["standard"]
+    return ""
+
+
+def run_tests(tree, candidate, rules, extras, target, standard):
     data = json.dumps(tree).encode("utf-8")
-    target = tree["language"]
     python = [sys.executable, "-I", "-B"]
     if target == "Python":
         if example_count(tree):
@@ -662,14 +743,15 @@ def run_tests(tree, candidate, rules, extras):
             print("No executable examples or external tests. Checked interface only.")
         return
 
-    binary = compile_module(tree, candidate)
+    binary = compile_module(tree, candidate, standard)
     suite = next((p for p in extras if p.suffix in (".rs", ".cpp")), None)
     if suite:
         staged_suite = candidate.parent / suite.name
         shutil.copyfile(suite, staged_suite)
-        binary = compile_native(staged_suite, candidate.parent, tests=True)
+        binary = compile_native(staged_suite, candidate.parent, standard, tests=True)
     if rules:
-        subprocess.run([*python, str(rules), str(binary), target], input=data, check=True, timeout=120)
+        subprocess.run([*python, str(rules), str(binary), target], input=data, check=True, timeout=120,
+                       env={**os.environ, "PROMPTC_STANDARD": standard})
     elif example_count(tree):
         raise ValueError("Native examples require a <name>.native.py adapter")
     elif suite:
@@ -700,17 +782,27 @@ def run():
         return
 
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=["ast", "type", "build", "verify", "test", "regenerate", "accept-authored"])
+    cli.add_argument("action", choices=["ast", "check", "type", "build", "verify", "test", "regenerate", "accept-authored"])
     cli.add_argument("source", nargs="?", help="prompt path, or a type expression for type")
     cli.add_argument("--function", help="print a single function with ast")
-    cli.add_argument("--target", type=str.lower, choices=[*TARGETS, "all"], help="default: first declared target")
+    selection = cli.add_mutually_exclusive_group()
+    selection.add_argument("--target", type=str.lower, help="python, rust, cpp or all. Defaults to the project setting")
+    selection.add_argument("--profile", help="named mixed-language profile from promptc.toml")
     providers = cli.add_mutually_exclusive_group()
     providers.add_argument("--fixture", type=Path, help="replay a saved target-language response")
     providers.add_argument("--model", help="installed model name for local Ollama")
     args = cli.parse_args()
+    if args.profile and args.action not in ("verify", "build", "test", "accept-authored"):
+        cli.error("Use --profile with verify, build, test or accept-authored. Regenerate each source by target.")
     if args.function and args.action != "ast":
         cli.error("--function is available for ast")
-    if (args.model or args.fixture) and args.action != "regenerate":
+    experimental = args.target and args.target not in (*TARGETS, "all")
+    if experimental:
+        if args.action not in ("build", "regenerate") or not (args.model or args.fixture):
+            cli.error("Unregistered targets require build or regenerate with --model or --fixture for a draft")
+        if not re.fullmatch("[a-z][a-z0-9_-]*", args.target):
+            cli.error("Invalid target name")
+    if not experimental and (args.model or args.fixture) and args.action != "regenerate":
         cli.error("--model and --fixture are available for regenerate")
     if args.action == "type":
         if not args.source:
@@ -727,11 +819,13 @@ def run():
         src = prompts[0]
     if src.suffix != ".prompt":
         cli.error("Expected a .prompt file")
-    source = src.read_bytes()
-    tree = parse(source.decode("utf-8"))
+    src = src.resolve()
+    project = Project.find(src)
     if args.action == "ast":
-        if args.target in TARGETS:
-            tree = target_tree(source, TARGETS[args.target])
+        text = src.read_text(encoding="utf-8")
+        tree = parse(text)
+        if args.target:
+            project.selection(args.target, legacy_targets(text))
         if args.function:
             if args.function not in tree["functions"]:
                 cli.error(f"Unknown function {args.function}")
@@ -742,32 +836,94 @@ def run():
         cli.error("Choose --model or --fixture")
     if args.target == "all" and args.fixture:
         cli.error("Replay a fixture for a single target")
-    targets = (tree.get("targets", [tree["language"]]) if args.target == "all"
-               else [TARGETS.get(args.target, tree["language"])])
+    root = load_module(src)
+    if experimental:
+        settings = (project.config or {}).get("targets", {}).get(args.target, {})
+        draft, _ = generate(args, root.tree, root.deps, None, [], args.target, settings)
+        path = project.root / "build" / "drafts" / args.target / f"{src.stem}.{args.target}"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(draft)
+        print("Unverified source draft only. No compiler, tests or lock for this backend.", path)
+        return
+    if args.action == "check":
+        print("Checked", src.name, "public names:", ", ".join(sorted(public_names(root.tree))))
+        return
+    bindings = project.profile(args.profile, root.tree)
+    targets = ["Python"] if bindings else project.selection(args.target, root.legacy)
     for target in targets:
-        build(src, args, target, {})
+        build(root, args.action, target, {}, args, bindings)
 
 
-def build(src, args, target, modules, parents=()):
-    """Verify the selected target's dependencies once, from the leaves up."""
-    action = "verify" if parents else args.action
+@dataclass
+class Module:
+    path: Path
+    source: bytes
+    tree: dict
+    api: dict
+    deps: dict
+    project: Project
+    legacy: list
+
+
+def load_module(src, cache=None, parents=()):
+    """Resolve the public contracts independently of any runtime or snapshot."""
+    if cache is None:
+        cache = {}
+    if src.stem in parents:
+        raise ValueError("Module cycle: " + " -> ".join((*parents, src.stem)))
+    if src.stem in cache:
+        if cache[src.stem].path != src:
+            raise ValueError(f"Ambiguous module {src.stem}")
+        return cache[src.stem]
+    project = Project.find(src)
     source = src.read_bytes()
-    tree = target_tree(source, target)
-    chain = parents + (src.stem,)
-    for name in tree.get("uses", []):
-        if name in chain:
-            raise ValueError("Module cycle: " + " -> ".join(chain + (name,)))
-        if name not in modules:
-            dep = src.with_name(f"{name}.prompt")
-            if name == "stl" and not dep.is_file():
-                dep = Path(__file__).resolve().parent / "stl" / "stl.prompt"
-            modules[name] = build(dep, args, target, modules, chain)
+    text = source.decode("utf-8")
+    tree, legacy = parse(text), legacy_targets(text)
+    deps = {name: load_module(project.dependency(src, name), cache, (*parents, src.stem))
+            for name in tree.get("uses", [])}
+    imports = {name: mod.api for name, mod in deps.items()}
+    if not legacy:
+        for name in public_names(tree):
+            if name.startswith("_"):
+                raise ValueError(f"Public declarations cannot start with an underscore: {name}")
+        validate(tree, imports, parse_type)
+    mod = Module(src, source, tree, interface(tree, imports), deps, project, legacy)
+    cache[src.stem] = mod
+    return mod
 
-    output = output_path(src, tree)
-    lock = src.with_suffix(".lock.json" if target == "Python" else output.suffix + ".lock.json")
-    rules, extras, assets = support_files(src, target)
+
+def compiler_hash(target, mixed):
+    parts = ["promptc.py", "promptc_project.py", "promptc_types.py", "promptc_api.py"]
+    if target != "Python":
+        parts.append("promptc_native_api.py")
+    if mixed:
+        parts.append("promptc_bindings.py")
+    return digest(b"\0".join(Path(__file__).with_name(name).read_bytes() for name in parts))
+
+
+def build(mod, action, target, modules, args=None, bindings=None):
+    """Verify each selected dependency before testing or publishing a candidate."""
+    src, tree, project = mod.path, mod.tree, mod.project
+    profile = args.profile if args else None
+    bindings = bindings or {}
+    if mod.legacy and project.config is None:
+        project.selection(target, mod.legacy)
+    options = project.options(target, tree)
+    standard = standard_flag(target, options)
+    if target == "Python" and action != "verify":
+        check_python(options)
+    direct = {}
+    for name, dep in mod.deps.items():
+        dep_target = "C++" if name in bindings else target
+        if name in modules and modules[name].target != dep_target:
+            raise ValueError(f"Conflicting language choices for {name}")
+        if name not in modules:
+            modules[name] = build(dep, "verify", dep_target, modules)
+        direct[name] = modules[name]
+    output, lock, relative = project.paths(src, tree, target, profile)
+    rules, extras, assets = support_files(src, target, tree)
     if action == "regenerate":
-        code, provider = generate(args, tree, modules, rules, extras)
+        code, provider = generate(args, tree, direct, rules, extras, target, options)
     else:
         code = output.read_bytes()
         if action in ("test", "accept-authored"):
@@ -778,37 +934,85 @@ def build(src, args, target, modules, parents=()):
             provider = saved["generation"]
 
     record = {
-        "format": 2, "target": target, "source": src.name, "output": output.name,
-        "source_sha256": digest(source), "output_sha256": digest(code),
-        "compiler_sha256": digest(Path(__file__).read_bytes()),
+        "format": 3, "target": target, "source": src.name, "output": output.name,
+        "source_sha256": digest(mod.source), "output_sha256": digest(code),
+        "compiler_sha256": compiler_hash(target, bool(bindings)), "settings": options,
         "contract_tests_sha256": digest(rules.read_bytes()) if rules else None,
         "example_count": example_count(tree), "generation": provider,
     }
     if extras or assets:
         record["support_sha256"] = {p.name: digest(p.read_bytes()) for p in extras + assets}
-    if tree.get("uses"):
-        record["dependency_locks_sha256"] = {name: modules[name].lock_sha256 for name in tree["uses"]}
+    if direct:
+        record["dependency_locks_sha256"] = {name: d.lock_sha256 for name, d in direct.items()}
+    glue = {}
+    if bindings:
+        import promptc_bindings as bridge
+        record["profile"] = profile
+        record["bindings"] = {}
+        for name, settings in bindings.items():
+            wrapper = lock.parent / f"{name}.bind.cpp"
+            data = bridge.render(name, direct[name].tree)
+            if action in ("verify", "build") and wrapper.read_bytes() != data:
+                raise ValueError(f"Stale binding for {name}")
+            glue[name] = (wrapper, data)
+            version = saved["bindings"][name]["version"] if action == "verify" else bridge.version()
+            record["bindings"][name] = {**settings, "version": version, "wrapper_sha256": digest(data)}
     if action in ("build", "verify") and record != saved:
         raise ValueError(f"Stale snapshot for {src.name} ({target})")
+
+    imports = {name: d.tree for name, d in direct.items()}
     if target == "Python":
-        check(code, tree, output.name)
-    if parents:
-        return _Dependency(tree, output.name, code, digest(lock_bytes))
-    if action in ("build", "verify"):
-        print("Verified", output)
+        check(code, tree, output.name, imports)
+        if not mod.legacy:
+            check_python_api(ast.parse(code), tree, imports, output.name)
+    elif not mod.legacy:
+        from promptc_native_api import check_native
+        check_native(code, tree, imports, target, output.name)
+    if args is None:
+        if target == "Python" and not mod.legacy:
+            code = python_public_module(code, tree)
+        return _Dependency(mod.api, relative, code, digest(lock_bytes), target)
+    if action in ("verify", "build"):
+        print("Verified", lock)
+        if action == "verify":
+            return
+
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=lock.parent) as tmp:
+        folder = Path(tmp).resolve()
         if action == "build":
-            folder = {"Python": "python", "Rust": "rust", "C++": "cpp"}[target]
-            dest = src.parent.resolve() / "build" / folder
-            dest.mkdir(parents=True, exist_ok=True)
-            candidate = stage(dest, output, code, modules, assets)
-            print("Built", candidate if target == "Python" else compile_module(tree, candidate))
-        return
-    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
-        candidate = stage(Path(folder).resolve(), output, code, modules, assets)
-        run_tests(tree, candidate, rules, extras)
+            folder = project.root / "build" / (profile or SLUG[target]) / relative.parent
+            folder.mkdir(parents=True, exist_ok=True)
+        staged_code = code
+        if action == "build" and target == "Python" and not mod.legacy and tree.get("module") == "library":
+            staged_code = python_public_module(code, tree)
+        candidate = stage(folder, output, staged_code, modules, assets)
+        for name, (wrapper, data) in glue.items():
+            staged = folder / wrapper.name
+            staged.write_bytes(data)
+            opts = mod.deps[name].project.options("C++", direct[name].tree)
+            extension = bridge.compile_extension(staged, name, opts["standard"])
+            if action != "build":
+                run_tests(direct[name].tree, extension, None, [], "Python", "")
+        if action == "build":
+            print("Built", candidate if target == "Python" else compile_module(tree, candidate, standard))
+            return
+        run_tests(tree, candidate, rules, extras, target, standard)
         if candidate.read_bytes() != code:
             raise ValueError("The staged source changed during testing")
-        if action != "test":
+        if action == "test":
+            return
+        if bindings:
+            # One host implementation serves both profiles. Commit only the adapters and profile lock.
+            for wrapper, data in glue.values():
+                staged = folder / wrapper.name
+                staged.write_bytes(data)
+                staged.replace(wrapper)
+            next_lock = folder / lock.name
+            next_lock.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+            next_lock.replace(lock)
+            print("Accepted", lock)
+        else:
             accept(candidate, output, lock, record)
 
 

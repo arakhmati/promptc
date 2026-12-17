@@ -1,0 +1,55 @@
+Module: library
+
+Pure Function dot:
+  Inputs:
+    left: List[integer]
+    right: List[integer]
+  Returns: integer
+  Behavior:
+    For two vectors of equal length, multiply the numbers at each position
+    and add up those products. Two empty vectors have a dot product of zero.
+  Examples:
+    Given:
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: 32
+
+    Given:
+      left: [-3, 2]
+      right: [4, 1]
+    Expect:
+      result: -10
+
+    Given:
+      left: []
+      right: []
+    Expect:
+      result: 0
+
+Pure Function add:
+  Inputs:
+    left: List[integer]
+    right: List[integer]
+  Returns: List[integer]
+  Behavior:
+    Add two vectors of equal length one position at a time.
+    Return a new vector and leave both inputs unchanged.
+  Examples:
+    Given:
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: [5, 7, 9]
+
+    Given:
+      left: [-3, 2]
+      right: [3, -7]
+    Expect:
+      result: [0, -5]
+
+    Given:
+      left: []
+      right: []
+    Expect:
+      result: []

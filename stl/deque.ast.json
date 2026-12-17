@@ -1,0 +1,160 @@
+{
+  "structs": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    }
+  },
+  "types": {
+    "Deque": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Push, pop or peek at either end in constant time on average.\nPopping removes the indicated element. Both peeks and pops return nothing\non an empty deque. Return items from front to back.",
+      "methods": {
+        "push_front": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "push_back": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop_front": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "pop_back": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "front": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "back": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "Deque[text]",
+            "calls": [
+              [
+                "push_back",
+                "B"
+              ],
+              [
+                "push_front",
+                "A"
+              ],
+              [
+                "push_back",
+                "C"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop_back"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "front"
+              ],
+              [
+                "back"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              null,
+              [
+                "A",
+                "B",
+                "C"
+              ],
+              "C",
+              "A",
+              "B",
+              "B"
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "Deque[integer]",
+            "calls": [
+              [
+                "push_front",
+                9
+              ],
+              [
+                "pop_back"
+              ],
+              [
+                "size"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "back"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              9,
+              0,
+              null,
+              null
+            ]
+          }
+        }
+      ],
+      "kind": "class"
+    }
+  }
+}

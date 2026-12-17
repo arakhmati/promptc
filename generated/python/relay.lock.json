@@ -1,0 +1,22 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "relay.prompt",
+  "output": "relay.py",
+  "source_sha256": "f30594af5e7783937fd16cd57d41b7a46f26207b94ebca669bf886b20894a2b5",
+  "output_sha256": "f45088669e240fc1e1bf981c1b41948d8d0967534fa01094c07a5f543faf0b3d",
+  "compiler_sha256": "4f90b392868e68649d0ececa7113043a84eaa66e33f6ad2e92c7d6f2169afe95",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n"
+  },
+  "contract_tests_sha256": "6d22e909ebd4f5e558483efb5b8e45b0f53a56be9bf0730dee066438840af837",
+  "example_count": 12,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "dependency_locks_sha256": {
+    "ecs": "cee3e622aa2b6307828d5cfcaa4cb66d7088204079c5c045828a306cef56e50f"
+  }
+}

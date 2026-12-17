@@ -1,0 +1,19 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "queue.prompt",
+  "output": "queue.py",
+  "source_sha256": "f6b9a4d8a9dab95ffcc7bcd82f0bd1a73ec80268fe083df843cc28b68ae4dcdf",
+  "output_sha256": "196da8da46213c4eeb8a2f7521de45bdae67f8636c74eaa6a231d1131aa6cba2",
+  "compiler_sha256": "4f90b392868e68649d0ececa7113043a84eaa66e33f6ad2e92c7d6f2169afe95",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 2,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  }
+}

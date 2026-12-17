@@ -1,0 +1,26 @@
+Module: library
+
+Class Queue[Element]:
+  Behavior:
+    Start empty. Enqueue at the back. Dequeue from the front, oldest first.
+    Both operations take constant time on average. Front peeks without removing.
+    An empty queue has no front and dequeuing it returns nothing.
+    Return items in the order they would leave.
+  Methods:
+    enqueue(value: Element) -> none
+    dequeue() -> Optional[Element]
+    Pure front() -> Optional[Element]
+    Pure size() -> integer
+    Pure items() -> List[Element]
+  Examples:
+    Given:
+      type: "Queue[text]"
+      calls: [["enqueue","Ada"], ["enqueue","Max"], ["dequeue"], ["front"], ["size"]]
+    Expect:
+      results: [null, null, "Ada", "Max", 1]
+
+    Given:
+      type: "Queue[integer]"
+      calls: [["front"], ["dequeue"], ["enqueue",2], ["enqueue",5], ["items"], ["dequeue"], ["items"]]
+    Expect:
+      results: [null, null, null, null, [2,5], 2, [5]]

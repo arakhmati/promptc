@@ -1,0 +1,34 @@
+[project]
+name = "promptc-examples"
+version = "0.2.0"
+
+[build]
+targets = ["python", "rust", "cpp"]
+default = "python"
+
+[targets.python]
+version = "3.12"
+guidance = """
+Use dataclasses, type annotations and the standard library.
+Use keyword arguments for ECS callbacks and support unpacking added entities.
+"""
+capabilities = ["graphics", "keyboard", "files", "browser"]
+graphics = "Tkinter"
+
+[targets.rust]
+edition = "2024"
+guidance = "Prefer safe Rust, borrowing inputs and owning results."
+capabilities = ["graphics", "keyboard", "files", "browser"]
+graphics = "Use the staged Tk display with a native game engine."
+
+[targets.cpp]
+standard = "c++23"
+guidance = "Prefer RAII, value semantics and standard library containers. Avoid unnecessary allocations."
+capabilities = ["graphics", "keyboard", "files", "browser"]
+graphics = "Use the staged Tk display with a native game engine."
+
+[profiles.accelerated]
+target = "python"
+
+[profiles.accelerated.bindings]
+vectors = { target = "cpp", via = "pybind11" }

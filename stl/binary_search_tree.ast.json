@@ -1,0 +1,176 @@
+{
+  "structs": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Value]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Value",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Pair[Key, Value]]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Pair",
+          "arguments": [
+            {
+              "name": "Key",
+              "arguments": []
+            },
+            {
+              "name": "Value",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "types": {
+    "BinarySearchTree": {
+      "parameters": [
+        "Key",
+        "Value"
+      ],
+      "behavior": "Start with an empty, unbalanced binary search tree. Keys have a total order.\nKeep smaller keys on the left and larger keys on the right.\nInserting an existing key replaces its value without increasing the size.\nLook up a value with get. Remove returns the old value and preserves the\norder of the remaining tree, including when the root has two children.\nGet and remove return nothing for a missing key. Return key and value pairs\nin ascending key order.",
+      "methods": {
+        "insert": {
+          "inputs": {
+            "key": "Key",
+            "value": "Value"
+          },
+          "returns": "none"
+        },
+        "get": {
+          "inputs": {
+            "key": "Key"
+          },
+          "returns": "Optional[Value]",
+          "pure": true
+        },
+        "remove": {
+          "inputs": {
+            "key": "Key"
+          },
+          "returns": "Optional[Value]"
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Pair[Key, Value]]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "BinarySearchTree[integer, text]",
+            "calls": [
+              [
+                "insert",
+                2,
+                "b"
+              ],
+              [
+                "insert",
+                1,
+                "a"
+              ],
+              [
+                "insert",
+                3,
+                "c"
+              ],
+              [
+                "remove",
+                2
+              ],
+              [
+                "items"
+              ],
+              [
+                "get",
+                2
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              null,
+              "b",
+              [
+                [
+                  1,
+                  "a"
+                ],
+                [
+                  3,
+                  "c"
+                ]
+              ],
+              null
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "BinarySearchTree[text, integer]",
+            "calls": [
+              [
+                "insert",
+                "x",
+                9
+              ],
+              [
+                "insert",
+                "x",
+                0
+              ],
+              [
+                "size"
+              ],
+              [
+                "get",
+                "x"
+              ],
+              [
+                "remove",
+                "x"
+              ],
+              [
+                "remove",
+                "x"
+              ],
+              [
+                "items"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              1,
+              0,
+              0,
+              null,
+              []
+            ]
+          }
+        }
+      ],
+      "kind": "class"
+    }
+  }
+}

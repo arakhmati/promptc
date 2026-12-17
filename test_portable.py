@@ -37,7 +37,7 @@ Pure Function get[Element]:
 """
 
 
-class PortableDriverTests(unittest.TestCase):
+class TemporaryDriver(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -53,11 +53,13 @@ class PortableDriverTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, ok, (action, result.stdout, result.stderr))
         return result.stdout if ok else result.stderr
 
+
+class PortableDriverTests(TemporaryDriver):
     def test_generics_and_method_scope(self):
         self.src.write_text(LANGUAGES + TYPES)
         ast = json.loads(self.cli("ast", self.src))
-        self.assertEqual(ast["language"], "Python")
-        self.assertEqual(ast["targets"], ["Python", "Rust", "C++"])
+        self.assertNotIn("language", ast)
+        self.assertNotIn("targets", ast)
         self.assertEqual(ast["module"], "library")
         self.assertEqual(ast["struct_parameters"]["Request"], ["Element"])
         self.assertEqual(ast["structs"]["Request"]["note"], "a short explanation for the reader")
@@ -74,9 +76,11 @@ class PortableDriverTests(unittest.TestCase):
         self.assertEqual(ref["arguments"], [{"name": "Pair", "arguments": [
             {"name": "text", "arguments": []}, {"name": "Element", "arguments": []},
         ]}])
-        for flag, name in (("rust", "Rust"), ("cpp", "C++"), ("C++", "C++")):
+        for flag in ("rust", "cpp", "C++"):
             selected = json.loads(self.cli("ast", self.src, "--target", flag))
-            self.assertEqual(selected, dict(ast, language=name))
+            self.assertEqual(selected, ast)
+        self.src.write_text(TYPES)
+        self.assertEqual(json.loads(self.cli("ast", self.src)), ast)
 
     def test_pure_method_examples_protect_the_receiver_and_console(self):
         self.src.write_text("""Language: Python
@@ -186,10 +190,50 @@ Function main:
 
     @unittest.skipUnless(CPP and RUST, "needs both Rust and C++17 compilers")
     def test_stl_clients_pin_the_requested_language(self):
-        # Isolate the distribution from any existing locks or other working tree files.
-        self.driver = Path(shutil.copy(self.driver, self.project))
+        # Exercise the bundled fallback without depending on the current distribution's locks.
+        for module in ROOT.glob("*.py"):
+            shutil.copy(module, self.project)
+        self.driver = self.project / "promptc.py"
         library = self.project / "stl"
-        shutil.copytree(ROOT / "stl", library, ignore=shutil.ignore_patterns("*.json", "build", "__pycache__"))
+        library.mkdir()
+        (library / "stl.prompt").write_text(LANGUAGES + """Module: library
+Type Queue[Element]:
+  Behavior:
+    Remove items in arrival order.
+  Methods:
+    enqueue(value: Element) -> none
+    dequeue() -> Optional[Element]
+""")
+        (library / "stl.py").write_text("""from collections import deque
+class Queue(deque):
+    def enqueue(self, value):
+        self.append(value)
+    def dequeue(self):
+        return self.popleft() if self else None
+""")
+        (library / "stl.rs").write_text("""use std::collections::VecDeque;
+pub struct Queue<T>(VecDeque<T>);
+impl<T> Queue<T> {
+    pub fn new() -> Self { Self(VecDeque::new()) }
+    pub fn enqueue(&mut self, value: T) { self.0.push_back(value); }
+    pub fn dequeue(&mut self) -> Option<T> { self.0.pop_front() }
+}
+""")
+        (library / "stl.hpp").write_text("""#include <optional>
+#include <queue>
+namespace promptc {
+template<class T> struct Queue {
+    std::queue<T> data;
+    void enqueue(T value) { data.push(value); }
+    std::optional<T> dequeue() {
+        if (data.empty()) return std::nullopt;
+        auto value = data.front();
+        data.pop();
+        return value;
+    }
+};
+}
+""")
         self.cli("accept-authored", library / "stl.prompt", "--target", "all")
         self.src.write_text(LANGUAGES + "Uses: stl\n")
         self.src.with_suffix(".py").write_text("""import stl

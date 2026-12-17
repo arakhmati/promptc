@@ -6,3 +6,4 @@
 *.cpp text eol=lf
 *.hpp text eol=lf
 *.html text eol=lf
+*.toml text eol=lf

@@ -1,0 +1,22 @@
+{
+  "format": 3,
+  "target": "Rust",
+  "source": "vectors.prompt",
+  "output": "vectors.rs",
+  "source_sha256": "f5103510b28090ac7fdbf026ed0f8e848e4ba5ca4bd65c9e260fbf73f42604c1",
+  "output_sha256": "4efdaa3ac07d180ccc7252673e03ba9706fc26198d1320ea535c65833af529e5",
+  "compiler_sha256": "2c4090eb467e1acf3eef9128c028db31441ae12df3d4ce194a58ecc83e3687dd",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results."
+  },
+  "contract_tests_sha256": "4a77cc1b8f8aaa2c4bf5e5598b0bfb2fdaef03eb0342930ab6ff2ac15c4a4c10",
+  "example_count": 6,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "support_sha256": {
+    "vectors_test.rs": "bb1fb6daef86b1bb124673f0b3028185bc55500596712b14efd8fcc63d4c7966"
+  }
+}

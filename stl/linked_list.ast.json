@@ -1,0 +1,131 @@
+{
+  "structs": {},
+  "functions": {},
+  "module": "library",
+  "type_refs": {
+    "Optional[Element]": {
+      "name": "Optional",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    },
+    "List[Element]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "Element",
+          "arguments": []
+        }
+      ]
+    }
+  },
+  "types": {
+    "LinkedList": {
+      "parameters": [
+        "Element"
+      ],
+      "behavior": "Start empty. Each node links to the next. Work at the front in constant time.\nLook at the first element with front. Take it out with pop_front.\nBoth return nothing when the list is empty. List the items from front to back.",
+      "methods": {
+        "push_front": {
+          "inputs": {
+            "value": "Element"
+          },
+          "returns": "none"
+        },
+        "pop_front": {
+          "inputs": {},
+          "returns": "Optional[Element]"
+        },
+        "front": {
+          "inputs": {},
+          "returns": "Optional[Element]",
+          "pure": true
+        },
+        "size": {
+          "inputs": {},
+          "returns": "integer",
+          "pure": true
+        },
+        "items": {
+          "inputs": {},
+          "returns": "List[Element]",
+          "pure": true
+        }
+      },
+      "examples": [
+        {
+          "given": {
+            "type": "LinkedList[text]",
+            "calls": [
+              [
+                "push_front",
+                "two"
+              ],
+              [
+                "push_front",
+                "one"
+              ],
+              [
+                "front"
+              ],
+              [
+                "items"
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "size"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              "one",
+              [
+                "one",
+                "two"
+              ],
+              "one",
+              1
+            ]
+          }
+        },
+        {
+          "given": {
+            "type": "LinkedList[integer]",
+            "calls": [
+              [
+                "pop_front"
+              ],
+              [
+                "push_front",
+                0
+              ],
+              [
+                "pop_front"
+              ],
+              [
+                "front"
+              ]
+            ]
+          },
+          "expect": {
+            "results": [
+              null,
+              null,
+              0,
+              null
+            ]
+          }
+        }
+      ],
+      "kind": "class"
+    }
+  }
+}

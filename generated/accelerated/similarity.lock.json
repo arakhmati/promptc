@@ -1,0 +1,31 @@
+{
+  "format": 3,
+  "target": "Python",
+  "source": "similarity.prompt",
+  "output": "similarity.py",
+  "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
+  "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
+  "compiler_sha256": "520227455105bc9abee61b4a9410b91e3df711dc58953d14f265010cf918ec08",
+  "settings": {
+    "version": "3.12",
+    "guidance": "Use dataclasses, type annotations and the standard library.\nUse keyword arguments for ECS callbacks and support unpacking added entities.\n"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "Codex-authored snapshot",
+    "model": null
+  },
+  "dependency_locks_sha256": {
+    "vectors": "72731ff64b4899ad11dd1a4ef8c729c6f8a319bfd739b78f93f7d9fea7fc5d86"
+  },
+  "profile": "accelerated",
+  "bindings": {
+    "vectors": {
+      "target": "cpp",
+      "via": "pybind11",
+      "version": "3.1.0",
+      "wrapper_sha256": "4eb39d598471e11a1dc19e4b3aada389a17033c543d82d5672b8557bdbca4b04"
+    }
+  }
+}
