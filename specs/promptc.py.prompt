@@ -1,0 +1,61 @@
+Script: promptc.py
+  Behavior:
+    Provide the promptc command line and a parser that keeps English
+    behavior alongside typed declarations and ordered JSON examples.
+    Parse library headers, imports, requirements, exports, classes,
+    variants, constants, variables and functions. Preserve generic
+    parameters, defaults, notes, properties, methods and purity markers.
+    Reject duplicate declarations and report syntax errors by line.
+
+    Use ast to print JSON for a module, a single function, a binding
+    prompt or a Script, Test, Asset or Header specification. Use type
+    to display target spellings. Use check to validate a specification
+    without running its implementation. Resolve direct imports, reject
+    cycles and validate public types and names. For a selected instance,
+    inspect its bindings and show the caller, callee and mechanism for
+    each language boundary with the bindings command.
+
+    Keep a separate source lock for each module and instance, including
+    private C, assembly and CUDA modules. Pin dependencies, sources,
+    settings, driver code, test inputs and assets by hash. Include both
+    files of a split C++ implementation and track the binding prompt and
+    generated wrapper. Verify dependencies before their callers. Let
+    snapshot record existing sources and render bindings without running
+    a model, compiler or implementation. Let verify detect drift offline.
+
+    Stage the chosen dependencies, native objects, wrappers and runtime
+    assets for builds and tests. Prefix temporary staging folders with
+    tmp-promptc- so concurrent checks can recognize them.
+    Check public interfaces and common
+    violations of Python purity. Replay Python examples in isolation
+    with typed inputs, scripted random draws and partial expectations.
+    Run native examples through their adapters. Let test exercise code
+    without replacing a lock.
+
+    Accept authored implementations or regenerate from a fixture or
+    local model. Give the model the AST, dependency interfaces, settings
+    and applicable tests. For split C++ include the header specification
+    when present. Publish a tested replacement only after it
+    passes, writing the lock last and restoring prior files if a rename
+    fails. Keep experimental language drafts outside accepted snapshots.
+  Examples:
+    Given:
+      arguments: ["bindings","src/signal_report.prompt","--instance","hybrid"]
+    Expect:
+      pybind11: [["signal_report","signal_ops"]]
+      c_abi: [["signal_ops","extrema"],["signal_ops","variation"],["signal_ops","energy"]]
+
+    Given:
+      arguments: ["verify","src/energy.prompt","--instance","hybrid"]
+      snapshot_matches: true
+    Expect:
+      lock: "generated/signal_report/hybrid/energy.lock.json"
+      exit_status: 0
+      invokes_compiler: false
+
+    Given:
+      arguments: ["ast","src/lookup.prompt","--function","lookup"]
+    Expect:
+      function: "lookup"
+      pure: true
+      returns: "Lookup[integer]"

@@ -1,0 +1,40 @@
+Test: test_portable.py
+  Behavior:
+    Provide a temporary project and a helper that invokes the driver in
+    an isolated process, checks its exit status and returns the expected
+    output or error stream. Detect the configured C++ and Rust compilers
+    so native cases can be skipped when their tools are unavailable.
+
+    Check that generic class and function parameters, nested types,
+    free-form notes and method purity survive parsing independently of
+    target selection and the legacy language header. Check Python, Rust
+    and C++ type spellings. Reject duplicate declarations, malformed type
+    arguments and targets outside an explicit language list. Run a Box
+    method trace and detect receiver mutation, console access, incorrect
+    method signatures and wrong return values.
+
+    Check that native examples need an adapter before acceptance. Verify
+    distinct target locks, preserve the last working files when a native
+    replacement fails and detect a stale Rust snapshot independently.
+    Exercise the bundled queue through clients in all three languages.
+    Each client must pin the matching library lock and dequeue its input.
+  Examples:
+    Given:
+      type: "Box[integer]"
+      calls: [["put",7],["get"]]
+    Expect:
+      results: [null,7]
+
+    Given:
+      type: "Optional[List[text]]"
+      target: "rust"
+    Expect:
+      spelling: "Rust Option<Vec<String>>"
+
+    Given:
+      changed_file: "client.rs"
+      action: "verify"
+    Expect:
+      all_targets: "Stale snapshot"
+      cpp: "pass"
+      default_python: "pass"

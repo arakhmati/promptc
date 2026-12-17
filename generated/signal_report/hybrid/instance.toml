@@ -1,0 +1,34 @@
+[instance]
+entry = "signal_report"
+
+[modules]
+signal_report = "python"
+signal_ops    = "cpp"
+extrema       = "c"
+variation     = "assembly"
+energy        = "cuda"
+
+[bindings.signal_report]
+signal_ops = { via = "pybind11", prompt = "bindings/signal_ops.prompt" }
+
+[bindings.signal_ops]
+extrema   = { via = "c-abi", symbol = "signal_extrema" }
+variation = { via = "c-abi", symbol = "signal_variation" }
+energy    = { via = "c-abi", symbol = "signal_energy_cuda" }
+
+[targets.python]
+version = "3.12"
+
+[targets.cpp]
+standard = "c++20"
+
+[targets.c]
+standard = "c11"
+
+[targets.assembly]
+arch = "x86_64"
+abi = "sysv"
+
+[targets.cuda]
+arch = "native"
+standard = "c++17"

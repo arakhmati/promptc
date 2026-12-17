@@ -1,16 +1,15 @@
 [instance]
-target = "python"
+entry = "similarity"
+
+[modules]
+similarity = "python"
+vectors = "cpp"
+
+[bindings.similarity]
+vectors = { via = "pybind11", prompt = "bindings/vectors.prompt" }
 
 [targets.python]
 version = "3.12"
-guidance = "Use dataclasses, type annotations and the standard library."
 
 [targets.cpp]
 standard = "c++23"
-layout = "split"
-guidance = "Prefer RAII, value semantics and standard library containers."
-
-[bindings.vectors]
-target = "cpp"
-via = "pybind11"
-prompt = "bindings/vectors.prompt"

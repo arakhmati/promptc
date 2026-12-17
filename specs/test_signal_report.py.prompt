@@ -1,0 +1,51 @@
+Test: test_signal_report.py
+  Behavior:
+    Work on a temporary copy of the signal report project. Recompute the
+    expected minimum, maximum, total adjacent variation and sum of squares
+    independently for each of the five module prompts. Also check the
+    exact formatting and order of the Python report.
+
+    Inspect the hybrid bindings. Python calls signal_ops via pybind11.
+    Only that C++ module calls the three private implementations through
+    the C ABI. Check that the pure Python instance has no language boundary.
+    Verify the C, assembly and CUDA modules separately by target. Compare
+    each lock with its prompt, source, symbol and shared header. Require
+    each caller's lock to pin only the direct dependency locks.
+
+    Edit the CUDA source and renew snapshots one at a time. The other
+    two private modules should still verify. A shared ABI header edit must
+    invalidate all three and leave the single-language instances intact.
+    Reject direct Uses imports and attempts to call private symbols from
+    Python. Inspect the exported class, function and GIL policy.
+
+    Stop at the model request and inspect the input for each caller.
+    Python gets only the bound interface. C++ gets the header specification
+    and three private links. CUDA gets the C ABI header and its symbol.
+    Reject a TOML binding that connects the Python host directly to CUDA.
+
+    Simulate Linux x86-64, Python headers and pybind11. Intercept the
+    executor and block subprocesses while inspecting the staged files
+    and shared extension plan. Check that each native translation unit
+    occurs once and that no Python substitute for signal_ops is staged.
+  Examples:
+    Given:
+      samples: [-32768,32767,-32768]
+    Expect:
+      extrema: [-32768,32767]
+      variation: 131070
+      energy: 3221159937
+      report: "min=-32768 max=32767 variation=131070 energy=3221159937"
+
+    Given:
+      instance: "hybrid"
+      edited: "energy.cu"
+    Expect:
+      refresh_order: ["energy","signal_ops","signal_report"]
+      unaffected_modules: ["extrema","variation"]
+
+    Given:
+      caller: "signal_report"
+      uses: ["signal_ops","variation"]
+    Expect:
+      accepted: false
+      diagnostic_contains: "variation is private to an instance"

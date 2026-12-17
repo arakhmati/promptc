@@ -6,7 +6,7 @@
   "output": "binary_search_tree.py",
   "source_sha256": "c05fd33cf8f7e888e30c006ec9d16750353faa239b5fa726f10dec3b5d9c87ea",
   "output_sha256": "fb00154af72eb18cbab7428170fe198e560098e86997288654d83db29cc2f457",
-  "compiler_sha256": "e317939117d84c4aea7f5f6cca77377d89534cb839966e41b917e01851704b91",
+  "compiler_sha256": "0fa6db81824e93d8c896c5499632c7add83d3dcdd85287d44a7d8c8a32556e8e",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

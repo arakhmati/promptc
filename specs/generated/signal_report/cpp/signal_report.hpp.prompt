@@ -1,0 +1,12 @@
+Header: generated/signal_report/cpp/signal_report.hpp
+  Behavior:
+    Expose the report function from src/signal_report.prompt. Use #pragma
+    once and include <cstdint>, <string> and <vector>. Declare std::string
+    report(const std::vector<std::int64_t>& samples). Return the four labeled
+    values on a single line with no trailing newline. Keep the call into
+    signal_ops, argument parsing and terminal output in signal_report.cpp.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+    Expect:
+      result: "min=-3 max=1 variation=7 energy=15"

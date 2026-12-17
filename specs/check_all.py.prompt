@@ -1,0 +1,44 @@
+Script: check_all.py
+  Behavior:
+    Check the whole workspace from its root, including new sources
+    that have yet to be committed. Match every source, test and script
+    to one prompt before running any tests. Ignore build products,
+    caches, temporary staging copies and local environments.
+    Use the module lock for an instance's
+    primary implementation, the selected binding prompt for a wrapper
+    and the exact mirrored path in specs for other files. Parse each
+    file specification and report missing, duplicate or orphaned prompts.
+
+    With --list-sources print each source path and its prompt in sorted
+    order. With --source-only compare module and binding ASTs with the
+    saved JSON, check public APIs and verify every instance, including
+    private native modules and transitive locks. Neither mode should
+    run a compiler or execute an implementation.
+
+    In a full check run the Python test suite, exercise every portable
+    module in Python, Rust and C++, compare the three Relay exports and
+    test the accelerated similarity binding. With --with-cuda also run
+    each private signal module's client and test the hybrid library
+    and program on a GPU. Compare metrics with exact integer arithmetic
+    at warp, block and grid boundaries and verify the CLI output.
+    Report failures with a nonzero exit status.
+  Examples:
+    Given:
+      arguments: ["--list-sources"]
+    Expect:
+      includes: ["check_all.py -> specs/check_all.py.prompt","src/energy_test.cpp -> specs/src/energy_test.cpp.prompt","generated/signal_report/hybrid/energy.cu -> src/energy.prompt"]
+      runs_compiler: false
+
+    Given:
+      arguments: ["--source-only"]
+      new_file: "test_window.py"
+      matching_spec: null
+    Expect:
+      exit_code: 1
+      message_contains: "Missing prompt for test_window.py"
+
+    Given:
+      arguments: ["--with-cuda"]
+      samples: [-3,1,1,-2]
+    Expect:
+      cli_stdout: "min=-3 max=1 variation=7 energy=15\n"

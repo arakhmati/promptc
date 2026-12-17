@@ -1,0 +1,31 @@
+Test: test_native_sources.py
+  Behavior:
+    Test native source validation, object planning, linking and C symbol checks
+    using in-memory declarations and command arguments. Run without any compiler
+    or GPU. Simulate different platforms and compiler environment variables.
+    Check that inspecting a manifest works on any host and that unsupported
+    assembly platforms fail during build planning. Reject malformed module
+    names, language options and architecture flags. Compare single object plans
+    with their corresponding steps in the extension. Check that the final
+    command receives every object once, including sources with matching stems.
+    Exercise C and CUDA function definitions, assembly exports and C++ callers.
+    A comment or string mentioning the symbol cannot supply a missing call.
+  Examples:
+    Given:
+      language: "assembly"
+      symbol: "total"
+      header: "int total(void);"
+      source: ".globl total\ntotal:\nret"
+      caller: "return total();"
+    Expect:
+      accepted: true
+
+    Given:
+      language: "assembly"
+      symbol: "total"
+      header: "int total(void);"
+      source: "total:\nret"
+      caller: "return total();"
+    Expect:
+      accepted: false
+      reason: "The assembly label has no global directive."

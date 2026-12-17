@@ -1,0 +1,25 @@
+Test: stl/collections.native.py
+  Behavior:
+    Read a collection AST from standard input, a staged library path and the
+    target language Rust or C++ from the command line. Turn each example into
+    a separate scope with a fresh LinkedList, Stack, Queue, Deque or
+    BinarySearchTree. Resolve its generic parameters to signed 64-bit integers,
+    owned strings or booleans. Encode strings through UTF-8 byte values and
+    handle the smallest signed integer. Reject unknown methods, mismatched
+    argument counts, unsupported literals and unequal call and result counts.
+    Apply operations in order, borrowing Rust keys for get and remove. Require
+    null expectations for void calls. Assert sizes, optional values, item lists
+    and ordered lists of pairs using typed native values.
+    Write examples.rs or examples.cpp beside the library and reference its
+    actual module or header. Use RUSTC or CXX with PROMPTC_STANDARD and run
+    the resulting executable. Propagate failures and report the example count.
+  Examples:
+    Given:
+      language: "Rust"
+      type: "Queue[text]"
+      calls: [["enqueue","Ada"],["front"],["dequeue"],["dequeue"]]
+      results: [null,"Ada","Ada",null]
+    Expect:
+      native_type: "Queue<String>"
+      final_value: null
+      passed_examples: 1

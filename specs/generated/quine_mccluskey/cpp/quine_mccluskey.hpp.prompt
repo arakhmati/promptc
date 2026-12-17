@@ -1,0 +1,22 @@
+Header: generated/quine_mccluskey/cpp/quine_mccluskey.hpp
+  Behavior:
+    Declare the C++ interface for src/quine_mccluskey.prompt. Use #pragma
+    once and include <cstddef>, <cstdint>, <string> and <vector>. Expose
+    Problem with a std::size_t width and two vectors of std::uint64_t
+    minterms named ones and dont_cares. Expose Solution with string vectors
+    primes, essentials and terms, a string expression and two const queries
+    term_count() and literal_count() returning std::size_t.
+
+    Declare std::vector<std::string> prime_implicants(const Problem&),
+    Solution minimize(const Problem&) and std::string format_sop(const
+    std::vector<std::string>&). Keep the covering algorithm, formatting
+    implementation and command-line entry point in quine_mccluskey.cpp.
+  Examples:
+    Given:
+      function: "minimize"
+      problem: {"width": 3, "ones": [1, 3, 7], "dont_cares": [5]}
+    Expect:
+      expression: "C"
+      terms: ["--1"]
+      term_count: 1
+      literal_count: 1

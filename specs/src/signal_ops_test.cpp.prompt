@@ -1,0 +1,15 @@
+Test: src/signal_ops_test.cpp
+  Behavior:
+    Include signal_ops.hpp and read one channel of whitespace-separated signed
+    64-bit integers from standard input through end of file. Exit with status
+    one on an extraction failure before end of file. Pass the entire vector,
+    including the empty case, to signal_ops::analyze exactly once.
+    Print the returned minimum, maximum, variation and energy in that order
+    on one line, separated by spaces. Use the same client for the portable
+    C++ library and the implementation that dispatches to C, assembly and CUDA.
+  Examples:
+    Given:
+      stdin: "-3 1 1 -2"
+    Expect:
+      stdout: "-3 1 7 15\n"
+      exit_code: 0

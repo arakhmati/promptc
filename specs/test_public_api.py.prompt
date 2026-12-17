@@ -1,0 +1,47 @@
+Test: test_public_api.py
+  Behavior:
+    Check Python declarations and their consumers using a ticket library.
+    Resolve imported types, default arguments, fields and read-only
+    properties before implementation files exist. Exercise scalar type
+    spellings and fields initialized in a constructor. Diagnose missing
+    declarations, incorrect defaults, inconsistent scalar types, reassigned
+    constants and mismatched method or function signatures.
+
+    Re-export selected classes and variants with their defaults and cases.
+    Accept a Python class or alias for a variant and require its declared
+    name. Keep cases qualified. Enforce positional-only bindings through
+    import aliases. Reject private names on imported modules, constructed
+    objects, function results and annotated arguments, including literal
+    getattr calls. A rejected client must leave no accepted lock.
+
+    Accept a provider and a client, then inspect their staged modules in
+    a fresh interpreter. Restrict dir and __all__ to declared names. Allow
+    updates to the shared count and reject changes to constants, functions
+    or computed properties and deletion of declarations. A pure function
+    cannot read the shared count.
+  Examples:
+    Given:
+      call: "tickets.issue"
+      number: 3
+      default_step: 1
+      limit: 5
+    Expect:
+      ticket: {"number":4,"valid":true}
+
+    Given:
+      call: "client.reserve"
+      size: 10
+      initial_count: 0
+      limit: 5
+    Expect:
+      result: 5
+      count: 5
+      published_names: ["LIMIT","count","Counter","Ticket","issue"]
+
+    Given:
+      imported_as: {"tickets":"api"}
+      client_expression: "api.Counter().reset()"
+    Expect:
+      accepted: false
+      diagnostic_contains: "tickets.Counter.reset is private or undeclared"
+      client_lock_written: false

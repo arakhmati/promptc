@@ -1,0 +1,49 @@
+Script: promptc_project.py
+  Behavior:
+    Walk upward from a source file to find the nearest promptc.toml.
+    Resolve each module to one workspace project and distinguish its
+    public modules from private implementations. Keep the configuration
+    separate from the prompt AST. Support legacy build lists and adjacent
+    outputs for standalone prompts.
+
+    Read each selected instance.toml from generated/<project>/<instance>
+    and hash its exact bytes. A single target selects one language.
+    For a mixed instance, resolve the entry module, each module's language
+    and the bindings owned by each caller. Match Python imports to C++
+    libraries through pybind11 prompts. Give each private C, assembly or
+    CUDA module one C++ caller, a valid C ABI symbol and a split C++ caller
+    interface. Reject unknown modules, unsupported edges, absent bindings
+    and ambiguous selections.
+
+    Resolve a named instance, the workspace default or all instances.
+    For public modules, selecting all targets visits the single-language
+    instances. For private modules, select only instances providing that
+    module. Resolve sibling dependencies and the local or bundled STL.
+    Validate versions, capabilities and native settings. Keep generated
+    sources, locks and build outputs scoped to their instance. Nest STL
+    implementation modules in _stl to avoid shadowing standard imports.
+  Examples:
+    Given:
+      source: "src/energy.prompt"
+      instance: "hybrid"
+    Expect:
+      project: "signal_report"
+      target: "CUDA"
+      caller: "signal_ops"
+      symbol: "signal_energy_cuda"
+      output: "generated/signal_report/hybrid/energy.cu"
+
+    Given:
+      source: "src/similarity.prompt"
+      target: "all"
+    Expect:
+      instances: ["cpp","python","rust"]
+
+    Given:
+      source: "src/signal_report.prompt"
+      instance: "hybrid"
+      private_module: "variation"
+      caller_count: 0
+    Expect:
+      accepted: false
+      diagnostic_contains: "Expected one C++ caller for variation"

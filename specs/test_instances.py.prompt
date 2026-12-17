@@ -1,0 +1,42 @@
+Test: test_instances.py
+  Behavior:
+    Copy the similarity project, prompts, bindings and settings into a
+    temporary workspace. Exercise instance selection, the profile alias
+    and target spellings. Reject missing instances and unregistered
+    targets. Check a binding against its selected host without any locks.
+
+    Parse a split C++ response only when it contains exactly two nonempty
+    source strings named hpp and cpp. Create a second C++ instance with a
+    different standard. Verify each instance pins its own files and TOML.
+    Edits to either C++ file, the Python host or the wrapper must leave
+    independent instances verifiable.
+
+    Recreate missing wrappers and locks from source alone, taking snapshots
+    of vectors before similarity. Check the dependency lock hashes and
+    source-only status. No build directory should appear. A changed
+    description must reach the wrapper after a fresh snapshot. A function
+    alias must change the host API. Reject attempts to bind a private helper.
+  Examples:
+    Given:
+      edited: "accelerated/vectors.bind.cpp"
+    Expect:
+      verify_all_instances: "Stale binding"
+      verify_all_single_language_targets: "pass"
+
+    Given:
+      instance: "release"
+      copied_from: "cpp"
+      standard: "c++20"
+    Expect:
+      target: "C++"
+      header: "similarity.hpp"
+      output: "similarity.cpp"
+      standard: "c++20"
+
+    Given:
+      binding: "dot as inner_product"
+      host_call: "vectors.dot"
+    Expect:
+      snapshot_accepted: false
+      diagnostic_contains: "vectors.dot"
+      replacement_call: "vectors.inner_product"

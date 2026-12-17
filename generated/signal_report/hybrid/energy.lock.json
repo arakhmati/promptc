@@ -1,0 +1,30 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "CUDA",
+  "source": "energy.prompt",
+  "output": "energy.cu",
+  "source_sha256": "6210ee066c8414060acc314c9b4fb1554023358dffbacbb51b5b9eaf5aa917a6",
+  "output_sha256": "5285878000ab5dc96dc09460c83668a6b24edd30e2d95b8bec1ee9df8f740e2a",
+  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "settings": {
+    "language": "cuda",
+    "arch": "native",
+    "standard": "c++17"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "hybrid",
+  "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
+  "abi_header": "signal_ops.abi.h",
+  "abi_header_sha256": "626ce85cb46666d8f4f2f3775c9acb8987a06d5aa88802f8fd5be40deac5cdd0",
+  "symbol": "signal_energy_cuda",
+  "support_sha256": {
+    "energy_test.cpp": "5c3677bf3c81a9ced5a47206b25662198f2dda6fdd3d2e47cb7aa7332d81a465"
+  }
+}

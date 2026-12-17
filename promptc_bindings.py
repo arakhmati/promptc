@@ -218,7 +218,8 @@ def render(name: str, tree: dict, binding: dict | None = None) -> bytes:
     return ("\n".join(lines) + "\n}\n").encode()
 
 
-def compile_extension(source: Path, name: str, standard: str, implementation: Path | None = None) -> Path:
+def compile_extension(source: Path, name: str, standard: str, implementation: Path | None = None,
+                      *, native: dict | None = None) -> Path:
     """Compile beside the wrapper using the active interpreter's headers and ABI."""
     _identifier(name)
     if sys.platform not in ("linux", "darwin"):
@@ -232,11 +233,19 @@ def compile_extension(source: Path, name: str, standard: str, implementation: Pa
     if not any((Path(path) / "Python.h").is_file() for path in includes):
         raise ValueError("Missing Python.h. Install development headers for the active Python.")
     output = source.with_name(name + sysconfig.get_config_var("EXT_SUFFIX"))
+    headers = list(dict.fromkeys([pybind11.get_include(), *includes]))
+    if native:
+        from promptc_native_sources import build_commands, execute
+        if implementation is None:
+            raise ValueError(f"Missing C++ implementation for {name}")
+        execute(build_commands(native, source.parent, [source, implementation], output,
+                               standard=standard, includes=headers, shared=True))
+        return output
     cmd = shlex.split(os.environ.get("CXX", "c++"))
     cmd += [f"-std={standard}", "-shared", "-fPIC", "-fvisibility=hidden", "-O2"]
     if sys.platform == "darwin":
         cmd += ["-undefined", "dynamic_lookup"]
-    cmd.extend(f"-I{path}" for path in dict.fromkeys([pybind11.get_include(), *includes]))
+    cmd.extend(f"-I{path}" for path in headers)
     cmd.append(str(source))
     if implementation is not None:
         cmd.append(str(implementation))

@@ -1,0 +1,97 @@
+{
+  "classes": {
+    "Metrics": {
+      "parameters": [],
+      "fields": {
+        "minimum": "integer",
+        "maximum": "integer",
+        "variation": "integer",
+        "energy": "integer"
+      },
+      "properties": {},
+      "behavior": "",
+      "methods": {},
+      "examples": []
+    }
+  },
+  "variants": {},
+  "functions": {
+    "analyze": {
+      "inputs": {
+        "samples": "List[integer]"
+      },
+      "returns": "Metrics",
+      "behavior": "Analyze a channel of signed 16-bit PCM audio in time order.\nThe channel holds at most 2147483647 samples.\nReport the smallest and largest sample. For variation, add the\nabsolute differences between consecutive samples. For energy,\nadd the squares of all samples. Keep both sums exact.\nAn empty channel has four zero metrics.",
+      "examples": [
+        {
+          "given": {
+            "samples": [
+              -3,
+              1,
+              1,
+              -2
+            ]
+          },
+          "expect": {
+            "minimum": -3,
+            "maximum": 1,
+            "variation": 7,
+            "energy": 15
+          }
+        },
+        {
+          "given": {
+            "samples": []
+          },
+          "expect": {
+            "minimum": 0,
+            "maximum": 0,
+            "variation": 0,
+            "energy": 0
+          }
+        },
+        {
+          "given": {
+            "samples": [
+              -7
+            ]
+          },
+          "expect": {
+            "minimum": -7,
+            "maximum": -7,
+            "variation": 0,
+            "energy": 49
+          }
+        },
+        {
+          "given": {
+            "samples": [
+              -32768,
+              32767,
+              -32768
+            ]
+          },
+          "expect": {
+            "minimum": -32768,
+            "maximum": 32767,
+            "variation": 131070,
+            "energy": 3221159937
+          }
+        }
+      ],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "type_refs": {
+    "List[integer]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

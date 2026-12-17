@@ -1,0 +1,13 @@
+Test: src/vectors_test.rs
+  Behavior:
+    Load the sibling vectors module. Read the operation name and a usize
+    length followed by i64 components from standard input. Split the component
+    vector at the given length and pass the two borrowed slices to dot or add.
+    Print the dot product on a single line or each sum on its own line.
+    An empty sum prints nothing. Reject unrecognized operations and fail
+    when the operation, length or a numeric token cannot be parsed.
+  Examples:
+    Given:
+      stdin: "add 3 1 2 3 4 5 6"
+    Expect:
+      stdout: "5\n7\n9\n"

@@ -1,0 +1,45 @@
+Script: promptc_bindings.py
+  Behavior:
+    Parse a Binding prompt into a module name, selected functions,
+    classes, constants, description, argument policy and functions that
+    release the GIL. Allow function aliases. Default to named arguments
+    and holding the GIL. Reject unsafe identifiers, duplicate names or
+    directives, empty selections and GIL entries outside the selection.
+
+    Derive the Python interface from the public library declarations.
+    Preserve the library AST and apply aliases and positional restrictions
+    to the interface seen by callers. Require each selected name to exist.
+    Map scalar types, nested lists, tuples, maps, pairs, optionals and
+    selected classes to C++. Reject unsupported declarations and types
+    before invoking the compiler.
+
+    Render a deterministic pybind11 wrapper that includes the module's
+    header. Bind class constructors and writable fields, publish constants
+    and call the original C++ names with arguments in declaration order.
+    Apply the requested documentation, argument names and GIL guards.
+    For a requested extension build, use the active interpreter's headers
+    and extension suffix. Link the optional C++ implementation and delegate
+    additional native translation units to the native build planner.
+  Examples:
+    Given:
+      prompt: "Binding vectors:\n  Functions:\n    dot as product\n  Arguments: positional"
+    Expect:
+      binding: "vectors"
+      functions: {"dot":"product"}
+      arguments: "positional"
+      release_gil: []
+
+    Given:
+      library: "signal_ops"
+      binding_prompt: "bindings/signal_ops.prompt"
+    Expect:
+      header: "signal_ops.hpp"
+      bound_class: "Metrics"
+      native_call: "signal_ops::analyze"
+
+    Given:
+      library: "vectors"
+      selected_function: "check_size"
+    Expect:
+      accepted: false
+      diagnostic_contains: "vectors.check_size"

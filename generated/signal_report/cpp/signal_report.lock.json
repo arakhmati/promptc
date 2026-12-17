@@ -1,0 +1,29 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "C++",
+  "source": "signal_report.prompt",
+  "output": "signal_report.cpp",
+  "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
+  "output_sha256": "df74e7312257282748aaa2c2914ce43086861431bb25aa4bb09a2f06f1be49bf",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "settings": {
+    "standard": "c++23",
+    "guidance": "Prefer RAII, value semantics and standard library containers.",
+    "layout": "split"
+  },
+  "contract_tests_sha256": "75d1ad05d8160fcc4c08a897db322d9be9d1ee7ff1a4563cfe8716e0c139633a",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "cpp",
+  "instance_sha256": "2b7d2d23c73e1c3b8b8e619f4238889b7108ff60ba2b625931cbfa3719bc9a35",
+  "header": "signal_report.hpp",
+  "header_sha256": "a6d54fe0de3006a11b243139c79263d8bef8c4359e8eb543873a7b58ea7d538e",
+  "dependency_locks_sha256": {
+    "signal_ops": "f10947019c66ed25b01e686376d249fc92a7897576e15dee741457d0079eb1e5"
+  }
+}

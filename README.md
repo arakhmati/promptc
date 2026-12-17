@@ -9,7 +9,9 @@ A **project** groups related modules. An **instance** is one implementation
 of a project in a language or a mix of languages. The
 [similarity project](generated/similarity) has four instances. Three use a
 single language. The fourth runs a Python program against a C++ library
-through [configurable bindings](bindings/vectors.prompt).
+through [configurable bindings](bindings/vectors.prompt). For a larger example,
+see [one program in five languages](#one-program-in-five-languages), which
+uses Python, C++, C, x86-64 assembly and CUDA together.
 
 ## Inspect the source
 
@@ -20,13 +22,18 @@ offline without native compilers or a model.
 python promptc.py ast src/lookup.prompt
 python promptc.py check src/jobs.prompt
 python promptc.py check bindings/vectors.prompt
-python promptc.py verify src/similarity.prompt --instance accelerated
+python promptc.py bindings src/signal_report.prompt --instance hybrid
+python promptc.py verify src/signal_report.prompt --instance hybrid
+python check_all.py --list-sources
 python check_all.py --source-only
 ```
 
-The last command checks the saved ASTs and source snapshots. A source
-snapshot records the exact files under review. Use `test` to exercise an
-implementation and `accept-authored` to record a tested revision.
+Use `--list-sources` to find the prompt for each source file.
+`--source-only` checks the specification coverage, saved ASTs, public
+interfaces, language bindings and snapshot hashes. A source snapshot
+records the exact files under review. To exercise an implementation,
+use `test`. To record a revision after running its tests, use
+`accept-authored`.
 
 ## Explore the examples
 
@@ -40,13 +47,238 @@ implementation and `accept-authored` to record a tested revision.
 | [Relay](src/relay.prompt) | [JSON](src/relay.ast.json) | [relay.py](generated/relay/python/relay.py) | [relay.rs](generated/relay/rust/relay.rs) | [relay.hpp](generated/relay/cpp/relay.hpp) | [relay.cpp](generated/relay/cpp/relay.cpp) | 12 |
 | [Vector operations](src/vectors.prompt) | [JSON](src/vectors.ast.json) | [vectors.py](generated/similarity/python/vectors.py) | [vectors.rs](generated/similarity/rust/vectors.rs) | [vectors.hpp](generated/similarity/cpp/vectors.hpp) | [vectors.cpp](generated/similarity/cpp/vectors.cpp) | 6 |
 | [Squared distance](src/similarity.prompt) | [JSON](src/similarity.ast.json) | [similarity.py](generated/similarity/python/similarity.py) | [similarity.rs](generated/similarity/rust/similarity.rs) | [similarity.hpp](generated/similarity/cpp/similarity.hpp) | [similarity.cpp](generated/similarity/cpp/similarity.cpp) | 3 |
+| [Signal metrics](src/signal_ops.prompt) | [JSON](src/signal_ops.ast.json) | [signal_ops.py](generated/signal_report/python/signal_ops.py) | [signal_ops.rs](generated/signal_report/rust/signal_ops.rs) | [signal_ops.hpp](generated/signal_report/cpp/signal_ops.hpp) | [signal_ops.cpp](generated/signal_report/cpp/signal_ops.cpp) | 4 |
+| [Signal report](src/signal_report.prompt) | [JSON](src/signal_report.ast.json) | [signal_report.py](generated/signal_report/python/signal_report.py) | [signal_report.rs](generated/signal_report/rust/signal_report.rs) | [signal_report.hpp](generated/signal_report/cpp/signal_report.hpp) | [signal_report.cpp](generated/signal_report/cpp/signal_report.cpp) | 3 |
 | [Standard library and five collections](stl/stl.prompt) | [JSON](stl/stl.ast.json) | [stl.py](generated/stl/python/stl.py) | [stl.rs](generated/stl/rust/stl.rs) | [stl.hpp](generated/stl/cpp/stl.hpp) | Header only | 10 |
 
-The 14 module prompts contain 67 examples per language. The
-[accelerated instance](generated/similarity/accelerated) uses the same six
-vector examples and three distance examples. The separate
-[binding prompt](bindings/vectors.prompt) describes the Python interface to
-the C++ library.
+These 16 portable modules contain 74 examples shared by Python, Rust
+and C++. Three additional modules have individual C, assembly and CUDA
+targets in the hybrid signal project. Each contains three examples.
+The [accelerated similarity instance](generated/similarity/accelerated)
+shares the vector and distance examples with its single-language versions.
+
+## One program in five languages
+
+The [hybrid signal report](generated/signal_report/hybrid) measures one
+channel of signed 16-bit PCM audio. For example, the Python program makes
+one call to analyze four samples.
+
+```python
+import signal_ops
+
+metrics = signal_ops.analyze(samples=[-3, 1, 1, -2])
+```
+
+The [Python binding prompt](bindings/signal_ops.prompt) exposes `Metrics`
+and `analyze`, allows keyword arguments and releases the Python GIL during
+the native call. The [generated wrapper](generated/signal_report/hybrid/signal_ops.bind.cpp)
+converts the input to a C++ vector. C++ hands the same buffer and its
+length to three routines through the [private C ABI](generated/signal_report/hybrid/signal_ops.abi.h).
+
+```mermaid
+flowchart TD
+    python["Python · signal_report"] -->|pybind11| cpp["C++ · signal_ops"]
+    cpp -->|signal_extrema| c["C · extrema"]
+    cpp -->|signal_variation| asm["x86-64 assembly · variation"]
+    cpp -->|signal_energy_cuda| cuda["CUDA · energy"]
+```
+
+| Module prompt | Implementation | Contribution for `[-3, 1, 1, -2]` |
+| --- | --- | --- |
+| [signal_report.prompt](src/signal_report.prompt) | [Python](generated/signal_report/hybrid/signal_report.py) | Format `min=-3 max=1 variation=7 energy=15` |
+| [signal_ops.prompt](src/signal_ops.prompt) | [C++](generated/signal_report/hybrid/signal_ops.cpp) | Check the range and return the four fields of [Metrics](generated/signal_report/hybrid/signal_ops.hpp) |
+| [extrema.prompt](src/extrema.prompt) | [C](generated/signal_report/hybrid/extrema.c) | Find the minimum `-3` and maximum `1` |
+| [variation.prompt](src/variation.prompt) | [Assembly](generated/signal_report/hybrid/variation.S) | Sum the absolute differences between neighbors, `4 + 0 + 3 = 7` |
+| [energy.prompt](src/energy.prompt) | [CUDA](generated/signal_report/hybrid/energy.cu) | Sum the squared samples on the GPU, `9 + 1 + 1 + 4 = 15` |
+
+The caller handles empty input by returning four zeros. Nonempty channels
+require a CUDA device. The kernel accumulates 64-bit sums across each warp,
+combines them within each block and performs one atomic addition per block.
+The C++ caller reports GPU failures to Python. For a CPU-only implementation,
+select a different instance of the same project.
+
+### Choose the language of each module
+
+The [hybrid instance](generated/signal_report/hybrid/instance.toml) names
+the entry point, assigns one language to each module and gives each caller
+its own bindings. Every C, assembly or CUDA module has a prompt, a source
+file, a test client and an independent lock. A C ABI binding names the
+symbol the caller uses. A pybind11 binding names a prompt that selects the
+Python API.
+
+```toml
+[instance]
+entry = "signal_report"
+
+[modules]
+signal_report = "python"
+signal_ops    = "cpp"
+extrema       = "c"
+variation     = "assembly"
+energy        = "cuda"
+
+[bindings.signal_report]
+signal_ops = { via = "pybind11", prompt = "bindings/signal_ops.prompt" }
+
+[bindings.signal_ops]
+extrema   = { via = "c-abi", symbol = "signal_extrema" }
+variation = { via = "c-abi", symbol = "signal_variation" }
+energy    = { via = "c-abi", symbol = "signal_energy_cuda" }
+
+[targets.python]
+version = "3.12"
+
+[targets.cpp]
+standard = "c++20"
+
+[targets.c]
+standard = "c11"
+
+[targets.assembly]
+arch = "x86_64"
+abi = "sysv"
+
+[targets.cuda]
+arch = "native"
+standard = "c++17"
+```
+
+`Uses: signal_ops` declares the report's public dependency. The three
+private modules belong to this instance's implementation of `signal_ops`.
+A caller outside the library uses `analyze`. Private modules cannot be
+imported through `Uses`. The ABI header specifies the exact argument types,
+return types and linkage. The [header prompt](specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt)
+describes the contract shared by the four native languages.
+
+### Inspect and snapshot each module without a GPU
+
+The `bindings` command walks the calls from the selected entry point and
+shows the languages, symbols and wrapper or header at each boundary.
+
+```sh
+python promptc.py bindings src/signal_report.prompt --instance hybrid
+python promptc.py check bindings/signal_ops.prompt --instance hybrid
+python promptc.py verify src/extrema.prompt --target c
+python promptc.py verify src/variation.prompt --target assembly
+python promptc.py verify src/energy.prompt --target cuda
+python promptc.py verify src/signal_report.prompt --instance hybrid
+```
+
+After editing a module, snapshot it before its callers. For a complete
+source refresh, use this order.
+
+```sh
+python promptc.py snapshot src/extrema.prompt --target c
+python promptc.py snapshot src/variation.prompt --target assembly
+python promptc.py snapshot src/energy.prompt --target cuda
+python promptc.py snapshot src/signal_ops.prompt --instance hybrid
+python promptc.py snapshot src/signal_report.prompt --instance hybrid
+```
+
+For instance, changing `energy.cu` requires refreshing the
+[energy lock](generated/signal_report/hybrid/energy.lock.json), the
+[library lock](generated/signal_report/hybrid/signal_ops.lock.json) and
+the [host lock](generated/signal_report/hybrid/signal_report.lock.json).
+The [extrema lock](generated/signal_report/hybrid/extrema.lock.json) and
+[variation lock](generated/signal_report/hybrid/variation.lock.json) stay
+valid when their own inputs are unchanged. Each private module pins
+its C ABI symbol, shared header and test client. Editing the shared header
+affects all three private modules. The host pins the pybind11 prompt
+and generated wrapper.
+
+### Run all five languages together
+
+For the complete hybrid instance, use Linux x86-64, Python 3.12+ with
+development headers, pybind11, C11 and C++20 compilers, the CUDA toolkit
+and an NVIDIA GPU. The assembly uses the System V AMD64 calling convention.
+The CUDA architecture defaults to `native`. To choose a specific architecture,
+set `arch` in `[targets.cuda]`, for example `"sm_90"`. Override the tools
+with `CC`, `CXX`, `NVCC` and `AR` as needed.
+
+```sh
+python -m pip install pybind11==3.1.0
+python promptc.py build src/signal_report.prompt --instance hybrid
+python build/signal_report/hybrid/signal_report.py -3 1 1 -2
+```
+
+The expected output is `min=-3 max=1 variation=7 energy=15`. To compare
+against the portable Python implementation, run
+`python generated/signal_report/python/signal_report.py -3 1 1 -2`.
+
+To isolate a single native module, `build` produces its object file.
+`test` links that module with its own C++ client and checks the prompt's
+examples. Each client accepts whitespace-separated samples and writes
+the result as JSON.
+
+| Target | Test client | Example command |
+| --- | --- | --- |
+| `c` | [extrema_test.cpp](src/extrema_test.cpp) | `python promptc.py test src/extrema.prompt --target c` |
+| `assembly` | [variation_test.cpp](src/variation_test.cpp) | `python promptc.py test src/variation.prompt --target assembly` |
+| `cuda` | [energy_test.cpp](src/energy_test.cpp) | `python promptc.py test src/energy.prompt --target cuda` |
+
+```sh
+python promptc.py build src/energy.prompt --target cuda
+python promptc.py test src/signal_ops.prompt --instance hybrid
+python promptc.py test src/signal_report.prompt --instance hybrid
+```
+
+The library test uses [signal_ops_test.cpp](src/signal_ops_test.cpp).
+The report test exercises both the Python binding and the host. With
+all toolchains installed, `python check_all.py --with-cuda` additionally
+compares GPU results with an independent Python calculation at warp and
+block boundaries and beyond one full grid. The default suite skips GPU
+execution.
+
+## Find the prompt for a source file
+
+Run `python check_all.py --list-sources` to see the mapping. Module
+specifications in [src](src) and [stl](stl) describe the public API and
+behavior across applicable instances. A [binding prompt](bindings)
+describes the generated wrapper. Other source files have a companion
+prompt in [specs](specs). Mirror the workspace-relative source path,
+keep its extension and append `.prompt`.
+
+Each source file has exactly one specification. A module prompt can serve
+several implementations. For a split C++ pair, the module prompt describes
+the `.cpp` file and a companion describes the `.hpp` interface. A header-only
+STL module maps its own prompt directly to the `.hpp` file. The coverage
+check also sees new files before you add them to Git. It flags missing,
+duplicate and orphaned specifications. Build outputs, local environments
+and caches are excluded.
+
+| Role | Source | Companion prompt |
+| --- | --- | --- |
+| Script | [promptc.py](promptc.py) | [promptc.py.prompt](specs/promptc.py.prompt) |
+| Test | [energy_test.cpp](src/energy_test.cpp) | [energy_test.cpp.prompt](specs/src/energy_test.cpp.prompt) |
+| Header | [signal_ops.hpp](generated/signal_report/hybrid/signal_ops.hpp) | [signal_ops.hpp.prompt](specs/generated/signal_report/hybrid/signal_ops.hpp.prompt) |
+| Header | [signal_ops.abi.h](generated/signal_report/hybrid/signal_ops.abi.h) | [signal_ops.abi.h.prompt](specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt) |
+| Asset | [relay.template.html](src/relay.template.html) | [relay.template.html.prompt](specs/src/relay.template.html.prompt) |
+
+Start a companion prompt with its role and exact source path. Follow it
+with an English `Behavior` section and at least one `Given` and `Expect`
+example. Here is a minimal test specification.
+
+```text
+Test: src/energy_test.cpp
+  Behavior:
+    Read signed PCM samples, call signal_energy_cuda and print the
+    energy as a JSON integer followed by a newline.
+  Examples:
+    Given:
+      stdin: "-3 1 1 -2"
+    Expect:
+      stdout: "15\n"
+```
+
+Use `ast` to inspect the parsed specification. Use `check` to validate
+its syntax and verify the source path. These examples describe expected
+behavior. The module test commands exercise the implementations.
+
+```sh
+python promptc.py ast specs/src/energy_test.cpp.prompt
+python promptc.py check specs/generated/signal_report/hybrid/signal_ops.abi.h.prompt
+python check_all.py --source-only
+```
 
 ## Write a prompt
 
@@ -120,8 +352,10 @@ Class Counter:
 
 Implementations may add private helpers. Callers can use only the declared
 API and explicit re-exports. Staged Python libraries restrict ordinary
-module access, and the driver checks direct dependency references in all
-three languages. The [public API tests](test_public_api.py) cover attempts
+module access, and the driver checks direct dependency references in
+Python, Rust and C++. For C ABI calls the driver checks the symbol
+declaration in the shared header, the native definition and the C++ call.
+The [public API tests](test_public_api.py) cover attempts
 to access undeclared functions, methods and data. Dynamic access and
 complex native syntax can evade these checks.
 
@@ -266,7 +500,8 @@ reinserts each queue to keep behavior consistent.
 
 The nearest [promptc.toml](promptc.toml) above a source file names the
 projects and lists their modules. Each module belongs to one project.
-The distance program shares a project with its vector library.
+List portable modules under `modules`. The optional `private` list
+identifies implementation modules available to mixed instances.
 
 ```toml
 [workspace]
@@ -274,11 +509,17 @@ default = "python"
 
 [projects.similarity]
 modules = ["vectors", "similarity"]
+
+[projects.signal_report]
+modules = ["signal_ops", "signal_report"]
+private = ["extrema", "variation", "energy"]
 ```
 
 Every `generated/<project>/<instance>/` directory has its own
-`instance.toml`, sources and locks. The instance name identifies a set of
-choices. The `target` in its configuration selects the host language.
+`instance.toml`, sources and locks. A single-language instance sets
+`target` in the `[instance]` table. A mixed instance sets `entry`, then
+chooses a language for each module in `[modules]`. Its
+`[bindings.<caller>]` tables specify how calls cross language boundaries.
 
 | Similarity instance | Settings | Source files |
 | --- | --- | --- |
@@ -288,21 +529,30 @@ choices. The `target` in its configuration selects the host language.
 | Accelerated | [instance.toml](generated/similarity/accelerated/instance.toml) | [similarity.py](generated/similarity/accelerated/similarity.py), [vectors.hpp](generated/similarity/accelerated/vectors.hpp), [vectors.cpp](generated/similarity/accelerated/vectors.cpp), [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp) |
 
 The driver discovers instances by their `instance.toml` files. Use
-`--instance accelerated` to select one by name. In this workspace
-`--instance all` includes mixed instances and `--target all` selects the
-single-language instances. Omitting both selects the workspace default.
+`--instance accelerated` or `--instance hybrid` to select one by name.
+Use either `--instance` or `--target` in a single command.
 
-In Python and Rust, a module prompt maps to a single file per instance.
-In C++, the same prompt maps to a public `.hpp` and an implementation
-`.cpp` under one lock.
+- For a public module, omitting both options selects the workspace default.
+  `--target all` selects single-language instances. `--instance all` also
+  includes mixed instances.
+- For a private module, `--target c`, `--target assembly` or `--target cuda`
+  finds the instance that provides it in that language. If more than one
+  instance matches, select one by name. A private module must be a library
+  with one function named after the module, no imports and one C++ caller.
+
+Python, Rust, C, assembly and CUDA modules each have a single implementation
+file per instance, using `.py`, `.rs`, `.c`, `.S` and `.cu` respectively.
+A split C++ module has a public `.hpp` and an implementation `.cpp` under
+one lock.
 The [C++ collections](generated/stl/cpp/instance.toml) set
 `layout = "header-only"` so their template definitions are available to
 callers. Collection modules live under `_stl/` to avoid shadowing Python's
 `queue` module. Local build outputs go to `build/<project>/<instance>/`.
 
-Python's version is a minimum for the active interpreter. The driver passes
-the Rust edition and C++ standard to their compilers. Target guidance goes
-into the model request. `Requires` names capabilities such as graphics or
+Python's version is a minimum for the active interpreter. The driver uses
+the configured Rust edition, C/C++ standards, assembly architecture and
+ABI, and CUDA architecture and C++ standard when planning builds.
+Optional `guidance` in each target table goes into the model request. `Requires` names capabilities such as graphics or
 keyboard input. If an instance lists capabilities, they must cover every
 requirement. Settings named after a requirement tell the model how to
 implement it, as in the [2048 Python instance](generated/2048/python/instance.toml).
@@ -310,26 +560,26 @@ implement it, as in the [2048 Python instance](generated/2048/python/instance.to
 ## Configure Python bindings
 
 The [accelerated instance](generated/similarity/accelerated/instance.toml)
-selects a Python host and identifies the C++ dependency, binding backend
-and binding prompt. The prompt path is relative to the workspace root.
+runs the `similarity` entry module in Python and its dependency `vectors`
+in C++. The caller owns the binding. The prompt path is relative to the
+workspace root.
 
 ```toml
 [instance]
-target = "python"
+entry = "similarity"
+
+[modules]
+similarity = "python"
+vectors = "cpp"
+
+[bindings.similarity]
+vectors = { via = "pybind11", prompt = "bindings/vectors.prompt" }
 
 [targets.python]
 version = "3.12"
-guidance = "Use dataclasses, type annotations and the standard library."
 
 [targets.cpp]
 standard = "c++23"
-layout = "split"
-guidance = "Prefer RAII, value semantics and standard library containers."
-
-[bindings.vectors]
-target = "cpp"
-via = "pybind11"
-prompt = "bindings/vectors.prompt"
 ```
 
 The [binding prompt](bindings/vectors.prompt) specifies what Python callers
@@ -361,7 +611,8 @@ Binding vectors:
 
 ```sh
 python promptc.py ast bindings/vectors.prompt
-python promptc.py check bindings/vectors.prompt
+python promptc.py check bindings/vectors.prompt --instance accelerated
+python promptc.py bindings src/similarity.prompt --instance accelerated
 ```
 
 The pybind11 backend handles ordinary functions, constants and simple
@@ -395,7 +646,8 @@ the host snapshot.
 
 Commit the prompts, adapters, tests, assets, driver, workspace index and
 instance settings. Include each implementation, wrapper and adjacent lock
-in Git. Refresh the AST review copies whenever a prompt changes.
+in Git, along with any [companion prompts](specs). Refresh the saved AST
+review copies whenever a module or binding prompt changes.
 
 ```sh
 python promptc.py ast src/jobs.prompt > src/jobs.ast.json
@@ -412,6 +664,7 @@ A failure on one leaves earlier snapshots in place.
 
 | Command | Purpose |
 | --- | --- |
+| `bindings` | Show the selected instance's cross-language calls and their binding choices. |
 | `verify` | Check source, interface and lock contents offline. |
 | `snapshot` | Check existing source and update its lock without compiling or running tests. |
 | `test` | Exercise the implementation without replacing its lock. |
@@ -419,7 +672,7 @@ A failure on one leaves earlier snapshots in place.
 | `build` | Verify, stage dependencies and assets, and build the selected instance. |
 | `regenerate` | Ask a local Ollama model for source or replay a saved response. Test the candidate before replacing the source and lock. |
 
-For all three languages, use Python 3.12+, a Rust compiler supporting
+For the portable instances, use Python 3.12+, a Rust compiler supporting
 edition 2024 and a C++ compiler supporting C++23. Set `RUSTC` or `CXX` to
 override compiler paths. For Python alone, use `--instance python` and omit
 the native commands.
@@ -434,7 +687,7 @@ build/jobs/cpp/jobs 2 "send email" 1 save 3 archive 2 print
 The expected output is `save`, `send email`, `print` and `archive` on
 separate lines. Windows executables have the suffix `.exe`.
 
-### Run the mixed instance
+### Run the two-language similarity example
 
 For Python/C++ builds on Linux or macOS, install the active interpreter's
 development headers and pybind11. The extension build path does not cover
@@ -464,18 +717,22 @@ python promptc.py regenerate src/jobs.prompt --instance cpp --fixture response.j
 Replace `MODEL` with an installed model name. A fixture supplies the model's
 response for one instance. For split C++ use a JSON object with string keys
 `hpp` and `cpp`, each containing the complete text of the corresponding
-file. Single-file implementations use raw source.
+file. Single-file modules, including C, assembly and CUDA, use raw source.
+Regenerate each private module separately before updating its caller.
 
 Generation includes the AST, direct dependency interfaces, selected settings
-and relevant native test clients. Tests execute candidate code under your
-account. Use trusted inputs and one writer at a time.
+and relevant native test clients. For split C++, the model also receives
+the companion header specification when present. For a C ABI binding, it receives the
+shared header and the selected symbol or links. Tests execute candidate code
+under your account. Use trusted inputs and one writer at a time.
 
 Python runs embedded examples directly. Optional `name.rules.py` or
-`rules.py` scripts receive the staged path. Native examples need an adapter
+`rules.py` scripts receive the staged path. Rust and C++ examples use an adapter
 such as [jobs.native.py](src/jobs.native.py) or the
 [shared collection runner](stl/collections.native.py). It receives the
 executable path and language as arguments and the AST on standard input.
-Libraries can supply `name_test.rs` and `name_test.cpp` clients.
+Libraries can supply `name_test.rs` and `name_test.cpp` clients. The
+private signal modules use their individual C++ clients directly.
 
 ### Try an unregistered language
 
@@ -490,9 +747,12 @@ Compiling and testing that language requires adding a backend.
 ### Migrate earlier projects
 
 Replace `Struct` or `Type` with `Class` and put fields and properties under
-`Fields`. Move each target or mixed profile into its own `instance.toml`
-and select it with `--instance`. Older standalone prompts with a `Language`
-header still use adjacent outputs and bypass the workspace type checks.
+`Fields`. Give each instance its own `instance.toml`. For a mixed instance,
+move language assignments into `[modules]` and group the bindings under
+each caller. Give each private module a prompt, a target and a C ABI
+symbol. See the [five-language example](#one-program-in-five-languages)
+for a complete configuration. Older standalone prompts with a `Language`
+header still use adjacent outputs and bypass workspace type checks.
 
 ## Play the games
 

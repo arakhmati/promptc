@@ -1,0 +1,21 @@
+Test: stl/stl.rules.py
+  Behavior:
+    Load the Python collection facade from the supplied stl.py directory
+    or the local script directory. Run unittest checks on string lists, stacks
+    and queues. Compare sizes, front or top, removal order and the independence
+    of a saved items list after dequeue. Insert an integer deque into a
+    string-keyed tree, remove it and drain both ends, including an empty pop.
+    Compare an integer-keyed tree against a dictionary. Insert 8, 3, 14, 10,
+    11, 17 and 3 with their decimal strings, then remove the two-child root 8.
+    For 500 steps starting at i = 0, update seed from 7 by multiplying by
+    109, adding 89 and reducing modulo 65536. Use seed modulo 41 as the key.
+    Every third step starting at zero removes the key. Otherwise store str(i).
+    Check removal results, lookup, size and sorted items against the model.
+  Examples:
+    Given:
+      enqueued: ["first","second"]
+      operations: ["items","dequeue","items"]
+    Expect:
+      saved_snapshot: ["first","second"]
+      removed: "first"
+      remaining: ["second"]

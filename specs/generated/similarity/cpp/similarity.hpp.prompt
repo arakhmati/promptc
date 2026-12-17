@@ -1,0 +1,14 @@
+Header: generated/similarity/cpp/similarity.hpp
+  Behavior:
+    Declare the public function from src/similarity.prompt. Use #pragma once
+    and include <cstdint> and <vector>. Declare std::int64_t squared_distance(
+    const std::vector<std::int64_t>& left, const std::vector<std::int64_t>&
+    right). Two equal-length integer vectors yield the sum of the squares of
+    their coordinate differences. Keep the dependency on vectors.hpp and
+    argument parsing inside similarity.cpp.
+  Examples:
+    Given:
+      left: [1, 2]
+      right: [4, 6]
+    Expect:
+      result: 25

@@ -1,0 +1,69 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "report": {
+      "inputs": {
+        "samples": "List[integer]"
+      },
+      "returns": "text",
+      "behavior": "Ask signal_ops.analyze for the channel metrics. Format one line\nin the order min, max, variation, energy. Write each label and\ndecimal value with an equals sign and separate pairs by one space.",
+      "examples": [
+        {
+          "given": {
+            "samples": [
+              -3,
+              1,
+              1,
+              -2
+            ]
+          },
+          "expect": {
+            "result": "min=-3 max=1 variation=7 energy=15"
+          }
+        },
+        {
+          "given": {
+            "samples": []
+          },
+          "expect": {
+            "result": "min=0 max=0 variation=0 energy=0"
+          }
+        },
+        {
+          "given": {
+            "samples": [
+              -32768,
+              32767,
+              -32768
+            ]
+          },
+          "expect": {
+            "result": "min=-32768 max=32767 variation=131070 energy=3221159937"
+          }
+        }
+      ],
+      "pure": true
+    },
+    "main": {
+      "inputs": {},
+      "returns": "none",
+      "behavior": "Read one signed 16-bit PCM sample per command-line argument.\nPrint the report, followed by a newline. With no arguments,\nreport an empty channel.",
+      "examples": []
+    }
+  },
+  "uses": [
+    "signal_ops"
+  ],
+  "type_refs": {
+    "List[integer]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+Uses: signal_ops
+
+Pure Function report:
+  Inputs:
+    samples: List[integer]
+  Returns: text
+  Behavior:
+    Ask signal_ops.analyze for the channel metrics. Format one line
+    in the order min, max, variation, energy. Write each label and
+    decimal value with an equals sign and separate pairs by one space.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+    Expect:
+      result: "min=-3 max=1 variation=7 energy=15"
+
+    Given:
+      samples: []
+    Expect:
+      result: "min=0 max=0 variation=0 energy=0"
+
+    Given:
+      samples: [-32768, 32767, -32768]
+    Expect:
+      result: "min=-32768 max=32767 variation=131070 energy=3221159937"
+
+Function main:
+  Inputs:
+  Returns: none
+  Behavior:
+    Read one signed 16-bit PCM sample per command-line argument.
+    Print the report, followed by a newline. With no arguments,
+    report an empty channel.

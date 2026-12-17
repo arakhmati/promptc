@@ -1,0 +1,20 @@
+Header: generated/lookup/cpp/lookup.hpp
+  Behavior:
+    Expose the generic Lookup variant from src/lookup.prompt. Use #pragma
+    once and include <cstdint>, <variant> and <vector>. Define Lookup<Value>
+    as std::variant<Value, std::monostate>. Found carries the value and
+    Missing uses the empty alternative. Declare Lookup<std::int64_t>
+    lookup(const std::vector<std::int64_t>& values, std::int64_t index).
+    Keep the zero-based lookup and command-line handling in lookup.cpp.
+  Examples:
+    Given:
+      values: [8, 0, 5]
+      index: 1
+    Expect:
+      result: {"Found": 0}
+
+    Given:
+      values: [8, 0, 5]
+      index: -1
+    Expect:
+      result: {"Missing": null}

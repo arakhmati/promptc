@@ -1,0 +1,42 @@
+Test: test_project.py
+  Behavior:
+    Invoke the driver from outside a temporary project whose path contains
+    a space. Discover the legacy build settings from the prompt's ancestors.
+    Preserve Uses and Requires in the AST across all target selections and
+    when the manifest is removed. Inspect a mocked model request to ensure
+    that only the selected target's guidance and version accompany the AST.
+
+    Check that selecting all targets respects the configured list. Keep
+    generated sources and locks under generated and stage builds under
+    build. Reject missing capabilities or an unavailable Python version
+    before publishing a lock. Accept the corrected configuration.
+
+    With suitable native compilers, request a C++ library explicitly even
+    when only Python is listed. Exercise Rust 2024 and C++23 settings.
+    Switching the default must change the selected build and preserve
+    existing locks. Editing a target's language version or guidance must
+    invalidate only that target's snapshot.
+  Examples:
+    Given:
+      requires: ["keyboard","graphics"]
+      python_capabilities: ["graphics"]
+    Expect:
+      accepted: false
+      diagnostic_contains: "keyboard"
+      lock_written: false
+
+    Given:
+      configured_targets: ["python"]
+      target: "all"
+      prompt: "src/client.prompt"
+    Expect:
+      source: "generated/python/client.py"
+      lock: "generated/python/client.lock.json"
+      staged: "build/python/client.py"
+
+    Given:
+      previous_rust_edition: "2024"
+      current_rust_edition: "2021"
+    Expect:
+      stale_targets: ["rust"]
+      verified_targets: ["python","cpp"]

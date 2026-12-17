@@ -1,0 +1,52 @@
+Module: library
+
+Class Metrics:
+  Fields:
+    minimum: integer
+    maximum: integer
+    variation: integer
+    energy: integer
+
+Pure Function analyze:
+  Inputs:
+    samples: List[integer]
+  Returns: Metrics
+  Behavior:
+    Analyze a channel of signed 16-bit PCM audio in time order.
+    The channel holds at most 2147483647 samples.
+    Report the smallest and largest sample. For variation, add the
+    absolute differences between consecutive samples. For energy,
+    add the squares of all samples. Keep both sums exact.
+    An empty channel has four zero metrics.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+    Expect:
+      minimum: -3
+      maximum: 1
+      variation: 7
+      energy: 15
+
+    Given:
+      samples: []
+    Expect:
+      minimum: 0
+      maximum: 0
+      variation: 0
+      energy: 0
+
+    Given:
+      samples: [-7]
+    Expect:
+      minimum: -7
+      maximum: -7
+      variation: 0
+      energy: 49
+
+    Given:
+      samples: [-32768, 32767, -32768]
+    Expect:
+      minimum: -32768
+      maximum: 32767
+      variation: 131070
+      energy: 3221159937

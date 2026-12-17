@@ -1,0 +1,8 @@
+Binding signal_ops:
+  Description: Measure a single channel of signed 16-bit PCM audio.
+  Classes:
+    Metrics
+  Functions:
+    analyze
+  Arguments: named
+  Release GIL: analyze

@@ -1,0 +1,23 @@
+Header: generated/similarity/cpp/vectors.hpp
+  Behavior:
+    Expose the public functions in src/vectors.prompt under namespace vectors.
+    Use #pragma once and include <cstdint> and <vector>. Declare dot and add.
+    Both accept left and right as const references to std::vector<std::int64_t>
+    of equal length. The dot function returns a std::int64_t scalar. The add
+    function returns a new std::vector<std::int64_t>. Keep the size check and
+    implementations in vectors.cpp.
+    The C++ client includes this header from similarity.cpp.
+  Examples:
+    Given:
+      function: "dot"
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: 32
+
+    Given:
+      function: "add"
+      left: [1, 2, 3]
+      right: [4, 5, 6]
+    Expect:
+      result: [5, 7, 9]

@@ -1,0 +1,26 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Rust",
+  "source": "signal_report.prompt",
+  "output": "signal_report.rs",
+  "source_sha256": "95636905b893b6a6750829fcb435c8f2f31103398c262249bfb01eac28e1c532",
+  "output_sha256": "945f324da397e46edededb41b7462ca11531d26d5abd1780ec5c3100cd70c16c",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
+  "settings": {
+    "edition": "2024",
+    "guidance": "Prefer safe Rust, borrowing inputs and owning results."
+  },
+  "contract_tests_sha256": "75d1ad05d8160fcc4c08a897db322d9be9d1ee7ff1a4563cfe8716e0c139633a",
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "rust",
+  "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
+  "dependency_locks_sha256": {
+    "signal_ops": "1efb042d01390ae509497e1e871d9ae84710865a31e4c45c7b5933223851ca31"
+  }
+}

@@ -1,0 +1,44 @@
+Test: test_promptc.py
+  Behavior:
+    Exercise the driver in temporary directories with saved Python
+    responses and a mocked model request. Parse the Summary class and
+    summarize function, preserve example order and partial expectations,
+    and accept a prompt without examples. Reject Struct, duplicate class
+    members, incomplete examples and invalid purity declarations.
+
+    Check that purity applies to the selected function across languages,
+    reaches the model with its meaning and invalidates an older snapshot.
+    Detect global state, caller mutation, user input and output, files and
+    randomness through local helpers before importing the candidate. Guard
+    indirect console access during examples. Permit sorting a local copy
+    and printing from a separate ordinary function.
+
+    Preserve both accepted files when a replacement fails purity checks or
+    a later example. Verify exact prompt and implementation bytes, then
+    test behavior independently. Parse Uses offline, report missing and
+    cyclic dependencies and reject path traversal. Stage direct and
+    transitive dependencies for imports and external rules. Check that
+    each lock pins its direct dependency and that changes propagate from
+    the deepest dependency up to the caller as snapshots are renewed.
+  Examples:
+    Given:
+      function: "summarize"
+      examples: [[],[2,-1,5]]
+    Expect:
+      ordered_expectations: [{"count":0},{"total":6}]
+
+    Given:
+      replacement: "Return the length for both count and total."
+      values: [2,-1,5]
+      expected_total: 6
+    Expect:
+      accepted: false
+      previous_source_preserved: true
+      previous_lock_preserved: true
+
+    Given:
+      imports: {"summary":["stats"],"stats":["arithmetic"]}
+      edited: "arithmetic.py"
+    Expect:
+      refresh_order: ["arithmetic","stats","summary"]
+      direct_dependencies_of_summary: ["stats"]

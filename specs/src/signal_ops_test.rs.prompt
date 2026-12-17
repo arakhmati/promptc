@@ -1,0 +1,17 @@
+Test: src/signal_ops_test.rs
+  Behavior:
+    Read standard input to the end and parse whitespace-separated signed
+    integers into a Vec of i64. Fail on a malformed sample. Borrow the slice
+    for one call to the sibling signal_ops module's analyze function.
+    Write its minimum, maximum, total variation and sum of squares as four
+    space-separated decimal integers followed by a newline. Preserve a lone
+    negative sample as both extrema and handle an empty stream.
+  Examples:
+    Given:
+      stdin: "-7"
+    Expect:
+      stdout: "-7 -7 0 49\n"
+    Given:
+      stdin: ""
+    Expect:
+      stdout: "0 0 0 0\n"

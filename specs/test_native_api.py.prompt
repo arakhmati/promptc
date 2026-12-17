@@ -1,0 +1,41 @@
+Test: test_native_api.py
+  Behavior:
+    Check Rust and C++ snippets against a geometry library containing
+    classes, a variant, a function, a constant and a mutable variable.
+    Resolve nested Rust imports, raw identifiers, namespace aliases and
+    qualified variant cases. Allow explicit facade exports. Reject hidden
+    modules, undeclared members and wildcard imports from prompt modules.
+    Ignore comments, string literals, unrelated imports and local helpers.
+
+    Check that each declaration has a public counterpart. A private
+    definition, a method or a call inside another function cannot satisfy
+    a free function declaration. For split C++, check public declarations
+    in the header and the program entry point in the implementation.
+    Check dependency access in both files and identify the offending file
+    and qualified name in diagnostics. Preserve the input AST.
+  Examples:
+    Given:
+      language: "Rust"
+      variant: "geometry::Hit"
+      cases: ["Found", "Miss"]
+      imports: ["geometry::Hit::Found", "geometry::Hit::Miss"]
+    Expect:
+      accepted: true
+
+    Given:
+      language: "C++"
+      aliases: {"a":"geometry","b":"a"}
+      access: "b::helper"
+    Expect:
+      accepted: false
+      diagnostic_contains: "geometry::helper"
+
+    Given:
+      language: "C++"
+      declared_functions: ["length"]
+      header: "line.hpp"
+      header_functions: []
+      implementation_functions: ["length"]
+    Expect:
+      accepted: false
+      diagnostic_contains: "line.hpp: missing public function length"

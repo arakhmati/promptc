@@ -1,0 +1,85 @@
+{
+  "classes": {},
+  "variants": {},
+  "functions": {
+    "extrema": {
+      "inputs": {
+        "samples": "List[integer]"
+      },
+      "returns": "Pair[integer, integer]",
+      "behavior": "Return the smallest and largest samples in that order. The C++ caller\nhandles empty channels and supplies at most 2147483647 samples.\nPreserve the full signed 64-bit values so the caller can detect\nsamples outside the signed 16-bit PCM range.\n\nImplement signal_extrema in C using the private declaration in\nsignal_ops.abi.h. The arguments are a read-only int64_t array, its\nsize_t count and two int64_t output pointers for the minimum and\nmaximum. Initialize both bounds from the first sample. Scan the\nremaining samples once, updating either bound when needed. Write\nboth results through the output pointers and return void.",
+      "examples": [
+        {
+          "given": {
+            "samples": [
+              -3,
+              1,
+              1,
+              -2
+            ]
+          },
+          "expect": {
+            "result": [
+              -3,
+              1
+            ]
+          }
+        },
+        {
+          "given": {
+            "samples": [
+              -7
+            ]
+          },
+          "expect": {
+            "result": [
+              -7,
+              -7
+            ]
+          }
+        },
+        {
+          "given": {
+            "samples": [
+              -32768,
+              32767,
+              -32768
+            ]
+          },
+          "expect": {
+            "result": [
+              -32768,
+              32767
+            ]
+          }
+        }
+      ],
+      "pure": true
+    }
+  },
+  "module": "library",
+  "type_refs": {
+    "List[integer]": {
+      "name": "List",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    },
+    "Pair[integer, integer]": {
+      "name": "Pair",
+      "arguments": [
+        {
+          "name": "integer",
+          "arguments": []
+        },
+        {
+          "name": "integer",
+          "arguments": []
+        }
+      ]
+    }
+  }
+}

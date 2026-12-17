@@ -6,7 +6,7 @@
   "output": "relay.rs",
   "source_sha256": "1919cb0669699b6d5b0696cfe5ed9563078969e0ca70c07f10c8cc97680f85e6",
   "output_sha256": "4714b1f1eaa125be13f3a867ce6c8b93ad8b57734e1ebdb96ef76459661dcd25",
-  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -25,6 +25,6 @@
     "relay.template.html": "a4926a46dc159ab44311cfa7ba0dc97a3e87b614a561b06b7d06eac82432d995"
   },
   "dependency_locks_sha256": {
-    "ecs": "98875ea517f9cb8a8356188774c9515536818d4d783e458285975f6c5d892115"
+    "ecs": "c043117e6cd5d7090a2b6928df476651aabf935d87fbed3be8d71dee0e95eadc"
   }
 }

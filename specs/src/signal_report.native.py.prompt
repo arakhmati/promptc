@@ -1,0 +1,15 @@
+Test: src/signal_report.native.py
+  Behavior:
+    Take a native signal report executable as the first argument. Read the
+    report function's examples from the JSON specification on standard input.
+    Invoke the program once per example, passing each sample as a separate
+    signed decimal argument in order. Use no sample arguments for an empty
+    channel. Require a successful exit within thirty seconds and compare
+    the exact printed line, including the trailing newline, with expect.result.
+    Show the arguments and actual output on failure. Report the passed count.
+  Examples:
+    Given:
+      samples: [-3,1,1,-2]
+    Expect:
+      arguments: ["-3","1","1","-2"]
+      stdout: "min=-3 max=1 variation=7 energy=15\n"

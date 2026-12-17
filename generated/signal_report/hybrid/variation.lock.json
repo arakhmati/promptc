@@ -1,0 +1,30 @@
+{
+  "format": 4,
+  "validation": "source-only",
+  "target": "Assembly",
+  "source": "variation.prompt",
+  "output": "variation.S",
+  "source_sha256": "7c6b9df731d11bccca24c06456e612c8cec8fb3cb39d7e46ec4f9302f889e9f4",
+  "output_sha256": "761faca33ef04886c99501bfd6943de078abfdc5822b47e0c25e46fa2ca3ddc9",
+  "compiler_sha256": "f998b104a2f29071c09469657a96175970efd8e78dcdae1d418efda5b55986a9",
+  "settings": {
+    "language": "assembly",
+    "arch": "x86_64",
+    "abi": "sysv"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 3,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "signal_report",
+  "instance": "hybrid",
+  "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
+  "abi_header": "signal_ops.abi.h",
+  "abi_header_sha256": "626ce85cb46666d8f4f2f3775c9acb8987a06d5aa88802f8fd5be40deac5cdd0",
+  "symbol": "signal_variation",
+  "support_sha256": {
+    "variation_test.cpp": "90c42bd2e0991770b578cce391b7331b1aa13b4a58fe0d0183cb9424c0513611"
+  }
+}

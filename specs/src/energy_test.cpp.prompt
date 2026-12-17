@@ -1,0 +1,15 @@
+Test: src/energy_test.cpp
+  Behavior:
+    Include signal_ops.abi.h and call the CUDA energy routine directly.
+    Read a nonempty, whitespace-separated sequence of signed 16-bit PCM
+    samples into 64-bit words. Reject invalid input and counts above 2147483647.
+    Pass the buffer, count and output address to signal_energy_cuda. If the
+    returned error pointer is non-null, print the message to standard error
+    and exit with failure. Otherwise print the exact energy as a JSON integer
+    on one line for the driver to compare against the energy examples.
+  Examples:
+    Given:
+      stdin: "-32768 32767 -32768"
+    Expect:
+      stdout: "3221159937\n"
+      exit_code: 0

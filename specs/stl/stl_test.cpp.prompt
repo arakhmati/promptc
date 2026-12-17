@@ -1,0 +1,22 @@
+Test: stl/stl_test.cpp
+  Behavior:
+    Exercise all five containers through stl.hpp using C++ assertions. Push
+    two strings into a linked list, stack and queue. Check sizes, access and
+    removal order and preserve an independent copy of the old queue contents.
+    Store a deque of integers in a tree under the key work. Check lookup,
+    removal, both end operations and the empty optional.
+    Use std::map as the reference for a tree with integer keys and text values.
+    Insert keys 8, 3, 14, 10, 11, 17 and 3 with their decimal names. Copy the
+    tree before removing 8 and verify the old copy still contains that root.
+    Compare size and ordered key-value pairs after removal and after 500 edits.
+    Start with seed 7 and update it to (109 * seed + 89) modulo 65536 per step.
+    Use key seed modulo 41. At indices divisible by three remove the key and
+    verify its absence. Otherwise store the decimal index and check its lookup.
+  Examples:
+    Given:
+      insert: [8,3,14,10,11,17,3]
+      remove_after_copy: 8
+    Expect:
+      removed: "8"
+      original_root_value: "8"
+      remaining_keys: [3,10,11,14,17]

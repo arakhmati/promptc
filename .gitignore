@@ -7,3 +7,4 @@ relay.html
 build/
 *.so
 *.pyd
+generated/**/tmp-promptc-*/

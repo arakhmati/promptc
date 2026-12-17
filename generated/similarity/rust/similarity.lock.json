@@ -6,7 +6,7 @@
   "output": "similarity.rs",
   "source_sha256": "3d9b82dae76e23fd7ab26cb6489d08fbaad8bf5f48e3d62940972cc27459a87e",
   "output_sha256": "88aab14a792ec155c56363326c5aa6bbbaced1921aefab8bc6dde8ff99e1276a",
-  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -21,6 +21,6 @@
   "instance": "rust",
   "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
   "dependency_locks_sha256": {
-    "vectors": "fd0c58dc94bfc8878148bf3956c16e0e32106cd8a9e2b2d029933276a9fe626f"
+    "vectors": "9b5b00988131f7db694fd6d49cedeada676082fe0e93459f2db1c69799ff9afd"
   }
 }

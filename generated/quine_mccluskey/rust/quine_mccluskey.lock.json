@@ -6,7 +6,7 @@
   "output": "quine_mccluskey.rs",
   "source_sha256": "4041487e3a7e2cdebc825600a5a1db4614b5d36cdf38c104a2aa16f7fe33b9c2",
   "output_sha256": "bce45b120e3cbfb894047271004c76b1e5dc49d094bf8e51a8948e9594b4eb0f",
-  "compiler_sha256": "821fe73d814d7280f7a4da8d6787fc0f7adfa657b80c4d0c5b004da60854f8df",
+  "compiler_sha256": "c72d6c3ed7f4cfd4326663d3cb0a696bbf4943fa15584512ff1f59724d72b25e",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

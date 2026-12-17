@@ -1,0 +1,49 @@
+Module: library
+
+Pure Function energy:
+  Inputs:
+    samples: List[integer]
+  Returns: integer
+  Behavior:
+    Sum the squares of the samples exactly on the GPU. The C++ caller
+    handles empty channels and supplies at most 2147483647 signed 16-bit
+    PCM samples, each stored in a signed 64-bit word.
+
+    Implement the private C entry point signal_energy_cuda declared in
+    signal_ops.abi.h. It takes a read-only int64_t array, its size_t count
+    and an int64_t output pointer. Allocate one device buffer for the
+    samples and one extra aligned 64-bit word. Copy the samples to the GPU
+    and zero the extra word for the sum.
+
+    Launch 256 threads per block. Round the count up to whole blocks and
+    cap the grid at 4096 blocks. Each thread starts at its global index,
+    strides by the total thread count and accumulates squares in an
+    unsigned 64-bit integer. Lanes past the end contribute zero and
+    participate in every reduction for their warp.
+
+    Within each 32-lane warp, sum by shuffling down at offsets 16, 8, 4,
+    2 and 1. Lane zero writes its warp's sum to shared memory. Synchronize
+    the block. The first warp sums the eight partials with its remaining
+    lanes set to zero. Its first lane adds the block sum to the device
+    total with one 64-bit atomic addition.
+
+    Check allocation, transfers, initialization, launch and cleanup.
+    Copy the sum back to the host and release the allocation on every
+    path after allocation succeeds. On failure return the first CUDA
+    error string and leave the output untouched. On success write the
+    result through the output pointer and return a null pointer.
+  Examples:
+    Given:
+      samples: [-3, 1, 1, -2]
+    Expect:
+      result: 15
+
+    Given:
+      samples: [-7]
+    Expect:
+      result: 49
+
+    Given:
+      samples: [-32768, 32767, -32768]
+    Expect:
+      result: 3221159937

@@ -1,0 +1,22 @@
+Test: stl/stl_test.rs
+  Behavior:
+    Import the five classes from the sibling stl module and write three Rust
+    tests. Check owned strings in the list, stack and queue, matching sizes,
+    optional reads and removals. A snapshot must retain the old queue order.
+    Insert an integer deque into a tree with a String key. Borrow the key
+    for lookup and removal, then drain the returned deque from both ends.
+    For ordered map behavior compare with BTreeMap. Insert integer keys
+    8, 3, 14, 10, 11, 17 and 3 paired with their decimal strings. Clone the
+    tree, remove 8 from the working tree and confirm the clone retains it.
+    Repeat 500 steps from seed 7 using (109 * seed + 89) modulo 65536 and
+    key seed modulo 41. Remove every third step starting at zero and otherwise
+    insert the step's decimal text. Compare returned options, lookup, size
+    and ordered pairs with the reference after every edit.
+  Examples:
+    Given:
+      key: "work"
+      before_insert: [["push_back",3],["push_front",2]]
+      after_remove: ["pop_back","pop_front","pop_front"]
+    Expect:
+      stored_items: [2,3]
+      results: [3,2,null]

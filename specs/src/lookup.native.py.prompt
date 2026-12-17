@@ -1,0 +1,22 @@
+Test: src/lookup.native.py
+  Behavior:
+    Read lookup examples from the prompt AST on standard input. Invoke the
+    supplied native program with the values joined by commas and a decimal
+    index. Preserve the empty string as the first argument for an empty list.
+    Allow ten seconds per call. Require exactly one line of JSON and compare
+    its decoded and reserialized result with the expected tagged value.
+    Distinguish a found zero from a missing index and preserve null payloads.
+    Report the failing arguments and actual output or print the passed count.
+  Examples:
+    Given:
+      values: [8,0,5]
+      index: 1
+    Expect:
+      arguments: ["8,0,5","1"]
+      result: {"Found":0}
+    Given:
+      values: []
+      index: 0
+    Expect:
+      arguments: ["","0"]
+      result: {"Missing":null}
