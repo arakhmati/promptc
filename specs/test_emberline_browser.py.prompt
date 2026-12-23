@@ -6,7 +6,16 @@ Test: test_emberline_browser.py
     by the compiled clients. Play each mission with mouse and touch,
     verify undo, score and retry, and fail on browser errors. Never
     build native code. Skip only if browser dependencies are missing.
+    Try the exported file URL first. If Chromium policy blocks file
+    navigation, supply the same HTML through a local Playwright route
+    with no live query or server. Keep all assertions and propagate
+    other navigation failures.
   Examples:
+    Given:
+      file_navigation: "net::ERR_BLOCKED_BY_ADMINISTRATOR"
+    Expect:
+      live: false
+      run_campaign: true
     Given:
       level: "Pine Hollow"
       moves: [[1,2],[4,3],[3,2]]

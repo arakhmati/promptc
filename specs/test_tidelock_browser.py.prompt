@@ -9,7 +9,17 @@ Test: test_tidelock_browser.py
     to the selected implementation and reports startup failures. When Node is
     installed, exercise the ES module and the live command protocol directly.
     Check that inputs stay unchanged and finished matches stop immediately.
+    For offline games try the exported file with the live query first.
+    If Chromium policy blocks file navigation, serve those same bytes
+    through a local Playwright route without the live query. Retain all
+    offline assertions, propagate other failures and keep the scripted
+    live server test separate.
   Examples:
+    Given:
+      file_navigation: "net::ERR_BLOCKED_BY_ADMINISTRATOR"
+    Expect:
+      live: false
+      initial_units: 300
     Given:
       initial_units: 300
       order: [3,24,16]

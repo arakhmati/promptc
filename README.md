@@ -213,7 +213,7 @@ Test: src/energy_test.cpp
       stdout: "15\n"
 ```
 
-The three generated pybind11 wrappers use their own binding prompts
+The four generated pybind11 wrappers use their own binding prompts
 directly. Each prompt selects the declarations exposed to Python.
 
 | Binding prompt | Generated wrapper | Python API |
@@ -221,6 +221,7 @@ directly. Each prompt selects the declarations exposed to Python.
 | [vectors.prompt](bindings/vectors.prompt) | [vectors.bind.cpp](generated/similarity/accelerated/vectors.bind.cpp) | `dot` and `add` |
 | [signal_ops.prompt](bindings/signal_ops.prompt) | [signal_ops.bind.cpp](generated/signal_report/hybrid/signal_ops.bind.cpp) | `Metrics` and `analyze` |
 | [wildfire.prompt](bindings/wildfire.prompt) | [wildfire.bind.cpp](generated/emberline/hybrid/wildfire.bind.cpp) | `forecast` |
+| [battle.prompt](bindings/battle.prompt) | [battle.bind.cpp](generated/tidelock/hybrid/battle.bind.cpp) | `advance` |
 
 Browser games keep markup and JavaScript in separate files. The
 exporter inlines the selected scripts into the template at build time.
@@ -401,7 +402,7 @@ module and specifies how each caller crosses a language boundary.
   instances. `--instance all` includes mixed and browser instances.
 - Select a mixed instance by name, such as `--instance accelerated` or
   `--instance hybrid`. Choose either `--instance` or `--target` per command.
-- A C, assembly or CUDA module in a C ABI binding is private and has one C++
+- A C, Rust, assembly or CUDA module in a C ABI binding is private and has one C++
   caller. It has its own contract, source prompt, test client and lock.
   Use `--target cuda` for a unique matching instance or select one by name.
   Its exact calling convention comes from the private ABI header.

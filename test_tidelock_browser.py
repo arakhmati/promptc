@@ -10,6 +10,7 @@ import play_tidelock as game
 import promptc_browser
 
 try:
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 except ImportError:
     sync_playwright = None
@@ -84,7 +85,16 @@ class TidelockTests(unittest.TestCase):
             return page
         if server:
             page.route("http://tidelock.test/**", server)
-        page.goto("http://tidelock.test/?live=1" if server else self.url)
+            page.goto("http://tidelock.test/?live=1")
+        else:
+            try:
+                page.goto(self.url)
+            except PlaywrightError as error:
+                if "net::ERR_BLOCKED_BY_ADMINISTRATOR" not in str(error):
+                    raise
+                url = "http://tidelock.test/Tidelock.html"
+                page.route(url, lambda route: route.fulfill(body=self.page_text, content_type="text/html"))
+                page.goto(url)
         page.wait_for_function("ready")
         return page
 

@@ -10,6 +10,7 @@ import unittest
 from promptc_trials import exercise, parse_suite
 
 try:
+    from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 except ImportError:
     sync_playwright = None
@@ -31,7 +32,14 @@ class OfflineTests(unittest.TestCase):
                 page = browser.new_page(viewport={"width": 390 if mobile else 1280, "height": 800},
                                         is_mobile=mobile, has_touch=mobile, reduced_motion="reduce")
                 page.on("pageerror", lambda e: errors.append(str(e)))
-                page.goto(export.as_uri())
+                try:
+                    page.goto(export.as_uri())
+                except PlaywrightError as error:
+                    if "net::ERR_BLOCKED_BY_ADMINISTRATOR" not in str(error):
+                        raise
+                    url = "http://emberline.test/Emberline.html"
+                    page.route(url, lambda route: route.fulfill(path=export, content_type="text/html"))
+                    page.goto(url)
                 self.assertFalse(page.evaluate("live"))
                 if not mobile:
                     path = ROOT / "src/wildfire.test.prompt"
