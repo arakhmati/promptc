@@ -32,7 +32,7 @@
   "output": "energy.cu",
   "source_sha256": "73d9ac995e85dd985492a88b6f00a85d507d908f4cd2fb823e17b242fa59c242",
   "output_sha256": "5285878000ab5dc96dc09460c83668a6b24edd30e2d95b8bec1ee9df8f740e2a",
-  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
+  "compiler_sha256": "430018f0eacbc37ffe6a8dbdd2cfe66d3b6c9302672967111b11321ad6566276",
   "settings": {
     "language": "cuda",
     "arch": "native",

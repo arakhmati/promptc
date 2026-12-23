@@ -40,7 +40,7 @@
   "output": "similarity.py",
   "source_sha256": "c31171a1d9b324c88fe30a97f7c669fe15d1293a61dfc6cb8a81793ecb9ef8a8",
   "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
-  "compiler_sha256": "6b7858149fefcb2a12307b66c7094957a9e3fce891d063ecac8cc8ddebbcee56",
+  "compiler_sha256": "23bc322eb471727377d34d38df4ed7debface0aa5e7dde714a8ca6ceadd39742",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -55,7 +55,7 @@
   "instance": "accelerated",
   "instance_sha256": "961bc673af2a90588a1f7cb769b09f80618137e03908e3ab040ee5e91f1e310f",
   "dependency_locks_sha256": {
-    "vectors": "39c479d05c391149633ae654ab83af910aba78e09bd47382e567e5dea9e31395"
+    "vectors": "4bc9934a8b496a6e8465fafe96f9599ced6fccd410ee4b0ec019e53022ddc631"
   },
   "bindings": {
     "vectors": {

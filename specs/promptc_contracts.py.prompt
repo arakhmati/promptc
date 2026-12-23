@@ -1,0 +1,55 @@
+Script: promptc_contracts.py
+  Behavior:
+    Parse application contracts without running adapters. Start with
+    Contract and a simple name. At indentation two allow repeated Import
+    lines, an optional Adapter JSON argument array, a Rebuild block and
+    named Scenario, Performance and Formula cases. Allow only one adapter
+    and one recipe per resolved contract. In Rebuild use one File per
+    input, one Command array and one Output per file with its lowercase
+    SHA-256 after a space. Delegate recipe checks to promptc_reconstruct.
+    Require JSON fields, simple names for inputs, dotted paths for
+    expectations, four spaces for Expression and paired Given and Expect
+    lines and six for fields. Allow multiple examples and blank lines.
+    Permit an optional Behavior paragraph immediately below the name
+    of each case, indented six spaces under a four-space Behavior
+    header. Preserve it in the AST. Reject an empty paragraph.
+    Reject unknown declarations, duplicate fields or names, empty cases,
+    malformed or nonfinite JSON and bad expressions. Check formula inputs
+    and a single numeric result per formula example. In scenario expectations
+    bind all formula inputs to observed paths and accept optional finite
+    nonnegative tolerance. Require at least one inclusive upper bound on
+    total_ms, mean_ms, p95_ms or max_ms for performance cases.
+
+    File specifications can import named Section prompts at indentation
+    two before Behavior. Each has its own Behavior and Examples. Resolve
+    imports relative to the declaring path within the workspace. Require
+    safe relative .prompt paths without traversal or symlinks. Check
+    section types and simple names. Leave typed module imports to Uses.
+    Sections
+    use .section.prompt. Detect cycles and missing modules. Expand local
+    behavior and examples before imported sections in depth first written
+    order. Resolve a shared import only once. Preserve origins in resolved
+    cases and report dependencies for coverage and planning. Keep raw
+    parsing independent of the filesystem.
+  Examples:
+    Given:
+      root: "contracts/payments.prompt"
+      import: "payments/formulas.prompt"
+    Expect:
+      dependency: "contracts/payments/formulas.prompt"
+      executes: false
+    Given:
+      imports: ["a.prompt","b.prompt"]
+      shared_child: "values.prompt"
+    Expect:
+      shared_expansions: 1
+    Given:
+      chain: ["a.prompt","b.prompt","a.prompt"]
+    Expect:
+      error_contains: "cycle"
+    Given:
+      formula: "floor(income / 4)"
+      inputs: {"income":"client.income"}
+      tolerance: -1
+    Expect:
+      accepted: false

@@ -121,7 +121,7 @@
   "output": "ecs.rs",
   "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "7d0fd97ff7e3a04db7a178785dfdfb4b78c1d3d2107f5d4d6134c423a43369ca",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

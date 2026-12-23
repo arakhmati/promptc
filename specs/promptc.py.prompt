@@ -1,5 +1,13 @@
 Script: promptc.py
   Behavior:
+    Run a selected executable after verification and build.
+    Create a new single-language instance and its file prompts through
+    add-target. Run examples via the JSON protocol when selected.
+    List language profiles and their tool requirements with targets.
+    Resolve registered aliases in generation, type display, snapshots,
+    builds and tests. Use the selected profile for file extensions,
+    build commands and example runners. Reject unavailable tests explicitly.
+    Compose named browser instances with locked simulation dependencies.
     Pin standalone WGSL shader assets with the HTML and JavaScript.
     Offer project creation, dependency installation and locking, Git
     semantic diffs, and entry-based commands. Generate stale targets
@@ -71,7 +79,25 @@ Script: promptc.py
     selected instances with the reference. Benchmark verified standalone
     Python functions. Enumerate configurations with tune and test any
     chosen --apply candidate before publishing it.
+
+    Accept Contract and Section prompts and file-level Import declarations.
+    Keep parse pure. For ast and check resolve imports on disk and validate
+    an application contract without executing code. Resolve imported file
+    sections for generators. Retain the original contract of typed Uses.
+    Dispatch formulas, scenarios, drift, performance, pack, reconstruct and
+    audit to promptc_audit with a required contract path. Allow --json for
+    reports, --archive and --sha256 for verified references, and --output
+    for pack or reconstruct. Fail unsupported combinations. Keep the compiler fingerprint
+    current for every source snapshot, including the new parsing code.
   Examples:
+    Given:
+      arguments: ["--version"]
+    Expect:
+      stdout: "promptc 1.0.0"
+    Given:
+      arguments: ["audit","contracts/payments.prompt","--json"]
+    Expect:
+      includes: ["scenarios","performance","formulas","reconstruction"]
     Given:
       prompt: "Package: forest\nPublic Class Tree:\nInternal Variable count: integer\nPrivate Constant _LIMIT: integer = 9"
     Expect:

@@ -10,9 +10,22 @@ Script: promptc_changes.py
     strategy and implementation in the instance lock. Extract Python
     definitions using the AST, native bodies by balanced braces outside
     literals and comments, and fall back to the whole file when ambiguous.
+    In JavaScript, isolate only the bodies of unique top-level function
+    declarations with plain parameter names and optional named exports.
+    Ignore comments and quoted text. Use the whole file for automatic
+    regeneration if a range is uncertain, including regular expression
+    literals, interpolated templates and unbalanced delimiters. A scoped
+    response must preserve parameter names and order.
     Replace only selected functions and explicitly requested helpers,
     preserving other bytes. Fail closed on ambiguous or missing ranges.
+    Name Contract and Section changes in Git reports and recommend
+    auditing changed application contracts and their executable cases.
   Examples:
+    Given:
+      changed_contract: "gameplay"
+    Expect:
+      name: "gameplay"
+      action: "audit"
     Given:
       change: "Add an example for step"
     Expect:
@@ -25,3 +38,10 @@ Script: promptc_changes.py
       response: "def keep(): return 9\ndef double(x): return 2*x\n"
     Expect:
       source: "def keep(): return 1\ndef double(x): return 2*x\n"
+
+    Given:
+      selected: ["twice"]
+      previous: "export function twice(n) { return n }"
+      response: "function twice(n) { return n * 2 }"
+    Expect:
+      source: "export function twice(n) { return n * 2 }"

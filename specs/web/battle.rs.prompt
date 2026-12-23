@@ -1,0 +1,17 @@
+Script: web/battle.rs
+  Behavior:
+    Import the generated Rust battle module unchanged. Expose a reusable
+    signed 32-bit word buffer to WebAssembly callers. Declare its exports
+    for Rust editions through 2024. Accept a flat frame
+    followed by order triples or row-major terrain followed by unit triples.
+    Convert to the module's integer vectors, call advance or compute_influence
+    and replace the buffer with the resulting frame or flattened planes.
+    Return the output word count and allow the caller to retrieve its address.
+  Examples:
+    Given:
+      frame: []
+      orders: []
+      steps: 0
+    Expect:
+      words: 922
+      tick: 0

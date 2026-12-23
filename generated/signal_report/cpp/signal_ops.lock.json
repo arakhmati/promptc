@@ -32,7 +32,7 @@
   "output": "signal_ops.cpp",
   "source_sha256": "7dbcae7ed2cbe925d3b1c86fd7069eafe43f722d28bb44af090aefe4dd2958e4",
   "output_sha256": "e6bc52efc392736c2662c9f0dc5eae868584f9b873a3cf4ea0468f77b14ac35b",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

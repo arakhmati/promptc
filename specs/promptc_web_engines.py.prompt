@@ -1,0 +1,60 @@
+Script: promptc_web_engines.py
+  Behavior:
+    Build a browser engine from an implementation and its selected adapter.
+    Stage Rust as a wasm32 library and C++ as a WebAssembly reactor, then
+    use the requested edition or standard. Let the adapter declare exports
+    and embed the bytes in its sibling loader. For Python, include the module
+    and adapter and select a versioned Pyodide runtime. Use the configured
+    runtime location when supplied. Report unavailable compilers, missing
+    target support and compile errors. Never substitute another engine.
+    Keep temporary compiler files outside the tracked source tree or in
+    a disposable build folder. Return JavaScript safe for inline export.
+    Accept only rust, cpp and python. For both WebAssembly targets
+    create a temporary directory under the requested output directory.
+    Write engine.wasm there. Require a successful exit and output file,
+    returning compiler diagnostics from stderr then stdout on failure.
+    Read the bytes as standard base64 and store the ASCII text in wasm.
+
+    Use RUSTC or rustc. Copy the source under its original basename
+    beside the adapter copied as bridge.rs. Compile the latter as the
+    crate root with --edition from settings (default 2021), --crate-type
+    cdylib, --target wasm32-unknown-unknown, -Copt-level=s, -Cpanic=abort
+    and -Cstrip=symbols. Use ZIG or zig for C++. Require the .hpp sibling
+    of the source. Pass c++ -target wasm32-wasi -mexec-model=reactor,
+    the configured -std (default c++20), -fexceptions -Os -Wl,--strip-all,
+    -I with the source directory, the adapter and finally the source.
+
+    For Python require a nonblank index_url string. Default to the
+    directory containing the loader in the example below. Replace
+    trailing slashes with one slash. Use source for the UTF-8 module,
+    two LF characters, then the UTF-8 adapter. For all three targets
+    read runtime.js beside the adapter. Require exactly one literal
+    /*PROMPTC_ENGINE*/ and replace it with compact ASCII JSON. Put
+    runtime first, followed by wasm or by index_url and source. Encode
+    every less-than sign as the six characters \u003c before inlining.
+  Examples:
+    Given:
+      runtime: "cpp"
+      source: "generated/tidelock/cpp/battle.cpp"
+      adapter: "web/battle.cpp"
+    Expect:
+      header: "generated/tidelock/cpp/battle.hpp"
+      target: "wasm32-wasi"
+      execution_model: "reactor"
+    Given:
+      runtime: "python"
+      index_url: "   "
+    Expect:
+      error: "Pyodide index_url must name a runtime directory"
+    Given:
+      runtime: "rust"
+      source: "generated/tidelock/rust/battle.rs"
+      adapter: "web/battle.rs"
+    Expect:
+      target: "wasm32-unknown-unknown"
+    Given:
+      runtime: "python"
+      source: "generated/tidelock/python/battle.py"
+      adapter: "web/battle.py"
+    Expect:
+      loader: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"

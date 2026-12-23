@@ -1,0 +1,31 @@
+Test: test_reconstruct.py
+  Behavior:
+    Check portable project reconstruction on an isolated, tiny Python
+    builder with a binary input and a separately pinned output. Test
+    reproducible archives, readable specifications, round-trip reference
+    bytes, execution without the original checkout, deterministic
+    workspace verification and output drift. Allow measuring changed
+    code with verify=False but continue to require the artifacts.
+    Exercise failures including invalid recipes, symlinked workspace
+    roots, linked inputs or outputs, unsafe paths,
+    duplicate or missing members, corrupt bytes, missing and wrong archive
+    pins, fresh directory enforcement, failed commands and missing outputs.
+    A rejected archive must not restore files or launch the build.
+  Examples:
+    Given:
+      changed_mtime: true
+      source_bytes_changed: false
+    Expect:
+      same_archive_digest: true
+    Given:
+      archive_entry: "../unexpected"
+      matching_archive_pin: true
+    Expect:
+      restored_files: 0
+      executed: false
+    Given:
+      output_text: "different"
+      trusted_text: "ok"
+    Expect:
+      success: false
+      error_contains: "dist/app"

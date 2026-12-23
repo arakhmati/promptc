@@ -1,5 +1,7 @@
 Test: test_instances.py
   Behavior:
+    Distinguish a registered language that lacks an instance from
+    an unknown language that can produce only a draft.
     Copy the similarity project, file specifications, prompts, bindings
     and settings into a
     temporary workspace. Exercise instance selection, the profile alias

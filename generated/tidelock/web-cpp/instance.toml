@@ -1,0 +1,11 @@
+[instance]
+runtime = "browser"
+entry = "tidelock"
+
+[sources]
+html = "src/tidelock.template.html"
+javascript = "src/tidelock.js"
+wgsl = "src/tidelock.wgsl"
+
+[bindings.javascript]
+battle = { instance = "cpp", via = "wasm", prompt = "specs/web/battle.cpp.prompt" }

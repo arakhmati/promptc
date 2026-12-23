@@ -40,7 +40,7 @@
   "output": "jobs.py",
   "source_sha256": "fdfe6874df683a874cc8b74c2a5b8d8de831434f6fcd004aca770deeb3dcd651",
   "output_sha256": "c5cc2365a77e2dd3bde33c1246516c9861c3413c71f6aa597a82f63886602283",
-  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
+  "compiler_sha256": "8080a85d299b3c51e04e2167076fa2f63db1ac79852634132672b4e7775af3c1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -55,6 +55,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "stl": "50f57e42a9bdb37c191b2badbec12528d7e01972d8f18a04a32def63bf8be475"
+    "stl": "8974bcdf61d3cf077ae1c6069e9d4f3347ac61e2dcb4930865d37407ec6b000c"
   }
 }

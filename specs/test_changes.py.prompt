@@ -7,6 +7,11 @@ Test: test_changes.py
     unrelated source and locks on failure and cover native brace parsing.
     Check diagnostics for public field changes and refuse to accept a
     scoped edit that would silently record an unrelated behavior edit.
+    Exercise JavaScript selection for a behavior-only edit. Check byte
+    offsets in UTF-8, nested blocks, comments, strings, preserved exports
+    and unchanged helpers. Check whole-file fallback for unsupported
+    declarations and uncertain ranges. Reject ambiguous candidate bodies
+    and parameter changes during an explicitly scoped edit.
   Examples:
     Given:
       changed: "double"
@@ -14,3 +19,8 @@ Test: test_changes.py
     Expect:
       regenerated: ["double"]
       preserve_bytes: ["triple"]
+    Given:
+      source: "export const double = n => n * 2"
+      changed: "double"
+    Expect:
+      scope: "file"

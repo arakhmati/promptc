@@ -22,12 +22,14 @@ from urllib.request import Request, urlopen
 
 # Isolated example processes use -I, so add only the trusted driver directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from promptc_project import Project, SLUG, TARGETS, OBJECTS, legacy_targets, check_python
+import promptc_targets as targets
+from promptc_project import Project, SLUG, PORTABLE, PRIVATE_ONLY, OBJECTS, legacy_targets, check_python, workspace_languages
 from promptc_api import check_python_api, interface, public_names, python_public_module
 from promptc_types import BUILTIN_ARITY, validate
 from promptc_language import import_line, imports_for, surface, strategy, parse_strategy
 
 VERSION = "1.0.0"
+APPLICATION_ACTIONS = ("formulas", "scenarios", "performance", "drift", "pack", "reconstruct", "audit")
 
 INSTRUCTION = """Implement the AST as one Python standard-library module.
 Return raw source only. Preserve the declared names, fields, argument order
@@ -99,6 +101,8 @@ def parse_type(text):
 
 
 def spell_type(ref, target):
+    if target not in SPELLINGS:
+        return targets.spell_type(ref, target)
     from promptc_types import FIXED_SCALARS
 
     names = dict(zip(("integer", "text", "boolean", "List", "Pair", "Optional", "none"), SPELLINGS[target]))
@@ -159,6 +163,9 @@ def parse(source):
     pos = 1 if legacy_targets(source) else 0
     if lines[0][1].startswith("Implementation:"):
         return parse_strategy(source)
+    if lines[0][1].startswith("Contract:"):
+        from promptc_contracts import parse_contract
+        return parse_contract(lines)
     if lines[0][1].startswith(("Tests:", "Benchmark:")):
         from promptc_trials import parse_suite
         return parse_suite(source)
@@ -271,13 +278,20 @@ def parse(source):
                 raise error(f"Missing Given and Expect in {name}")
         return examples
 
-    companion = re.fullmatch(r"(Script|Test|Header|Asset|Source): (.+)", lines[0][1])
+    companion = re.fullmatch(r"(Script|Test|Header|Asset|Source|Section): (.+)", lines[0][1])
     if companion:
         role, path = companion.groups()
+        if role == "Section" and not re.fullmatch(IDENT, path):
+            raise error("Expected a simple section name")
         if not re.fullmatch(r"[\w.-]+(?:/[\w.-]+)*", path) or ".." in path.split("/"):
             raise error("Expected a workspace-relative source path")
         pos = 1
-        item = {"kind": role.lower(), "source": path, "behavior": behavior(path), "examples": examples(path)}
+        item = {"kind": role.lower(), "name" if role == "Section" else "source": path}
+        while (peek() or "").startswith("  Import: "):
+            from promptc_contracts import import_path
+            item.setdefault("imports", []).append(import_path(peek()[10:]))
+            pos += 1
+        item.update(behavior=behavior(path), examples=examples(path))
         if peek() or not item["examples"]:
             raise error("Expected Behavior followed by Examples")
         return item
@@ -774,7 +788,11 @@ def generate(args, tree, modules, rules, extras, target, options):
         return data, {"provider": "offline fixture", "model": None, "sha256": digest(data)}
     instruction = INSTRUCTION
     feedback = getattr(args, "feedback", None)
-    if target not in SLUG:
+    if options.get("adapter") in ("command", "node"):
+        instruction = (f"Implement one {target} module. Return only the raw {options['extension']} source. "
+                       "Use idiomatic types and the configured language guidance. Preserve the declared API. "
+                       + options["guidance"])
+    elif target not in SLUG:
         instruction = f"Implement one module in {target}. Preserve the declared API. Return raw source only."
     elif target in OBJECTS or "symbol" in options:
         instruction = (f"Implement the {target} module in a single source file. Return raw source only. "
@@ -805,6 +823,9 @@ def generate(args, tree, modules, rules, extras, target, options):
                                 "Do not include the client in the response.\n" + path.read_text(encoding="utf-8"))
     from promptc_effects import guidance
     instruction += "\n" + PURITY_INSTRUCTION + guidance(tree, target, spell_type, parse_type)
+    if options.get("protocol") == "json":
+        from promptc_profiles import JSON_GUIDANCE
+        instruction += JSON_GUIDANCE
     if "edit_functions" in options:
         instruction += ("\nEdit only the listed functions in the supplied current source."
                         " Preserve signatures and helpers outside the edit list. Return the full original file format.")
@@ -846,8 +867,12 @@ def example_count(tree):
                for item in tree.get(group, {}).values())
 
 
-def support_files(src, target, tree):
+def support_files(src, target, tree, project=None):
     """Return the test adapter, its auxiliary sources and the runtime assets."""
+    if target not in PORTABLE:
+        options = project.options(target, tree) if project else targets.profile(target)
+        suite = src.with_name(src.stem + "_test" + options["extension"])
+        return None, [suite] if suite.is_file() else [], []
     ext = {"Python": ".py", "Rust": ".rs", "C++": ".cpp"}[target]
     suite = src.with_name(src.stem + "_test" + ext)
     rules = next((p for p in (src.with_suffix(".rules.py"), src.with_name("rules.py"))
@@ -1024,17 +1049,21 @@ def run():
         _run_examples(json.load(sys.stdin.buffer), Path(sys.argv[2]))
         return
 
+    if sys.argv[1:2] and sys.argv[1] in APPLICATION_ACTIONS:
+        from promptc_audit import command
+        return command(sys.argv[1:])
     from promptc_packages import package_command, default_source
     if package_command(sys.argv[1:]):
         return
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__,
+                                  epilog="Application contract actions: " + ", ".join(APPLICATION_ACTIONS))
     cli.add_argument("--version", action="version", version="promptc " + VERSION)
-    cli.add_argument("action", choices=["new", "add", "install", "lock", "diff", "generate", "plan", "sync", "compare", "benchmark", "tune", "ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
+    cli.add_argument("action", choices=["targets", "add-target", "run", "new", "add", "install", "lock", "diff", "generate", "plan", "sync", "compare", "benchmark", "tune", "ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
     cli.add_argument("source", nargs="?", help="prompt path, or a type expression for type")
     cli.add_argument("--function", help="select a function for ast or scoped regeneration")
     cli.add_argument("--helper", action="append", default=[], help="additional existing helper to regenerate")
     selection = cli.add_mutually_exclusive_group()
-    selection.add_argument("--target", type=str.lower, help="python, rust, cpp, c, assembly, cuda or all")
+    selection.add_argument("--target", type=str.lower, help="language or alias (see promptc targets), or all")
     selection.add_argument("--instance", "--profile", help="named project instance, or all")
     providers = cli.add_mutually_exclusive_group()
     providers.add_argument("--fixture", type=Path, help="replay a saved target-language response")
@@ -1044,6 +1073,20 @@ def run():
     cli.add_argument("--apply", action="store_true", help="test and publish the best tuning candidate")
     cli.add_argument("--json", action="store_true", help="print a machine-readable plan or diff")
     args = cli.parse_args()
+    if args.action == "targets":
+        folder = Path(args.source or ".").resolve()
+        registry = workspace_languages(folder if folder.is_dir() else folder.parent)
+        items = ([targets.profile(args.target, registry)] if args.target and args.target != "all"
+                 else targets.profiles(registry).values())
+        profiles = [targets.describe(item) for item in items]
+        if args.json:
+            print(json.dumps(profiles, indent=2))
+        else:
+            for item in profiles:
+                missing = ", ".join(item["missing"])
+                print(f"{item['slug']:14} {item['extension']:8} {item['name']:18} "
+                      f"examples={item['examples']:14} " + ("missing " + missing if missing else ""))
+        return
     if args.action == "diff":
         from promptc_changes import report
         report(args.source or "HEAD", args.json)
@@ -1057,14 +1100,24 @@ def run():
     if args.apply and args.action != "tune":
         cli.error("--apply requires tune")
     if args.json and args.action != "plan":
-        cli.error("--json requires plan or diff")
+        cli.error("--json requires plan, diff or targets")
     if args.instance and args.action in ("type", "ast"):
         cli.error("Type expressions and syntax trees are independent of instances")
     if args.function and args.action not in ("ast", "regenerate"):
         cli.error("--function requires ast, generate or regenerate")
     if args.helper and (not args.function or args.action != "regenerate"):
         cli.error("--helper requires a scoped regeneration")
-    experimental = args.target and args.target not in (*TARGETS, "all")
+    base = Path(args.source).resolve().parent if args.source and args.action != "type" else Path.cwd()
+    languages = workspace_languages(base)
+    if languages:
+        targets.profiles(languages)  # Report malformed definitions before considering an unregistered draft.
+    experimental = False
+    profile = None
+    if args.target and args.target != "all":
+        try:
+            profile = targets.profile(args.target, languages or None)
+        except ValueError:
+            experimental = True
     if experimental:
         if args.action not in ("build", "regenerate") or not (args.model or args.fixture):
             cli.error("Unregistered targets require build or regenerate with --model or --fixture for a draft")
@@ -1077,13 +1130,16 @@ def run():
     if args.action == "type":
         if not args.source:
             cli.error("Specify a type, e.g. 'Queue[text]'")
-        if TARGETS.get(args.target) in OBJECTS:
+        if profile and profile["name"] in PRIVATE_ONLY:
             cli.error("Private native modules take their exact types from the C ABI header")
         from promptc_effects import split_mode, parameter_type
         mode, value = split_mode(args.source)
         ref = parse_type(value)
-        for target in ([TARGETS[args.target]] if args.target in TARGETS else SPELLINGS):
-            print(target, parameter_type(spell_type(ref, target), mode, target))
+        if profile:
+            print(profile["name"], parameter_type(targets.spell_type(ref, profile), mode, profile["name"]))
+        else:
+            for target in SPELLINGS:
+                print(target, parameter_type(spell_type(ref, target), mode, target))
         return
     src = Path(args.source) if args.source else default_source(Path.cwd())
     if src is None:
@@ -1098,6 +1154,9 @@ def run():
     text = src.read_text(encoding="utf-8")
     if args.action == "ast":
         tree = parse(text)
+        if tree.get("kind") in {"contract", "section", "script", "asset", "source", "header", "test"}:
+            from promptc_contracts import resolve, workspace as contract_workspace
+            tree = resolve(contract_workspace(src), src, tree)
         if args.target:
             Project.find(src).instances(None, args.target, legacy_targets(text))
         if args.function:
@@ -1113,6 +1172,13 @@ def run():
         cli.error("Choose --model or --fixture")
     if "all" in (args.target, args.instance) and args.fixture:
         cli.error("Replay a fixture for a single target")
+    if text.lstrip().startswith(("Contract:", "Section:")):
+        if args.action != "check":
+            cli.error("Use ast, check or an application contract action")
+        from promptc_contracts import resolve, workspace as contract_workspace
+        spec = resolve(contract_workspace(src), src)
+        print("Checked", spec["kind"], spec["name"])
+        return
     if re.match(r"^(Script|Test|Header|Asset|Source): ", text.lstrip()):
         if args.action != "check":
             cli.error("Use ast or check for file specifications")
@@ -1175,7 +1241,18 @@ def run():
         path.write_bytes(draft)
         print("Unverified source draft only. No compiler, tests or lock for this backend.", path)
         return
+    if args.action == "add-target":
+        from promptc_profiles import add_target
+        add_target(root, profile)
+        return
+    from promptc_browser import browser_instances, compose
+    web = browser_instances(root, args)
+    if web and args.instance != "all":
+        compose(root, web[0], args)
+        return
     if args.action in ("check", "bindings"):
+        for instance in web:
+            compose(root, instance, args)
         if args.instance or args.target or args.action == "bindings" or project.private:
             for selected, host in project.instances(args.instance, args.target, root.legacy):
                 lines = binding_lines(root, selected, host)
@@ -1189,6 +1266,9 @@ def run():
     if args.action == "plan":
         from promptc_plan import plan
         items = [step.describe() for selected, host in chosen for step in plan(root, selected, host, args.model)]
+        for instance in web:
+            # Ordinary instances above already account for their engine modules.
+            items.append(compose(root, instance, args, collect=True)[-1])
         if args.json:
             print(json.dumps(items, indent=2))
         else:
@@ -1232,6 +1312,8 @@ def run():
             repair(root, selected, target, args)
         else:
             build(root, args.action, target, {}, selected, args)
+    for instance in web:
+        compose(root, instance, args)
 
 
 @dataclass
@@ -1279,9 +1361,11 @@ def load_module(src, cache=None, parents=()):
 
 
 def compiler_hash(target, mixed, native=False):
-    parts = ["promptc.py", "promptc_project.py", "promptc_types.py", "promptc_api.py",
+    parts = ["promptc.py", "promptc_contracts.py", "promptc_project.py", "promptc_types.py", "promptc_api.py",
              "promptc_language.py", "promptc_plan.py", "promptc_trials.py", "promptc_tune.py",
-             "promptc_effects.py", "promptc_changes.py", "promptc_packages.py"]
+             "promptc_effects.py", "promptc_changes.py", "promptc_packages.py", "promptc_targets.py"]
+    if target not in PORTABLE:
+        parts.append("promptc_profiles.py")
     if target != "Python":
         parts.append("promptc_native_api.py")
     if mixed:
@@ -1305,7 +1389,10 @@ def binding_spec(project, settings, name, tree):
 
 def file_specification(workspace, path, *, require_source=True):
     """A file under specs/ mirrors one source, including its exact extension."""
-    spec = parse(path.read_text(encoding="utf-8"))
+    from promptc_contracts import resolve
+    spec = resolve(workspace, path)
+    if "source" not in spec:
+        raise ValueError(f"{path} must mirror a source file")
     target = workspace / spec["source"]
     if path != workspace / "specs" / (spec["source"] + ".prompt"):
         raise ValueError(f"{path} must mirror the declared source path")
@@ -1491,7 +1578,7 @@ def build(mod, action, target, modules, project, args=None):
                 # Siblings share this instance. A separate project like the STL
                 # supplies its own matching single-language implementation.
                 selected = (project if selected.name == project.name and selected.root == project.root
-                            else selected.select_instance(SLUG[dep_target]))
+                            else selected.select_instance(selected.slug(dep_target)))
             modules[name] = build(dep, "verify", dep_target, modules, selected)
         direct[name] = modules[name]
 
@@ -1501,7 +1588,13 @@ def build(mod, action, target, modules, project, args=None):
         suite = src.with_name(f"{src.stem}_test.cpp")
         rules, extras, assets = None, [suite], []
     else:
-        rules, extras, assets = support_files(src, target, tree)
+        rules, extras, assets = support_files(src, target, tree, project)
+    running = action == "run"
+    if running:
+        if is_object or tree.get("module") == "library":
+            raise ValueError("Run a program entry point")
+        action = "build"
+    generic = target not in PORTABLE and not is_object
     pinned = action in ("verify", "build")
     if pinned:
         lock_bytes = lock.read_bytes()
@@ -1533,7 +1626,7 @@ def build(mod, action, target, modules, project, args=None):
     header = None
     native_files = ()
     context = dict(options)
-    guidance, layers = strategy(src, tree, SLUG[target], options)
+    guidance, layers = strategy(src, tree, project.slug(target), options)
     if guidance:
         context["implementation"] = guidance
     if native or is_object:
@@ -1636,6 +1729,8 @@ def build(mod, action, target, modules, project, args=None):
             check_python_api(ast.parse(code), tree, imports, output.name)
     elif is_object:
         check_symbol(options["language"], symbol, code, abi_data)
+    elif generic:
+        targets.check_source(code, tree, options, output.name)
     elif not mod.legacy:
         from promptc_native_api import check_native
         check_native(code, surface(tree, tree), imports, target, output.name, header=header)
@@ -1647,7 +1742,7 @@ def build(mod, action, target, modules, project, args=None):
             code = python_public_module(code, surface(tree, tree))
         return _Dependency(mod.api, relative, code, digest(lock_bytes), target, header, native_files if native else ())
     if pinned:
-        print(f"Verified {lock} ({level})")
+        print(f"Verified {lock} ({level})", file=sys.stderr if running else sys.stdout)
         if action == "verify":
             return
 
@@ -1676,8 +1771,16 @@ def build(mod, action, target, modules, project, args=None):
             extension = bridge.compile_extension(staged, name, opts["standard"], implementation, native=helpers)
             if action != "build":
                 run_tests(imports[name], extension, None, [], "Python", "")
+        if generic:
+            for extra in extras:
+                shutil.copyfile(extra, folder / extra.name)
         if action == "build":
-            if is_object:
+            if generic:
+                if running:
+                    targets.run(candidate, tree, options, workspace=project.root)
+                    return
+                result = targets.build(candidate, tree, options, workspace=project.root)
+            elif is_object:
                 result = run_object(src.stem, options, candidate, suite, tree, build_only=True)
             elif native:
                 result = native_library(candidate, native, standard)
@@ -1685,9 +1788,16 @@ def build(mod, action, target, modules, project, args=None):
                 result = candidate
             else:
                 result = compile_module(tree, candidate, standard, link)
-            print("Built", result)
+            if running:
+                command = [sys.executable, "-B", str(result)] if target == "Python" else [str(result)]
+                subprocess.run(command, check=True)
+            else:
+                print("Built", result)
             return
-        if is_object:
+        if generic:
+            from promptc_profiles import test
+            test(candidate, tree, options, project.root, src.with_suffix(".test.prompt"))
+        elif is_object:
             run_object(src.stem, options, candidate, suite, tree)
         else:
             run_tests(tree, candidate, rules, extras, target, standard, link, native, src.with_suffix(".test.prompt"))

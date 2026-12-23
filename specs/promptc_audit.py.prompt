@@ -1,0 +1,66 @@
+Script: promptc_audit.py
+  Behavior:
+    Resolve application contracts relative to the nearest promptc.toml
+    or the contract directory. Run formula examples without an adapter.
+    Run scenarios and performance cases in a fresh process per Given
+    with the exact adapter argument array and {python} replaced by this
+    interpreter. Use the workspace or a fresh reconstruction as working
+    directory. Send kind, name and given as JSON on stdin and require
+    a finite JSON object on stdout. Never send expectations. Fail on
+    timeout, bad output or nonzero exit. Match specified dotted paths
+    including list indices. Keep booleans distinct from numbers even in
+    containers. For formulas compute the result independently from bound
+    observations. Compare exactly unless tolerance is explicit. Report
+    source, case, example, field, expected and actual for mismatches.
+    Fail missing fields even if null was expected.
+
+    Compute mean, total, max and nearest-rank p95 from a nonempty list
+    of finite nonnegative samples_ms. Reject fabricated summaries. Treat
+    timing fields as inclusive maxima. Check other fields for equality.
+    Report measurements and limits. Never silently pass an empty selection.
+    Give performance cases a longer timeout.
+
+    When a recipe exists build from declared inputs before running any
+    adapter. Scenarios, performance and drift must still exercise changed
+    code when an output hash has changed. Drift checks outcomes against
+    scenario expectations and formulas and can additionally compare all
+    observations to a verified archive using the same inputs. Separate
+    hash differences from behavioral discrepancies. A baseline supplied
+    with its own trusted digest may predate current artifact checksums.
+    Only compare deterministic observations for drift. Pack creates a portable archive
+    with an explicit destination. Reconstruct verifies all release hashes
+    after a clean restore with an optional archive and trusted digest.
+    By default discard the temporary build. If --output is supplied
+    publish the verified restored project to a new directory only after
+    successful comparison. Refuse an existing destination. For performance
+    derive sample_count and reject inconsistent counts from the adapter.
+    Audit runs all declared checks, including output verification, without
+    rewriting baselines or touching existing builds. Provide readable
+    text and JSON reports with nonzero status on mismatches and errors.
+  Examples:
+    Given:
+      observed: {"country":{"income":101,"tribute":25}}
+      expected: {"country.tribute":{"formula":"tribute","inputs":{"income":"country.income"}}}
+      expression: "floor(income/4)"
+    Expect:
+      passed: true
+    Given:
+      observed: {"countries":[{"gold":1}]}
+      expected: {"countries.0.gold":true}
+    Expect:
+      passed: false
+      field: "countries.0.gold"
+    Given:
+      samples_ms: [1,2,3,5]
+      limits: {"total_ms":11,"p95_ms":4}
+    Expect:
+      measured: {"total_ms":11,"mean_ms":2.75,"p95_ms":5,"max_ms":5}
+      failures: ["p95_ms"]
+    Given:
+      action: "drift"
+      reference: {"signed":false,"rate":8}
+      current: {"signed":false,"rate":9}
+      expect: {"signed":false}
+    Expect:
+      changed_path: "rate"
+      exit_status: 1

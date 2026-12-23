@@ -1,0 +1,22 @@
+Script: promptc_browser.py
+  Behavior:
+    Permit a browser page to select its own engine module directly.
+    Inline optional drawing scripts in order ahead of the UI entry.
+    Compose a browser instance from a locked simulation, a page template,
+    JavaScript UI, optional shader and the runtime selected in its TOML.
+    Verify the prompts and fingerprints of these inputs before building.
+    Include imported sections for every browser asset, adapter and
+    script in the input hashes. A change to a nested section must
+    invalidate the browser snapshot even if the direct prompt is intact.
+    Inline the selected engine and UI for export. Report missing tools
+    or inconsistent bindings without substituting a different engine.
+  Examples:
+    Given:
+      asset: "web/app.js"
+      section_changed: "specs/web/navigation.section.prompt"
+    Expect:
+      browser_snapshot_current: false
+    Given:
+      instance: "web-rust"
+    Expect:
+      output: "build/tidelock/web-rust/index.html"

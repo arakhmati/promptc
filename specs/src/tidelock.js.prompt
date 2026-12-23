@@ -1,7 +1,17 @@
 Script: src/tidelock.js
   Behavior:
-    Run Tidelock offline with no external assets. Draw a detailed overhead
-    chart of three territories divided by rivers and three crossings. Show
+    Await globalThis.promptcEngine before enabling play. Show the selected
+    engine label and surface loading failures on the chart. Never substitute
+    a different simulation. Use the engine's synchronous advance function
+    with an empty frame and zero steps for the initial state and replays.
+    For local turns pack the frame and flatten the orders as in battle.prompt,
+    then unpack the engine's result for rendering. The last three rallies
+    mark the fixed relay positions. Reconstruct the board terrain as described
+    by battle.prompt. Use compute_influence with only visible units for
+    the optional overlay. Route previews do not change the simulation.
+
+    Draw a detailed overhead chart of three territories divided by rivers
+    and three crossings. Show
     150 teal and 150 red units split evenly across three groups per side.
     On the initial survey show all forces. After the first tick reveal
     enemies only within Manhattan distance six of a friendly unit or owned
@@ -10,38 +20,13 @@ Script: src/tidelock.js
     fallback when the GPU adapter or shader is unavailable.
     Keep animation separate from the simulation and honor reduced motion.
 
-    Use a 48 by 32 board indexed by row then column. Coordinates are x,y
-    starting at zero in the northwest. For each cell choose ridge terrain
-    when (31*x+17*y+7*x*y) mod 23 is below 3, plain otherwise. Columns
-    15,16,31,32 are water except on rows 4 through 8, 14 through 17 and
-    23 through 27 inclusive. Plain, ridge and water have codes 0, 1 and 2.
-    Team 0 starts with unit i at (1+i mod 10, 8+floor(i/10)), team 1 at
-    the mirrored column, for i from 0 to 149. Unit ids are team*150+i,
-    groups are id mod 3, health starts at 5. Team 0 initially rallies to
-    (10,6), (10,16) and (10,25). Team 1 heads to the three relays at
-    (12,6), (24,16) and (35,25). Apply orders [group,x,y] to team 0.
-    Group 3 orders all three groups. Reject water and off-board orders.
-    Move one cell along a shortest walkable path toward the rally point
-    with north, east, south, west priority. Stop within Euclidean distance 2.
-
-    After movement each unit contributes four minus Manhattan distance to
-    its own influence plane up to distance three. Zero both planes on water
-    and halve them, rounding down, on ridges. An enemy signal above zero
-    inflicts one damage if at least locally matched with allied influence or
-    when the pre-increment tick is divisible by three. Replace destroyed units
-    at their original position and health. Add the relay's influence difference
-    clamped to plus or minus three to its meter, staying in [-30,30]. Start
-    neutral and capture at +30 for teal or -30 for red. Neutralize when the
-    meter reaches or crosses zero. Score one point per owned relay each tick.
-    At 450 points the higher score wins, favoring teal on a tie.
-
     Advance five ticks per second at normal speed. Accept pointer, touch and
     keyboard commands. Support pause, restart, faster playback and replay
     from the initial state using tick-stamped commands. While paused, queue
     pending orders and show the target. Live mode uses ?live=1 over HTTP
     with serialized POST /step requests containing state, orders and steps.
     The server returns the state directly. Pause on failure, preserve pending
-    orders and show how to retry. Files always play offline.
+    orders and show how to retry. Files always use the in-browser engine.
   Examples:
     Given:
       orders: [[3,24,16]]
@@ -55,9 +40,7 @@ Script: src/tidelock.js
     Expect:
       second_rally: [10,16]
     Given:
-      player_score: 449
-      rival_score: 310
-      controlled_after_capture: [2,1]
+      engine_error: "Missing WebAssembly module"
     Expect:
-      score: [451,311]
-      winner: 0
+      ready: false
+      error_visible: true

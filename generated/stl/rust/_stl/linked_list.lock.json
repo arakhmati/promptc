@@ -21,7 +21,7 @@
   "output": "linked_list.rs",
   "source_sha256": "24246b071e2abe61260b3330cf5c7b17f0f499677f0941d2dd5147a9309c9796",
   "output_sha256": "cd6b9b6e7308679b9422221efccad61fa05c9c9d99db0faa74392f11c7a4ff11",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

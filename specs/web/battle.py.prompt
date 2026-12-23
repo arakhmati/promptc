@@ -1,0 +1,12 @@
+Script: web/battle.py
+  Behavior:
+    Run in the generated Python battle module's namespace under Pyodide.
+    Accept serialized arguments for advance and compute_influence. Return
+    serialized arrays so the browser receives independent JavaScript values
+    and avoids retaining Python proxies for each frame or tensor.
+  Examples:
+    Given:
+      operation: "compute_influence"
+      arguments: "[[[0]],[[1,0,0]]]"
+    Expect:
+      result: "[[[0]],[[4]]]"

@@ -13,6 +13,8 @@ promptc = "promptc:main"
 
 [tool.setuptools]
 py-modules = [
+    "promptc_contracts", "promptc_audit", "promptc_formulas", "promptc_reconstruct",
+    "promptc_browser", "promptc_profiles", "promptc_targets", "promptc_web_engines",
     "promptc", "promptc_api", "promptc_bindings", "promptc_changes",
     "promptc_effects", "promptc_language", "promptc_native_api",
     "promptc_native_sources", "promptc_packages", "promptc_plan",

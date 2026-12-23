@@ -1,0 +1,14 @@
+Source: generated/tidelock/javascript/tidelock.js
+  Behavior:
+    Run the tidelock.prompt command in Node. Read one whitespace-separated
+    request from standard input, split the orders from the optional frame,
+    call advance from the neighboring battle.js ES module and print one
+    compact JSON array followed by a newline. Export main for promptc and
+    invoke it automatically only when Node runs this file directly.
+  Examples:
+    Given:
+      stdin: "1 1 0 12 6"
+    Expect:
+      words: 922
+      prefix: [1,-1,0,0]
+      first_rally: [12,6]

@@ -23,7 +23,7 @@
       "generated/tidelock/cpp/tidelock.cpp": "33c5bea684235d3cf84091d17081eb6e129570791628e08ccf3d029801e11064",
       "generated/tidelock/cpp/tidelock.hpp": "afa0ee56f434f263e276d00207b1ef4514634600903f8630f8e6de8109f0b4b0"
     },
-    "checks": "ba494b670d31d524cb4b49cfe3ac1419257776049061439bd12a19d792d326d3"
+    "checks": "f9971dbd0cdb0c28d3b60c836bfb53fe293cd8d578f7c5993a1a8af08b268252"
   },
   "format": 6,
   "validation": "source-only",
@@ -32,7 +32,7 @@
   "output": "tidelock.cpp",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "173a833b9b32b1f059ea23915414c5309bb48d4b898938862070b27c1e7e5b4b",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -51,10 +51,10 @@
   "header_sha256": "d605625c93028ceeef02301c244aba3b4041adbd28cf1702aa38b2e44b364626",
   "support_sha256": {
     "tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
-    "tidelock.js": "9ec3db0dcead68c1f96aee3b66ed5efb1731f1e5580ecfbe220285d66c360846",
+    "tidelock.js": "593ae14d4addad12f306d24e83f6def1c04ed498fd3e635e7cf4ceadf500d97c",
     "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
   },
   "dependency_locks_sha256": {
-    "battle": "510b537118746a2b768152b2f623b8883f470e67867eee070267c8987d48d26e"
+    "battle": "185ea0c51c5e15aa2a01cf6bceef6478796c8d0b926a717b5e0ce18c1589b66e"
   }
 }

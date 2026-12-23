@@ -1,0 +1,46 @@
+Test: test_contracts.py
+  Behavior:
+    Check the PromptC 1.0 CLI, modular file prompts and application
+    contracts in temporary projects. Verify imported behavior and examples,
+    relative resolution, diamond deduplication, coverage and transitive
+    planning hashes. Check the AST includes the English domain of
+    each documented formula. Reject unsafe, orphaned or cyclic sections, bad JSON,
+    malformed recipes and budget or formula errors. Static checks must
+    never run an adapter. Exercise positive and negative outcomes through
+    real subprocesses, including nested observations, formula comparisons,
+    boolean distinctions, strict percentiles, missing output, invalid
+    metrics and timeouts. Prove a source change can pass structural checks
+    yet fail drift. Detect changes outside explicit expectations against
+    a reference. Verify reconstruction can keep a verified build in
+    a new directory and never overwrites an existing destination.
+    Exercise imports, behavior descriptions and audit using a temporary
+    payment contract. Resolve a shared formula only once even if the
+    contract and an imported scenario both reference it. Verify that a
+    restored contract can find its workspace without the original checkout.
+  Examples:
+    Given:
+      command: "audit"
+      imports: ["formulas.prompt","payments.prompt"]
+      payments_imports: ["formulas.prompt"]
+    Expect:
+      formula_examples_run: 1
+      scenario_examples_run: 1
+      passed: true
+    Given:
+      command: "drift"
+      observation: {"players":[{"balance":4}]}
+      expected: {"players.0.balance":8}
+    Expect:
+      exit_status: 1
+      diagnostic_fields: ["expected","actual","field"]
+    Given:
+      budget: {"p95_ms":1}
+      samples_ms: [1,1,1,2]
+    Expect:
+      p95_ms: 2
+      passed: false
+    Given:
+      command: "check"
+      invalid_adapter_executable: "does-not-exist"
+    Expect:
+      starts_process: false

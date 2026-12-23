@@ -21,7 +21,7 @@
   "output": "deque.rs",
   "source_sha256": "705091ec5a814068110621239daef630649bdc161f4f2025278ce573c9899d61",
   "output_sha256": "50f0ff6915af3cd31128f9d704d785def25983e2a9a3034e9494d6e3810633a2",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

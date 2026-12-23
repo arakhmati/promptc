@@ -40,7 +40,7 @@
   "output": "jobs.rs",
   "source_sha256": "fdfe6874df683a874cc8b74c2a5b8d8de831434f6fcd004aca770deeb3dcd651",
   "output_sha256": "a6e35b582023ce57d893a68ad33db254fd8da16f76c037fdfcfcfbdcbd8e0c75",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -55,6 +55,6 @@
   "instance": "rust",
   "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
   "dependency_locks_sha256": {
-    "stl": "1ce7076cd8c03332dbc506fd7accf1b245b9d3782a5a0c6d45680ac7993334cc"
+    "stl": "0fb4e39a774d231228691de216c8492f1a7b94ef303aab3872b5f988f1ffd407"
   }
 }

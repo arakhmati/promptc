@@ -21,7 +21,7 @@
   "output": "stack.hpp",
   "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "f577ac6781d38fbb584244baf0fb6b67b94c38c51d94b7e70ac80be7e9025127",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

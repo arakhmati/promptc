@@ -1,0 +1,12 @@
+[instance]
+runtime = "browser"
+entry = "tidelock"
+default = true
+
+[sources]
+html = "src/tidelock.template.html"
+javascript = "src/tidelock.js"
+wgsl = "src/tidelock.wgsl"
+
+[bindings.javascript]
+battle = { instance = "javascript", via = "es-module" }

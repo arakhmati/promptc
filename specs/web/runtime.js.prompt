@@ -1,0 +1,15 @@
+Script: web/runtime.js
+  Behavior:
+    Resolve globalThis.promptcEngine to synchronous advance and
+    compute_influence methods. Load Python through the supplied Pyodide
+    directory or instantiate the embedded Rust or C++ WebAssembly.
+    Marshal frames, order triples and tensors through the selected bridge.
+    Reacquire WebAssembly memory after allocation. Return plain arrays,
+    restore tensor dimensions and keep prior results independent. Reject
+    initialization failures without running any substitute simulation.
+  Examples:
+    Given:
+      terrain: [[0,1,2],[0,0,0]]
+      units: [[0,0,0],[1,2,1]]
+    Expect:
+      result: [[[4,1,0],[3,2,1]],[[1,1,0],[2,3,4]]]

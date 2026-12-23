@@ -1,0 +1,28 @@
+Test: test_formulas.py
+  Behavior:
+    Exercise the reusable numeric evaluator separately from gameplay.
+    Check precedence, repeated parameters, all supported operators and
+    calls, positive and negative ties and a value just below a tie.
+    Confirm variable extraction, immutable inputs and exact bindings.
+    Reject missing or surplus inputs, invalid numeric types, nonfinite
+    numbers, excessive values even before cancellation and arithmetic
+    failures. Check unsafe syntax, bad function arity, unknown operations,
+    non-ASCII input and each resource limit. Inspect names without
+    dividing by placeholders or running arbitrary Python code.
+  Examples:
+    Given:
+      expression: "round(0.49999999999999994)"
+      inputs: {}
+    Expect:
+      result: 0
+    Given:
+      expression: "1 / x"
+      inputs: {"x":0}
+    Expect:
+      variables: ["x"]
+      evaluation_failed: true
+    Given:
+      expression: "x * 2 / 2"
+      inputs: {"x":9007199254740991}
+    Expect:
+      accepted: false

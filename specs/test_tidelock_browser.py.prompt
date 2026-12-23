@@ -4,7 +4,11 @@ Test: test_tidelock_browser.py
     desktop and phone sizes. Check input, timing, orders, water, pause,
     simulation, replay and reset. Check live request sequencing, failure and
     retry with a local scripted response. Watch for browser errors. Keep
-    tests independent of any native compiler.
+    tests independent of any native compiler. Inject a delayed engine and a
+    failing one. Verify the chart delegates local ticks and visible influence
+    to the selected implementation and reports startup failures. When Node is
+    installed, exercise the ES module and the live command protocol directly.
+    Check that inputs stay unchanged and finished matches stop immediately.
   Examples:
     Given:
       initial_units: 300

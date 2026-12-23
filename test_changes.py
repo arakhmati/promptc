@@ -1,5 +1,6 @@
 """Exercise a review and a generation cycle against a disposable repository."""
 from contextlib import redirect_stdout
+from hashlib import sha256
 from io import StringIO
 import json
 from pathlib import Path
@@ -10,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import promptc
-from promptc_changes import changes, splice
+from promptc_changes import changes, other_behavior, revisions, select_functions, splice
 from test_portable import TemporaryDriver
 
 SPEC = """Public Pure Function double:
@@ -136,3 +137,64 @@ class ChangeTests(TemporaryDriver):
         self.src.write_text(self.src.read_text().replace("keep:", "other:"))
         rows = json.loads(self.cli("plan", app, "--json"))
         self.assertEqual([r["action"] for r in rows], ["regenerate", "retest"])
+
+
+class JavaScriptChangeTests(unittest.TestCase):
+    original = """// Café ☕ function double(n) { }
+export function double(n) {
+    if (n) { return n * 2; } // }
+    return 0;
+}
+function keep() { return 9; }
+""".encode()
+
+    def selection(self, data):
+        tree = promptc.parse(SPEC)
+        functions = revisions(tree, data, "JavaScript", {})
+        saved = {"functions": functions, "output_sha256": sha256(data).hexdigest(),
+                 "inputs": {"other_behavior": other_behavior(tree)}}
+        changed = promptc.parse(SPEC.replace("Double the", "Twice the"))
+        return functions, select_functions(changed, saved, data, "JavaScript", {}, ["behavior"])
+
+    def test_body_only(self):
+        functions, selected = self.selection(self.original)
+        self.assertEqual(selected, ["double"])
+        self.assertEqual(functions["double"]["scope"], "function")
+        body = b"""{
+            const quoted = "}{", single = '}', plain = `{`;
+            /* { */ if (n) { return n + n; }
+            return 0;
+        }"""
+        response = b"function double ( n ) " + body + b" function keep() { return -1; }"
+        result = splice(self.original, response, "JavaScript", selected)
+        self.assertEqual(result, "// Café ☕ function double(n) { }\nexport function double(n) ".encode() +
+                         body + b"\nfunction keep() { return 9; }\n")
+        new, _ = self.selection(result)
+        self.assertEqual(new["keep"], functions["keep"])
+        self.assertEqual(new["double"]["implementation"], sha256(body).hexdigest())
+
+    def test_whole_file_fallback(self):
+        for data in (
+            b"export const double = n => 2*n;",
+            b"const f = function double(n) { return n; };",
+            b"function outer() { function double(n) { return n; } }",
+            b"export function double({n}) { return n; }",
+            b"export function double(n) { return /}/.test(n); }",
+            b"export function double(n) { return `value ${n}`; }",
+            self.original * 2, self.original + b"}", self.original + b"/*",
+            self.original + b"const x = '", self.original + b"const x = ([)];",
+        ):
+            with self.subTest(source=data):
+                functions, selected = self.selection(data)
+                self.assertEqual(selected, [])
+                self.assertEqual(functions["double"]["scope"], "file")
+                with self.assertRaisesRegex(ValueError, "unique definition"):
+                    splice(self.original, data, "JavaScript", ["double"])
+
+    def test_helpers_and_parameters(self):
+        other = b"function keep() { return 11; } function double(n) { return n / 2; }"
+        result = splice(self.original, other, "JavaScript", ["double", "keep"])
+        self.assertIn(b"export function double(n) { return n / 2; }", result)
+        self.assertTrue(result.endswith(b"function keep() { return 11; }\n"))
+        with self.assertRaisesRegex(ValueError, "parameters"):
+            splice(self.original, other.replace(b"(n)", b"(value)"), "JavaScript", ["double"])

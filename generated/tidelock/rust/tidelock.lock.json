@@ -22,7 +22,7 @@
     "file_prompts": {
       "generated/tidelock/rust/tidelock.rs": "ce246d39902d9f48c698cc591480b901148b0fb174d2d3b52c16cd320bb877e7"
     },
-    "checks": "ba494b670d31d524cb4b49cfe3ac1419257776049061439bd12a19d792d326d3"
+    "checks": "f9971dbd0cdb0c28d3b60c836bfb53fe293cd8d578f7c5993a1a8af08b268252"
   },
   "format": 6,
   "validation": "source-only",
@@ -31,7 +31,7 @@
   "output": "tidelock.rs",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "21d09578d461e97950a83e443edc57e94df37d1663c0680ea6665f33c86f7ce3",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2021",
     "guidance": ""
@@ -47,10 +47,10 @@
   "instance_sha256": "fc3b90a881df4f98ced307a6e8dbd4c3c427d1c47ef2f16d7d9e913b93554d4c",
   "support_sha256": {
     "tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
-    "tidelock.js": "9ec3db0dcead68c1f96aee3b66ed5efb1731f1e5580ecfbe220285d66c360846",
+    "tidelock.js": "593ae14d4addad12f306d24e83f6def1c04ed498fd3e635e7cf4ceadf500d97c",
     "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
   },
   "dependency_locks_sha256": {
-    "battle": "4f5f8198ac239b35b1f98447244478a8893d7867e958d89e7c5a9394974b6362"
+    "battle": "6b3fce0863daeb452b47a196376f759d77a5bacf48df45bed36aaae735198210"
   }
 }

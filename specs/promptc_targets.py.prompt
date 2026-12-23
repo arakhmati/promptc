@@ -1,0 +1,44 @@
+Script: promptc_targets.py
+  Behavior:
+    Resolve case-insensitive language names and aliases to canonical targets.
+    Keep selected languages outside portable module prompts. Give each profile
+    a source suffix, type spellings, generation guidance and available build,
+    run and example commands. Preserve the driver's specialized backends.
+    Merge workspace language definitions and per-instance overrides locally.
+    Reject ambiguous names, invalid extensions, unsafe output names, unknown
+    placeholders and shell strings in place of argument lists.
+    Describe tools visible on PATH without running them. Render recursive
+    type arguments, tensor ranks, fixed scalars and configured type templates.
+    Check the staged source text and required names offline. For JavaScript
+    and TypeScript check named exports and keep implementation helpers local.
+    Build and test only on request. Run commands as argv in the staging
+    directory with timeouts and helpful errors. Check produced artifacts.
+    Execute JavaScript examples as ES modules on Node, with ordered inputs,
+    defaults, dotted and after expectations and method sequences. Reject
+    mutations of borrowed arguments. Support TypeScript via tsc and Node.
+    Allow the json protocol on a runnable program. Send each serialized
+    request to a fresh invocation of the built program and return its
+    stdout to the driver for checking. Build a C binary for this protocol.
+    For a custom runner supply the tree as JSON on standard input. Require
+    successful exit and a matching passed count. Never omit declared
+    examples silently or treat a source-only target as a successful build.
+  Examples:
+    Given:
+      language: "JS"
+    Expect:
+      name: "JavaScript"
+      slug: "javascript"
+      extension: ".js"
+
+    Given:
+      language: "go"
+      type: "Map[text, List[integer]]"
+    Expect:
+      spelling: "map[string][]int64"
+
+    Given:
+      language: "perl"
+      examples: 2
+      runner_report: {"passed":1}
+    Expect:
+      accepted: false

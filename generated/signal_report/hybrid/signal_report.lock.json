@@ -40,7 +40,7 @@
   "output": "signal_report.py",
   "source_sha256": "bb738027e21a61c6bd11cdcb048d304eb06bf25c3f4822a00c169caedb0cad84",
   "output_sha256": "2b89a7e1aae0bb5097f3c3ea4bd230aba2e5742b59bd550dc1b88d7c47b57bd1",
-  "compiler_sha256": "6b7858149fefcb2a12307b66c7094957a9e3fce891d063ecac8cc8ddebbcee56",
+  "compiler_sha256": "23bc322eb471727377d34d38df4ed7debface0aa5e7dde714a8ca6ceadd39742",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -55,7 +55,7 @@
   "instance": "hybrid",
   "instance_sha256": "4e707057441ddcdc29568d7929dbf2220ce4c974cf9304007fd6f44824eeb880",
   "dependency_locks_sha256": {
-    "signal_ops": "357cc2885af19821a028914f749ef5a89a27d05b952113e0633e02d075dae938"
+    "signal_ops": "302849d4d3c5240dc3e8fb6b70cbdae5662517ce84a7fbf7152ac5e8532626da"
   },
   "bindings": {
     "signal_ops": {

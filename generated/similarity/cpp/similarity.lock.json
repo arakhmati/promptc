@@ -41,7 +41,7 @@
   "output": "similarity.cpp",
   "source_sha256": "c31171a1d9b324c88fe30a97f7c669fe15d1293a61dfc6cb8a81793ecb9ef8a8",
   "output_sha256": "246f0ebe9b7b94e251274abf559996c567dbc20bc31dd7e864cc626e74c4e0ad",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -59,6 +59,6 @@
   "header": "similarity.hpp",
   "header_sha256": "48736a37ebf3d7f11a75256e52ff9c5dad06cc635c4bf478dc6f3c5ee04a0714",
   "dependency_locks_sha256": {
-    "vectors": "8d28273ecf4762d7797d5f24834736b386f872135a9928f714da0255bcac512e"
+    "vectors": "a8231404d4c7e7a802e54688c915c701a6ec97e67f9e0cda60bf7072a0e029e4"
   }
 }

@@ -1,0 +1,88 @@
+{
+  "functions": {
+    "main": {
+      "signature": "ae092e0322b3e18edcd8fd5fe6868a23fc3879dcf30f143f1bc5f526ff5aa6f3",
+      "behavior": "c9f3e8d73a3ef6ba1862355ca32bb70207f461682f7ea304f9311719055f1ffa",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "4cb956a45cdac1ce1599cdcc326611f0eca30a6b7249aff62b089c33c3e920a6",
+      "implementation": "33f929116d4e7df13072d1c2112d32eb6382b8dd0f8ab8cef4378540e8a664bb",
+      "scope": "file"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "package": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "ce36787a3621868ef4e9d76ec435f2171871a3fefd2954724e7548a0ab5fc022",
+    "behavior": "7164223150344ac3f244d5d9f399d720658c71b54c8839c2b854f054522bc37a",
+    "examples": "e343b376e24e47f7aa484aab8e3e95dc0ba3bda7fe5ea86998d494a939973a10",
+    "target": "acb2055dd3e3111a8fbf65cf8bc418d9c82ca408d1cdbdcc4f4c9594773738ca",
+    "file_prompts": {
+      "generated/tidelock/javascript/tidelock.js": "2303aae912621d7e8e5762af54d092a900aff5730acfa1f8770f0cadc3fda6cb"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "JavaScript",
+  "source": "tidelock.prompt",
+  "output": "tidelock.js",
+  "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
+  "output_sha256": "33f929116d4e7df13072d1c2112d32eb6382b8dd0f8ab8cef4378540e8a664bb",
+  "compiler_sha256": "9f03b587a2d1e76914fbd5cdaa32bb5257c35a96d45e5d3287e9c04c7b00e2eb",
+  "settings": {
+    "name": "JavaScript",
+    "extension": ".js",
+    "aliases": [
+      "js",
+      "mjs"
+    ],
+    "adapter": "node",
+    "check": [
+      "node",
+      "--check",
+      "{source}"
+    ],
+    "build": [],
+    "run": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import url from 'node:url'\nconst mod = await import(url.pathToFileURL(process.argv[2]).href)\nif (typeof mod.main === 'function') await mod.main(...process.argv.slice(3))",
+      "promptc",
+      "{source}"
+    ],
+    "test": [],
+    "output": "{source}",
+    "types": {
+      "integer": "number",
+      "real": "number",
+      "text": "string",
+      "boolean": "boolean",
+      "none": "void",
+      "List": "Array<{0}>",
+      "Map": "Record<{0}, {1}>",
+      "Pair": "[{0}, {1}]",
+      "Optional": "{0} | null",
+      "View": "ReadonlyArray<{0}>"
+    },
+    "guidance": "Use named ES module exports for the declared API and sibling imports ending in .js. Keep helpers local. Represent JSON records and maps as objects, tuples and lists as arrays. If the prompt declares main, export it and let the runner call it.",
+    "capabilities": null,
+    "protocol": "",
+    "slug": "javascript"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 0,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "javascript",
+  "instance_sha256": "c99f47821b35f14cc9772566679f7394cc0fa5593a07f3a189ce5d5ded200641",
+  "dependency_locks_sha256": {
+    "battle": "99974e6c8ed2cb86bf21b86d9fe6fd4cfa1568708a282490fb59f22c9e1cf45e"
+  }
+}

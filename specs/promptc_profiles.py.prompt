@@ -1,0 +1,15 @@
+Script: promptc_profiles.py
+  Behavior:
+    Set up a fresh language instance by writing its TOML and a dedicated
+    file prompt for each public project module. Preserve existing files.
+    Run executable examples by passing one named call with JSON inputs
+    or one sequence of method calls to the selected program per process.
+    Compare results in the driver, including partial and after paths.
+    Run structured tests through this protocol or a Node module import.
+    Never send the expected answer in the request.
+  Examples:
+    Given:
+      function: "double"
+      inputs: {"value":21}
+    Expect:
+      result: 42

@@ -1,0 +1,66 @@
+Script: promptc_reconstruct.py
+  Behavior:
+    Reproduce a project offline from its specifications and pinned
+    implementation bytes. Never infer exact code from prose. Use an
+    independently trusted reconstruction recipe with exactly three keys.
+    files lists distinct exact workspace paths including at least one
+    .prompt. command is a nonempty list of argument strings. Substitute
+    the active Python executable for an argument equal to {python}.
+    outputs maps expected artifact paths to lowercase SHA-256 hex digests.
+    Require at least one output. Inputs and outputs are disjoint. Reject
+    absolute paths, traversal, backslashes, empty or dot components,
+    unsafe names, duplicate paths, file versus directory collisions and
+    case aliases. Reserve references/ for archive entries. Treat the
+    workspace-relative names as portable path components consisting of
+    word characters, periods and hyphens.
+
+    validate(root, recipe) checks the schema without running code or
+    requiring the original checkout. pack(root, recipe, destination)
+    reads each regular file without following links, writes a deterministic
+    ZIP in sorted order using fixed metadata and returns its SHA-256.
+    Preserve the original .prompt documents in the archive. Store all
+    remaining exact inputs including binary data in individual
+    references/<path>.prompt Asset specifications with a Given path
+    and Expect sha256 and base64 fields. Limit each uncompressed prompt
+    to 64 MiB and the combined documents to 256 MiB. Never overwrite
+    an input file.
+
+    rebuild(root, recipe, work, archive=None, sha256=None, *, verify=True)
+    uses an empty caller-provided directory. When archive is omitted, use
+    the same packing and verification logic in memory on current inputs.
+    Otherwise require an independent SHA-256 pin, check the exact archive
+    bytes before decoding and work without the original checkout. Never
+    take the build command, destination paths or expected output hashes
+    from archive metadata. Validate the entire member list against the
+    recipe before restoring anything. Reject duplicate, missing, extra,
+    corrupt, non-regular, oversized or incorrectly encoded members.
+    Require each reference to match its destination, canonical form and
+    content digest. Reject any symlink in input or output paths.
+
+    Restore exact bytes, then run the trusted command without a shell in
+    the fresh build directory with a 180 second timeout. Verify every expected
+    artifact against the trusted recipe. Return files as the input count,
+    sha256 as the ZIP digest and outputs as the observed digest mapping.
+    With verify=False return observed hashes even on mismatch to support
+    separate behavior tests during development. Missing outputs still fail.
+    Fail with ValueError on validation, archive or build errors. Include
+    the mismatched path and both hashes for output drift. Temporary
+    staging gives clean inputs. It does not sandbox trusted build code.
+  Examples:
+    Given:
+      files: ["build.py","specs/build.py.prompt","data.bin"]
+      command: ["{python}","-B","build.py"]
+      built_text: "ok"
+    Expect:
+      files: 3
+      outputs: {"dist/app":"2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df"}
+    Given:
+      supplied_archive: true
+      supplied_sha256: false
+    Expect:
+      executed: false
+      restored_files: 0
+    Given:
+      files: ["app.prompt","../build.py"]
+    Expect:
+      valid: false

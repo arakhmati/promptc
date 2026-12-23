@@ -35,7 +35,8 @@ class InstanceTests(TemporaryDriver):
         self.cli("verify", self.src, "--profile", "accelerated")
         self.cli("verify", self.src, "--target", "C++")
         self.assertIn("Unknown instance", self.cli("verify", self.src, "--instance", "absent", ok=False))
-        self.assertIn("Unregistered", self.cli("verify", self.src, "--target", "zig", ok=False))
+        self.assertIn("Unknown instance", self.cli("verify", self.src, "--target", "zig", ok=False))
+        self.assertIn("Unregistered", self.cli("verify", self.src, "--target", "unknownlang", ok=False))
 
         # Mixed instances are selected by name, even when their host is Python.
         wrapper = self.mixed / "vectors.bind.cpp"

@@ -1,0 +1,25 @@
+Test: test_targets.py
+  Behavior:
+    Exercise built-in aliases, source suffixes, recursive type renderings,
+    workspace definitions, profile isolation and invalid settings. Inspect
+    command availability and source interfaces without executing a tool.
+    Use temporary files and real subprocesses to test custom runners,
+    missing compilers, malformed reports, failures, argument boundaries,
+    untested examples and missing build artifacts. Validate the json
+    protocol and send a request to a previously built program. Exercise JavaScript
+    exports and examples with installed Node. Check real compiler or
+    interpreter workflows conditionally when those tools are present.
+  Examples:
+    Given:
+      expected_exports: ["sum"]
+      source: "export function sum(a, b) { return a + b }"
+    Expect:
+      accepted: true
+
+    Given:
+      language: "js"
+      input: [2,3]
+      expected_total: 6
+    Expect:
+      accepted: false
+      diagnostic_contains: "example 1"

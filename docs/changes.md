@@ -47,6 +47,11 @@ failure during sync restores the previous files. Edited, unsnapshotted
 sources, changed interfaces, strategies or ambiguous definitions can
 require a full module regeneration. Check the plan before running it.
 
+Scoped JavaScript edits support unambiguous top-level functions with
+simple parameters, including named exports. The driver preserves the
+signature and replaces only the body. Ambiguous syntax such as a regular
+expression or interpolated template can require regenerating the module.
+
 You can explicitly select a function and an existing implementation helper.
 This example targets the Python helper that computes paths to a rally.
 

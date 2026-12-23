@@ -63,6 +63,13 @@ The [HTML](../specs/src/tidelock.template.html.prompt),
 [JavaScript](../specs/src/tidelock.js.prompt) and
 [shader](../specs/src/tidelock.wgsl.prompt) have separate prompts.
 
+## Four browser engines
+
+[Build a browser edition](web-engines.md) from the same battle contract
+using JavaScript, Rust, C++ or Python. Each runs the simulation in the
+page. The Pyodide edition loads a versioned Python runtime. The other
+three can be played offline from the exported HTML.
+
 ## Local engines
 
 The launcher serves a single-player session on the loopback interface.
@@ -73,6 +80,7 @@ fails, the game pauses with the pending commands intact.
 | Backend | How moves are calculated |
 | --- | --- |
 | `python` | Python game host and battle module |
+| `javascript` | Node loads the JavaScript host and ES module used by the default browser edition |
 | `rust` | Rust game host and battle module |
 | `cpp` | C++ game host and battle module |
 | `hybrid` | Python calls C++ through pybind11. C++ calls Rust for damage, C for unit packing and x86-64 assembly to clamp pressure. |

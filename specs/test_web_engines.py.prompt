@@ -1,0 +1,15 @@
+Test: test_web_engines.py
+  Behavior:
+    Check inline browser packaging, compiler failure messages, custom
+    Pyodide location and the Python adapter. With tools available, build
+    real WebAssembly and run the exported methods. When a local Pyodide
+    distribution and browser are available, load Python in the browser.
+    Verify selected edition and standard, tick, rally positions, tensor
+    dimensions and result independence.
+  Examples:
+    Given:
+      orders: [3,24,16]
+      steps: 1
+    Expect:
+      tick: 1
+      rallies: [24,16,24,16,24,16]

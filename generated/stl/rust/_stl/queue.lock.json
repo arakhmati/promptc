@@ -21,7 +21,7 @@
   "output": "queue.rs",
   "source_sha256": "a1a9f7a6182b153152bc93706027cceb7257b7ee4988852bb42a0e29c2c155a0",
   "output_sha256": "eb6734ac85b0cb057a57af73bbe6adc698c6bc774702621c7093fd1fe46937fe",
-  "compiler_sha256": "f8e602fd3176c53d0efa7c25adc46622d0a6f41adcf6f8e35a0f71f0a2535547",
+  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

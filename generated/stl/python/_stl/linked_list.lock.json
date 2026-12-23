@@ -21,7 +21,7 @@
   "output": "linked_list.py",
   "source_sha256": "24246b071e2abe61260b3330cf5c7b17f0f499677f0941d2dd5147a9309c9796",
   "output_sha256": "6cfd2b2a2a1b9c906929877f597f4b0eed0dca897f5b641a2ccfa7e749846e52",
-  "compiler_sha256": "8ba7bfb824044aa5bd6b66ba3577c65cf1f66961368658a95da8389f9bef6026",
+  "compiler_sha256": "8080a85d299b3c51e04e2167076fa2f63db1ac79852634132672b4e7775af3c1",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

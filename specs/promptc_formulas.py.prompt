@@ -1,0 +1,47 @@
+Script: promptc_formulas.py
+  Behavior:
+    Provide a reusable numeric formula evaluator for PromptC contracts.
+    variables(expression) validates the complete expression and returns
+    the set of input names. evaluate(expression, inputs) requires a
+    dictionary with exactly those keys and returns an integer or float.
+    Raise ValueError with a diagnostic on malformed expressions, invalid
+    inputs, arithmetic errors or invalid intermediate or final results.
+    Never run user code, import by formula name or inspect attributes.
+    Parse an ASCII expression in Python arithmetic notation. Permit
+    numeric constants, letter-led identifiers with digits and
+    underscores, parentheses, unary plus and minus, addition, subtraction,
+    multiplication and true division with ordinary precedence. The only
+    calls allowed are min or max with two or more positional arguments,
+    and abs, sqrt, floor, ceil or round with one. Reserve those names.
+    Reject comments, strings, containers, booleans, complex numbers,
+    powers, comparisons, attribute and subscript access, comprehensions,
+    keywords and all other syntax. Reject an empty expression, over
+    2048 characters, over 128 syntax tree nodes or over 32 levels.
+    Check every argument, constant and intermediate result. Require
+    ordinary finite integers and floats within ±9007199254740991 to keep
+    integer results portable to JavaScript. Use binary64 division and
+    square roots. Round to the nearest integer with ties toward positive
+    infinity, including for negative values. Preserve operation order.
+    Leave the input dictionary unchanged.
+  Examples:
+    Given:
+      expression: "max(0, min(floor(gold * 0.35), claim))"
+      inputs: {"gold":40,"claim":25}
+    Expect:
+      variables: ["claim","gold"]
+      result: 14
+    Given:
+      expression: "round(-2.5)"
+      inputs: {}
+    Expect:
+      result: -2
+    Given:
+      expression: "tax.__class__"
+      inputs: {"tax":5}
+    Expect:
+      accepted: false
+    Given:
+      expression: "sqrt(collateral)"
+      inputs: {"collateral":-1}
+    Expect:
+      accepted: false

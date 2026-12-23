@@ -13,22 +13,25 @@ const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 const grid = fn => Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>fn(x,y)));
 const center = n => (n+.5)*S;
 
-function spawn(id) {
-    const i=id%150, team=+(id>=150);
-    return [id,team,team ? 46-i%10 : 1+i%10,8+Math.floor(i/10),5];
+let engine;
+const ground=grid((x,y)=>{
+    if ([15,16,31,32].includes(x) && !(y>=4&&y<=8 || y>=14&&y<=17 || y>=23&&y<=27)) return 2;
+    return +((x*31+y*17+x*y*7)%23<3);
+});
+
+// The engine owns the 922-word battle frame. The chart adds fixed map and entity metadata.
+function local(s,batch,steps) {
+    const frame=s ? [s.tick,s.winner,...s.score,...s.bases.flatMap(b=>b.slice(2)),
+        ...s.rally.flat(),...s.units.flatMap(u=>u.slice(2))] : [];
+    const words=engine.advance(frame,batch.flat(),steps);
+    if (!Array.isArray(words) || words.length!==922) throw Error("Incomplete battle frame");
+    const rally=Array.from({length:6},(_,i)=>words.slice(10+2*i,12+2*i));
+    return {tick:words[0],winner:words[1],score:words.slice(2,4),rally,terrain:ground,
+        bases:rally.slice(3).map(([x,y],i)=>[x,y,...words.slice(4+2*i,6+2*i)]),
+        units:Array.from({length:300},(_,i)=>[i,Math.floor(i/150),...words.slice(22+3*i,25+3*i)])};
 }
 
-function initial() {
-    const terrain=grid((x,y)=>{
-        if ([15,16,31,32].includes(x) && !(y>=4&&y<=8 || y>=14&&y<=17 || y>=23&&y<=27)) return 2;
-        return +((x*31+y*17+x*y*7)%23<3);
-    });
-    return {tick:0, terrain, units:Array.from({length:300},(_,i)=>spawn(i)),
-        bases:[[12,6,-1,0],[24,16,-1,0],[35,25,-1,0]],
-        rally:[[10,6],[10,16],[10,25],[12,6],[24,16],[35,25]],score:[0,0],winner:-1};
-}
-
-// A shared reverse flood gives every member of a squadron its next step.
+// Cache the preview for a squadron's route from its current center to the target.
 const routes=new Map();
 function route(terrain,[tx,ty]) {
     const key=ty*W+tx;
@@ -56,47 +59,6 @@ function diamond(x,y,r,visit) {
         for (let dx=-w;dx<=w;dx++) if (limits(x+dx,y+dy))
             visit(x+dx,y+dy,Math.abs(dx)+Math.abs(dy));
     }
-}
-
-function influence(terrain,units) {
-    const planes=[grid(()=>0),grid(()=>0)];
-    for (const [,team,x,y] of units)
-        diamond(x,y,3,(a,b,d)=>{ planes[team][b][a]+=4-d; });
-    for (const plane of planes) for (let y=0;y<H;y++) for (let x=0;x<W;x++)
-        plane[y][x]=terrain[y][x]===2 ? 0 : plane[y][x] >> terrain[y][x];
-    return planes;
-}
-
-function advance(old,orders) {
-    if (old.winner!==-1) return old;
-    const {tick,terrain}=old, rally=old.rally.slice();
-    for (const [g,x,y] of orders) if (limits(x,y) && terrain[y][x]!==2)
-        for (let i=0;i<3;i++) if (g===3 || g===i) rally[i]=[x,y];
-    const paths=rally.map(point=>route(terrain,point));
-    const units=old.units.map(([id,t,x,y,hp])=>{
-        const index=t*3+id%3,[a,b]=rally[index],cost=paths[index];
-        if ((x-a)**2+(y-b)**2>4)
-            for (const [dx,dy] of directions) if (limits(x+dx,y+dy) && cost[y+dy][x+dx]<cost[y][x])
-                return [id,t,x+dx,y+dy,hp];
-        return [id,t,x,y,hp];
-    });
-    const planes=influence(terrain,units);
-    for (let i=0;i<units.length;i++) {
-        const [id,t,x,y]=units[i],enemy=planes[1-t][y][x];
-        if (enemy>0 && (enemy>=planes[t][y][x] || tick%3===0) && --units[i][4]===0)
-            units[i]=spawn(id);
-    }
-    const score=old.score.slice();
-    const bases=old.bases.map(([x,y,owner,meter])=>{
-        meter=clamp(meter+clamp(planes[0][y][x]-planes[1][y][x],-3,3),-30,30);
-        if (meter===30) owner=0;
-        else if (meter===-30) owner=1;
-        else if (owner===0 && meter<=0 || owner===1 && meter>=0) owner=-1;
-        if (owner>=0) score[owner]++;
-        return [x,y,owner,meter];
-    });
-    const winner=Math.max(...score)>=GOAL ? +(score[1]>score[0]) : -1;
-    return {tick:tick+1, terrain, units, bases, rally, score, winner};
 }
 
 function survey(s) {
@@ -227,8 +189,9 @@ function chart(terrain) {
     return map;
 }
 
-let state=initial(), previous=state, seen=survey(state), terrain=chart(state.terrain);
-let selected=0, running=false, speed=1, ready=!live, busy=false, epoch=0;
+let state, previous, seen;
+const terrain=chart(ground);
+let selected=0, running=false, speed=1, ready=false, busy=false, epoch=0;
 let orders=[], history=[], replay=null, lastTick=0, cursor=null, noticeUntil=0;
 const fog=sheet(W,H),ink=fog.getContext("2d");
 let flashes=[], offsets=[], former=[];
@@ -396,7 +359,7 @@ async function fieldRenderer() {
 
 function drawField() {
     const visible=state.units.filter(([,team,x,y])=>!team||seen[y][x]);
-    const signals=influence(state.terrain,visible);
+    const signals=engine.compute_influence(state.terrain,visible.map(u=>u.slice(1,4)));
     const image=new ImageData(W,H);
     for (let y=0;y<H;y++) for (let x=0;x<W;x++) {
         const d=signals[0][y][x]-signals[1][y][x];
@@ -469,7 +432,7 @@ function refresh() {
     $("launch").innerHTML=icon(running?"pauseIcon":"startIcon")+label;
     $("launch").disabled=$("play").disabled=!ready && busy;
     $("watch").disabled=!state.tick || !!replay || busy;
-    $("engine").textContent=(live?"Local server":"Offline")+"  /  "+(gpu&&!layer.hidden?"WebGPU":"Canvas")+"  /  300 units";
+    $("engine").textContent=(live?"Local server":globalThis.promptcEngineLabel)+"  /  "+(gpu&&!layer.hidden?"WebGPU":"Canvas")+"  /  300 units";
 }
 
 function notice(message,ms=2250) {
@@ -502,7 +465,7 @@ async function remote(s,batch,steps) {
 }
 async function reset() {
     const request=++epoch;
-    running=false; state=initial(); previous=state;
+    running=false; state=local(null,[],0); previous=state;
     speed=1; $("speed").textContent="1×"; selected=0;
     orders=[]; history=[]; replay=null; cursor=null; offsets=[];
     if ($("modal").open) $("modal").close();
@@ -532,7 +495,7 @@ function watch() {
     if (busy || !state.tick || replay) return;
     if ($("modal").open) $("modal").close();
     replay={stop:state.tick,index:0,pending:orders};
-    state=initial(); previous=state; offsets=[]; orders=[];
+    state=local(null,[],0); previous=state; offsets=[]; orders=[];
     running=true; lastTick=performance.now();
     notice("Replay · Orders locked",1500);
     prepare(); paint(lastTick);
@@ -543,7 +506,7 @@ async function tick() {
     const batch=replay ? (frame && frame.at===state.tick ? frame.orders:[]) : orders;
     orders=[]; busy=true;
     try {
-        const next=live ? await remote(state,batch,1) : advance(state,batch);
+        const next=live ? await remote(state,batch,1) : local(state,batch,1);
         if (request!==epoch) return;
         if (batch.length) {
             if (replay) replay.index++;
@@ -625,7 +588,7 @@ board.onclick=e=>{
     cursor=null; command(x,y);
 };
 document.addEventListener("keydown",e=>{
-    if ($("modal").open || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!state || $("modal").open || e.metaKey || e.ctrlKey || e.altKey) return;
     const k=e.key.toLowerCase();
     if ("1234".includes(k) && k.length===1) select(+k-1);
     else if (/^[abc]$/.test(k)) command(...state.bases[letters.indexOf(k.toUpperCase())]);
@@ -653,5 +616,20 @@ function loop(now) {
     if (now>noticeUntil && $("notice").textContent) $("notice").textContent="";
     requestAnimationFrame(loop);
 }
-reset();
-requestAnimationFrame(loop);
+async function startChart() {
+    const main=document.querySelector("main");
+    main.inert=true;
+    $("phase").textContent="Loading";
+    notice("Loading "+globalThis.promptcEngineLabel+"…",Infinity);
+    try {
+        engine=await globalThis.promptcEngine;
+        await reset();
+        main.inert=false;
+        requestAnimationFrame(loop);
+    } catch (error) {
+        ready=false;
+        $("phase").textContent="Unavailable";
+        notice(globalThis.promptcEngineLabel+" failed to load. "+(error.message||error),Infinity);
+    }
+}
+startChart();

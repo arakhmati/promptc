@@ -37,7 +37,37 @@ implementation files and locks together.
 | Git review and per-function snapshots | [Review an edit](docs/changes.md) |
 | Ownership, mutation, effects and generic traits | [Declare a contract](docs/ownership.md) |
 | Project scaffolding, Git or local libraries and native bindings | [Manage packages](docs/packages.md) |
-| Single-player strategy game | [Play Tidelock](docs/tidelock.md) |
+| Language profiles, toolchains and custom targets | [Choose a language](docs/targets.md) |
+| Executable scenarios, formulas, timing limits and reproducible applications | [Audit an application](docs/application-contracts.md) |
+| Browser engines and WebAssembly | [Build four editions of Tidelock](docs/web-engines.md) |
+
+## Audit an application
+
+Follow the [payments example](docs/application-contracts.md) to split
+a prompt into sections, check formulas against observed results, test
+scenarios and measure response times. The guide also shows how to
+rebuild a release from a pinned archive and detect changes in behavior.
+
+## Add another language
+
+The registry ships with 28 profiles. List available commands and example
+runners, or add a new instance to a project created by `promptc new`.
+
+```sh
+promptc targets
+promptc targets --target typescript --json
+promptc type 'Map[text, List[integer]]' --target go
+promptc add-target --target js
+promptc plan --target js
+promptc generate --target js --model MODEL
+promptc test --target js
+```
+
+Install the target toolchain separately. Profiles describe commands, type
+spellings and generation guidance. Python, Rust and C++ have dedicated
+drivers. JavaScript and TypeScript use Node for examples. Other languages
+can opt into [JSON calls or a test command](docs/targets.md). A project can
+register a new profile in TOML without editing the compiler.
 
 ## Play Tidelock
 
@@ -52,7 +82,9 @@ Command three squadrons against the computer. The [simulation](src/battle.prompt
 moves 300 units across a map with bridges and ridges. Each team's influence
 fills one plane of a `Tensor[integer, 2, H, W]`. The two planes determine
 damage and control of three relays. Reach 450 points to win. The offline
-page runs JavaScript. The launcher can run a Python, Rust, C++ or
+export defaults to JavaScript. [Browser builds](docs/web-engines.md) can
+also embed Rust or C++ WebAssembly, or load Python through Pyodide.
+The loopback launcher can run a JavaScript, Python, Rust, C++ or
 [mixed CPU engine](generated/tidelock/hybrid/instance.toml). Inspect the
 bindings without building the engine.
 
@@ -137,7 +169,7 @@ python3 -B check_all.py --list-sources
 python3 -B check_all.py --source-only
 ```
 
-In v1.0.0, `ast` shows what the parser read, `check` resolves names and
+In v1.0.0, `ast` shows the parsed program, `check` resolves names and
 types, and `verify` compares an instance against its saved locks. The
 repository-wide `--source-only` command also checks prompt coverage, saved
 ASTs, public interfaces and bindings. A lock labeled `source-only`
@@ -190,11 +222,12 @@ directly. Each prompt selects the declarations exposed to Python.
 | [signal_ops.prompt](bindings/signal_ops.prompt) | [signal_ops.bind.cpp](generated/signal_report/hybrid/signal_ops.bind.cpp) | `Metrics` and `analyze` |
 | [wildfire.prompt](bindings/wildfire.prompt) | [wildfire.bind.cpp](generated/emberline/hybrid/wildfire.bind.cpp) | `forecast` |
 
-Both browser games keep markup and JavaScript in separate files. The
-exporter inlines the script into the template for offline play.
+Browser games keep markup and JavaScript in separate files. The
+exporter inlines the selected scripts into the template at build time.
 
 | Game | HTML | HTML prompt | JavaScript | JavaScript prompt |
 | --- | --- | --- | --- | --- |
+| Tidelock | [Template](src/tidelock.template.html) | [Layout](specs/src/tidelock.template.html.prompt) | [Client](src/tidelock.js) | [Chart and playback](specs/src/tidelock.js.prompt) |
 | Emberline | [Template](src/emberline.template.html) | [Layout](specs/src/emberline.template.html.prompt) | [Client](src/emberline.js) | [Interaction and simulation](specs/src/emberline.js.prompt) |
 | Relay | [Template](src/relay.template.html) | [Layout](specs/src/relay.template.html.prompt) | [Client](src/relay.js) | [Controls and playback](specs/src/relay.js.prompt) |
 
@@ -361,12 +394,14 @@ sources and locks. A single-language instance declares `target`.
 A mixed instance names the entry module, assigns a language to each
 module and specifies how each caller crosses a language boundary.
 
-- Public modules default to Python here. Use `--target rust` or `--target cpp`
+- Public modules use the project default, then the workspace default.
+  This workspace defaults to Python.
+  Use `--target rust` or `--target cpp`
   for another single language. `--target all` selects the single-language
-  instances. `--instance all` includes mixed ones.
+  instances. `--instance all` includes mixed and browser instances.
 - Select a mixed instance by name, such as `--instance accelerated` or
   `--instance hybrid`. Choose either `--instance` or `--target` per command.
-- A C, assembly or CUDA module is private to an instance and has one C++
+- A C, assembly or CUDA module in a C ABI binding is private and has one C++
   caller. It has its own contract, source prompt, test client and lock.
   Use `--target cuda` for a unique matching instance or select one by name.
   Its exact calling convention comes from the private ABI header.
@@ -510,6 +545,9 @@ python3 -B promptc.py sync src/emberline.prompt --instance python --model MODEL
 
 | Command | Effect |
 | --- | --- |
+| `targets` | Inspect profiles, example runners and missing tools |
+| `add-target` | Create the instance TOML and dedicated source prompts for a language |
+| `run` | Verify, build and start a program with the selected runner |
 | `test` | Run the selected module's examples and configured checks without replacing its lock |
 | `accept-authored` | Run those checks on authored source and record the accepted revision |
 | `build` | Verify locks, stage sources and assets, and build under `build/<project>/<instance>/` |
@@ -554,8 +592,8 @@ present. See the [Python](src/wildfire.python.prompt),
 [C++](src/wildfire.cpp.prompt) and [CUDA](src/fire_grid.cuda.prompt)
 examples.
 
-For an unregistered target, `build` with `--target zig --model MODEL`
-writes an unverified draft under `build/drafts/zig/`. It has no backend
+For an unregistered target, `build` with `--target mylang --model MODEL`
+writes an unverified draft under `build/drafts/mylang/`. It has no backend
 checks or lock. Use trusted models, fixtures and repositories. Candidate
 code and test adapters run under your account.
 
@@ -603,7 +641,7 @@ scalar path. The optional apply-and-sync check ran in a separate checkout.
 
 ### Native toolchains
 
-The full portable suite needs Python 3.12+, Rust with edition 2024 support
+The full portable suite needs Python 3.12+, Node.js, Rust with edition 2024 support
 and a C++23 compiler. Python extensions need interpreter development
 headers and pybind11 on Linux or macOS. The five-language example also
 requires Linux x86-64 System V, C11, CUDA and a compatible NVIDIA GPU.

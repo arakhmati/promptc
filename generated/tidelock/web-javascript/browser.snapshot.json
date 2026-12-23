@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "instance": "web-javascript",
+  "validation": "source-only",
+  "entry": "tidelock",
+  "engine": "battle",
+  "binding": {
+    "instance": "javascript",
+    "via": "es-module"
+  },
+  "engine_lock_sha256": "99974e6c8ed2cb86bf21b86d9fe6fd4cfa1568708a282490fb59f22c9e1cf45e",
+  "inputs": {
+    "generated/tidelock/web-javascript/instance.toml": "fa50fec7c8100969eaaee02f7829ef2536e74b67d52829d7de4b4afa4be8cde3",
+    "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
+    "src/tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
+    "src/tidelock.js": "593ae14d4addad12f306d24e83f6def1c04ed498fd3e635e7cf4ceadf500d97c",
+    "src/tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed",
+    "specs/src/tidelock.template.html.prompt": "5d76dc63729469240f68b042db86e937d8075b918399be44eac1b07b4e2638bc",
+    "specs/src/tidelock.js.prompt": "5549da0c9ff04bcf57e980d514e006c1195c272ca0466f32665e8c9f2768b471",
+    "specs/src/tidelock.wgsl.prompt": "ccf7dca49c90c067a7314cbee856f8364046e943abc24da08f084cac7017e6cb"
+  },
+  "packager": {
+    "promptc_browser.py": "c26e2571c52287d56a1ea035664318993662aacc5927c27b3f7085feeecc226a"
+  }
+}

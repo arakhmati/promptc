@@ -15,7 +15,8 @@ import tomllib
 
 from promptc_api import check_python_api, public_names, python_public_module
 from promptc_language import contract_parts, surface
-from promptc_project import Project, SLUG, language
+from promptc_project import Project, PRIVATE_ONLY, workspace_languages
+import promptc_targets as targets
 
 
 def _digest(data):
@@ -232,7 +233,8 @@ def _implementation(root, name, instance):
     """Collect the precise inputs to one package variant, including file-level prompts."""
     import promptc
     config = tomllib.loads(_inside(root, str(instance.relative_to(root))).read_text(encoding="utf-8"))
-    target = language(config["instance"]["target"])
+    profile = targets.profile(config["instance"]["target"], workspace_languages(root))
+    target = profile["name"]
     files = [instance]
     prebuilt = config.get("precompiled")
     if prebuilt is not None:
@@ -240,16 +242,16 @@ def _implementation(root, name, instance):
             raise ValueError("Use a Python instance with a precompiled library and binding prompt")
         files += [_inside(root, prebuilt[key]) for key in ("library", "prompt")]
     else:
-        if target not in ("Python", "Rust", "C++"):
+        if target in PRIVATE_ONLY:
             raise ValueError(f"Unsupported package implementation {target}")
         split = config.get("targets", {}).get("cpp", {}).get("layout", "split") == "split"
         extensions = {"Python": [".py"], "Rust": [".rs"], "C++": [".cpp", ".hpp"] if split else [".hpp"]}
-        for ext in extensions[target]:
+        for ext in extensions.get(target, [profile["extension"]]):
             path = instance.with_name(name + ext)
             spec = _inside(root, "specs/" + path.relative_to(root).as_posix() + ".prompt")
             promptc.file_specification(root, spec)
             files += [path, spec]
-        strategy = root / "src" / f"{name}.{SLUG[target]}.prompt"
+        strategy = root / "src" / f"{name}.{profile['slug']}.prompt"
         if strategy.is_file():
             files.append(strategy)
     paths = [p.relative_to(root).as_posix() for p in files]
@@ -330,7 +332,7 @@ def package_source(project, name):
 def _selected(project, name, target):
     location, record = _resolve_used(project, name)
     overrides = (project.config or {}).get("dependencies", {}) if project.instance else {}
-    key = overrides.get(name, SLUG[target])
+    key = overrides.get(name, project.slug(target))
     options = record["implementations"]
     if not isinstance(key, str) or key not in options or options[key]["target"] != target:
         raise ValueError(f"No {target} implementation {key!r} for package {name}")
@@ -393,6 +395,8 @@ def external_dependency(project, name, dep, target):
         if target == "Python":
             promptc.check(code, dep.tree, path.name)
             check_python_api(ast.parse(code), dep.tree, {}, path.name)
+        elif target not in ("Rust", "C++"):
+            targets.check_source(code, dep.tree, selected.options(target, dep.tree), path.name)
         else:
             from promptc_native_api import check_native
             if path.suffix == ".cpp":

@@ -1,5 +1,9 @@
 Script: check_all.py
   Behavior:
+    Use the required targets listed in each project, defaulting to
+    Python, Rust and C++. Include separately verified browser inputs.
+    Include registered source extensions and browser compositions in
+    the workspace checks. Allow additional single-language instances.
     Include WGSL shader files in the source inventory. Ignore local
     standalone exports named relay.html, Tidelock.html or Emberline.html
     at the workspace root.
@@ -29,7 +33,18 @@ Script: check_all.py
     and program on a GPU. Compare metrics with exact integer arithmetic
     at warp, block and grid boundaries and verify the CLI output.
     Report failures with a nonzero exit status.
+    Validate Contract roots under contracts and their complete Import
+    graphs in source-only mode without running them. Treat reachable
+    .section.prompt files under specs as parts of their owning file
+    specifications. Reject orphan sections and invalid contracts.
+    Never count an imported section as a separate source.
   Examples:
+    Given:
+      mirror: "specs/ledger.js.prompt"
+      section: "specs/fees.section.prompt"
+    Expect:
+      source_count: 1
+      validates_imports: true
     Given:
       arguments: ["--list-sources"]
     Expect:

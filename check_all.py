@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 import promptc
+import promptc_targets
 
 
 ROOT = Path(__file__).resolve().parent
@@ -35,6 +36,10 @@ def check_files(root):
     root = Path(root).resolve()
     manifest = root / "promptc.toml"
     workspace = tomllib.loads(manifest.read_text(encoding="utf-8")).get("workspace", {}) if manifest.is_file() else {}
+    extensions = SOURCE_SUFFIXES | promptc_targets.SOURCE_SUFFIXES
+    if manifest.is_file():
+        languages = tomllib.loads(manifest.read_text(encoding="utf-8")).get("languages")
+        extensions = extensions | {p["extension"].lower() for p in promptc_targets.profiles(languages).values()}
     config = workspace.get("configuration_files", [])
     if not isinstance(config, list) or any(
             not isinstance(item, str) or Path(item).is_absolute() or ".." in Path(item).parts
@@ -57,7 +62,7 @@ def check_files(root):
                 prompts.add(path)
             elif path in settings:
                 continue
-            elif path.suffix.lower() in SOURCE_SUFFIXES:
+            elif path.suffix.lower() in extensions:
                 sources.add(path)
             elif (root / path).is_file():
                 # A script with a custom extension can be run by its interpreter
@@ -78,11 +83,20 @@ def check_files(root):
         covered[source] = spec
 
     for spec in sorted(prompts):
-        if spec.parts[0] == "specs":
+        if spec.parts[0] == "contracts":
+            from promptc_contracts import resolve
+            tree = resolve(root, root / spec)
+            if tree.get("kind") != "contract":
+                raise ValueError(f"Expected Contract in {spec}")
+            contracts.add(spec)
+        elif spec.parts[0] == "specs":
+            if spec.name.endswith(".section.prompt"):
+                continue
             try:
                 tree = promptc.file_specification(root, root / spec)
             except (KeyError, ValueError) as error:
                 raise ValueError(f"Invalid file specification {spec}: {error}") from error
+            contracts.update(Path(p) for p in tree.get("dependencies", []))
             source = Path(tree["source"])
             if tree["kind"] == "source":
                 mirrors[source] = spec
@@ -170,12 +184,17 @@ def check_prompt(src, source_only):
     if project.private:
         driver("verify", src, "--instance", "all")
         return 0, promptc.example_count(tree), len(instances)
-    if {language for _, language in project.instances(None, "all", [])} != LANGUAGES:
-        raise ValueError(f"Expected Python, Rust and C++ instances for {src}")
+    required = project.config["projects"][project.name].get("targets", LANGUAGES)
+    missing = {project.language(t) for t in required} - {lang for _, lang in project.instances(None, "all", [])}
+    if missing:
+        raise ValueError(f"Missing {sorted(missing)} instances for {src}")
     driver("verify", src, "--instance", "all")
     if not source_only:
         driver("test", src, "--target", "all")
-    return promptc.example_count(tree), 0, len(instances)
+    from argparse import Namespace
+    from promptc_browser import browser_instances
+    browsers = browser_instances(promptc.load_module(src), Namespace(instance="all", target=None))
+    return promptc.example_count(tree), 0, len(instances) + len(browsers)
 
 
 def check_relay():
@@ -296,7 +315,7 @@ def main():
                 driver("test", ROOT / f"src/{module}.prompt", "--instance", "hybrid")
         else:
             print("Skipped GPU execution. Use --with-cuda on a Linux x86-64 CUDA machine.")
-        print(f"Ran {cases} examples in each of {len(LANGUAGES)} languages and checked Python/C++ bindings.")
+        print(f"Ran {cases} example specifications across the configured targets and checked Python/C++ bindings.")
 
 
 if __name__ == "__main__":

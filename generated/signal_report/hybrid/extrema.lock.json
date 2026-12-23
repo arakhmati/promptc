@@ -32,7 +32,7 @@
   "output": "extrema.c",
   "source_sha256": "79cc1fb863d84109d8ae1274d2e260a5c1991cad6b2708af70a73c212b0b32f4",
   "output_sha256": "63dfd07a03beb70e38f08364132a1b7bd16d15568a373fc40d8b8d136ea04e4b",
-  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
+  "compiler_sha256": "430018f0eacbc37ffe6a8dbdd2cfe66d3b6c9302672967111b11321ad6566276",
   "settings": {
     "language": "c",
     "standard": "c11"

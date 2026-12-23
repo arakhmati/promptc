@@ -33,7 +33,7 @@
   "output": "wildfire.cpp",
   "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
   "output_sha256": "cfc377c8e3c9ff56b9932902f5b94462e8df5f4c2c733ab5e2f395e03c5683d5",
-  "compiler_sha256": "6da7f134eed915cb304f335edbb3ceda314636743411d0173380fd6fc7c7c11d",
+  "compiler_sha256": "d37547117c8452b02c988609a3793a871255c3140df55e961d8251807db4681e",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -65,6 +65,6 @@
     "wildfire_test.cpp": "b88a12dbf3387afc8a402c080b285925bf4234c996128fdec75992a1891b8bef"
   },
   "dependency_locks_sha256": {
-    "fire_grid": "b13773b31a7a1722b60004119a0b9da25a7d6c432517af9ece4bbb7781945f91"
+    "fire_grid": "12b34eb4648a4dbda52d7a7ac4af3d8e70d43a53975bd188f182a6d3de8e24be"
   }
 }

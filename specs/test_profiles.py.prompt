@@ -1,0 +1,20 @@
+Test: test_profiles.py
+  Behavior:
+    Exercise workspace-local registration, profile aliases, type rendering,
+    planning, generation, example verification and command-line execution.
+    Start with a fresh project and require dedicated file specifications.
+    Reject a wrong answer without overwriting an accepted snapshot.
+    Exercise browser composition without a compiler, checking file changes
+    against the affected instance and verifying the build receipt.
+  Examples:
+    Given:
+      target: "js"
+      value: 21
+    Expect:
+      result: 42
+      generated: "generated/demo/javascript/demo.js"
+    Given:
+      changed: "web/battle.cpp"
+    Expect:
+      stale: "web-cpp"
+      unaffected: "web-rust"

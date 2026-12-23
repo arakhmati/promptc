@@ -1,8 +1,15 @@
-# Maintain the prompts with the code
+# Edit the prompts first
 
 Every source file, test and script needs its own distinct `.prompt` file.
-Start with the specification and update it with the implementation.
-Describe the intended behavior in English and include concrete examples.
+Before changing code or tests, create or update the corresponding prompts.
+Describe the intended behavior in English with concrete Given/Expect
+examples. If a requirement changes during implementation, revise the
+affected prompts first, then adjust the code and tests.
+
+For changes spanning multiple components, update all affected prompts
+before implementing any part of the change. Include imported sections,
+adapters, UI files and tests. Keep the prompts and implementation in sync
+through validation, including build-dependent examples and checksums.
 Implementation helpers can stay private.
 
 Begin every module-level class, trait, variant, function, constant and variable

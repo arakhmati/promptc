@@ -97,9 +97,10 @@ def changes(path, before, after):
                 add(name, f"{target} strategy {status}", "regenerate", target=target)
     elif "kind" in tree or "binding" in tree:
         kind = tree.get("kind", "binding")
-        action = {"test":"retest", "tests":"retest", "benchmark":"benchmark", "asset":"retest",
+        action = {"contract":"audit", "test":"retest", "tests":"retest", "benchmark":"benchmark", "asset":"retest",
                   "binding":"relink"}.get(kind, "regenerate")
-        add(tree.get("source") or tree.get("binding") or tree.get("function"), f"{kind} {status}", action)
+        add(tree.get("source") or tree.get("binding") or tree.get("function") or tree.get("name"),
+            f"{kind} {status}", action)
     else:
         left, right = [contract_parts(t) for t in (before, after)]
         for group in GROUPS:
@@ -133,8 +134,65 @@ def changes(path, before, after):
     return out
 
 
+# Use byte offsets throughout so comments and strings may contain UTF-8.
+_JS_TOKEN = re.compile(
+    rb"(?P<skip>\s+|//[^\r\n]*|/\*.*?\*/)"
+    rb"""|"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`"""
+    rb"|[\w$]+|.", re.S)
+_JS_NAME = r"[A-Za-z_$][\w$]*"
+_JS_HEADER = re.compile((rf"(?:export )?function ({_JS_NAME}) \( "
+                         rf"((?:{_JS_NAME} (?:, {_JS_NAME} )*)?)\)").encode())
+_JS_SLASH = re.compile(rb"[^\r\n]*/")
+
+
+def _javascript(data, names):
+    """Recognize a conservative subset of standalone ES module declarations."""
+    if data.startswith(b"#!") or b"\xe2\x80\xa8" in data or b"\xe2\x80\xa9" in data:
+        return {}, {}
+    pairs = {b"(": b")", b"[": b"]", b"{": b"}"}
+    stack, header = [], []
+    bodies, parameters = {}, {}
+    active = None
+    for token in _JS_TOKEN.finditer(data):
+        if token.lastgroup == "skip":
+            continue
+        word = token[0]
+        # A regex literal needs a closing slash on the same physical line.
+        # Multiple divisions on one line also trigger the safe whole-file path.
+        if word == b"/" and (data.startswith(b"/*", token.start()) or _JS_SLASH.match(data, token.end())):
+            return {}, {}
+        if word in (b"'", b'"', b"`", b"\\") or (word.startswith(b"`") and b"${" in word):
+            return {}, {}
+        if not stack and word == b"{":
+            match = _JS_HEADER.fullmatch(b" ".join(header))
+            if match:
+                active = match[1].decode(), match[2], token.start()
+        if word in pairs:
+            stack.append(pairs[word])
+        elif word in pairs.values():
+            if not stack or stack.pop() != word:
+                return {}, {}
+            if not stack and active:
+                name, args, start = active
+                if name in names:
+                    bodies[name] = (start, token.end()) if name not in bodies else None
+                    parameters[name] = args
+                active = None
+                header.clear()
+                continue
+        if not stack and word == b";":
+            header.clear()
+        elif not active:
+            header.append(word)
+    if stack:
+        return {}, {}
+    return {k: v for k, v in bodies.items() if v}, parameters
+
+
 def spans(data, target, names):
-    """Return unambiguous definitions only. Native edits replace the body."""
+    """Return unique definitions. Native and JavaScript edits replace only the body."""
+    if target == "JavaScript":
+        return _javascript(data, names)[0]
     text = data.decode()
     result = {}
     if target == "Python":
@@ -189,7 +247,7 @@ def revisions(tree, data, target, strategy, symbol=None):
 
 
 def select_functions(tree, saved, data, target, guidance, changed):
-    if not changed or set(changed) != {"behavior"} or target not in ("Python", "C++", "Rust"):
+    if not changed or set(changed) != {"behavior"} or target not in ("Python", "C++", "Rust", "JavaScript"):
         return []
     if sha256(data).hexdigest() != saved.get("output_sha256"):
         return []
@@ -214,7 +272,14 @@ def visible_api(tree, caller):
 
 def splice(previous, candidate, target, names):
     names = set(names)
-    old, new = spans(previous, target, names), spans(candidate, target, names)
+    if target == "JavaScript":
+        old, old_params = _javascript(previous, names)
+        new, new_params = _javascript(candidate, names)
+        for key in old.keys() & new.keys():
+            if old_params[key] != new_params[key]:
+                raise ValueError("Scoped edit changes JavaScript parameters for " + key)
+    else:
+        old, new = spans(previous, target, names), spans(candidate, target, names)
     missing = names - (old.keys() & new.keys())
     if missing:
         raise ValueError("Cannot isolate a unique definition for " + ", ".join(sorted(missing)))

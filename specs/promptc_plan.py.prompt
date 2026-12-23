@@ -1,5 +1,7 @@
 Script: promptc_plan.py
   Behavior:
+    Use each project's registry for strategy and dependency selection,
+    and invalidate snapshots when its effective profile changes.
     Track pinned package artifacts and caller-visible API hashes so a
     private change does not require rewriting public consumers. Identify
     functions suitable for scoped regeneration on behavior edits and
@@ -12,7 +14,14 @@ Script: promptc_plan.py
     authored implementations and dependency consumers, propagating a
     signature change to direct callers. Relink native dependencies.
     Keep successful candidates when no inputs change.
+    For a mirror importing file sections pin the mirror and each
+    imported file in deterministic traversal order. Keep prior digests
+    for mirrors without imports.
   Examples:
+    Given:
+      change: "A nested section changes while the mirror stays identical"
+    Expect:
+      file_prompts_changed: true
     Given:
       edited: "src/fire_grid.cuda.prompt"
       instance: "hybrid"

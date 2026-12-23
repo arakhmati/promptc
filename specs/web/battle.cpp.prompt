@@ -1,0 +1,18 @@
+Script: web/battle.cpp
+  Behavior:
+    Link the generated C++ battle implementation through its public header.
+    Name the WebAssembly exports in this adapter. Export a resizable
+    signed 32-bit word buffer with the C calling convention.
+    Decode a frame followed by order triples for advance or row-major terrain
+    followed by unit triples for compute_influence. Replace the buffer with
+    the resulting frame or flattened planes and return its word count. Let
+    the caller reacquire the buffer address after allocations.
+    On WASI without exception support, trap invalid engine inputs instead
+    of unwinding through the browser boundary.
+  Examples:
+    Given:
+      terrain: [[0,1,0]]
+      units: [[1,0,0],[1,2,0]]
+    Expect:
+      buffer: [0,0,0,6,3,6]
+      words: 6

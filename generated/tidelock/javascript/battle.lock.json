@@ -1,0 +1,94 @@
+{
+  "functions": {
+    "compute_influence": {
+      "signature": "c5e2c068b850771682323b3e46aca977d344b8fe9f129faf9ddec66a9da50fa4",
+      "behavior": "6c7ee59396b66a7b622be0df890859e807026e94f983d38b0042afc7e692c0a1",
+      "examples": "9641eabf735f3fb0a8a44f48d2b19b9aeb99142bab0b5cd571b6380b0d98fcd7",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "c735f13df4116a31507af0476b5d8aa81ac7964d249b9924967694ee304a02c6",
+      "implementation": "a5a503a52a700581b042fb2fb10661066c863cbf60f028c35eb0b150fdae811b",
+      "scope": "function"
+    },
+    "advance": {
+      "signature": "f35b51f4131ee57d866e63acedd1f7ec44e51b889f039d63df0eaa426bcbd1fc",
+      "behavior": "6bab687862b7b7bab7ffb0eeb51850e0ddac76acc26b8b5e1d811f2e62960f6a",
+      "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "strategy": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "contract": "cf958c97dfe3ba24429d485f92e178d0b75af585775598f55405084a9eacb08c",
+      "implementation": "ebf02ea333efe4f8d7f7bb33755f6d0418e3612b33530a07b15ff73c6de51576",
+      "scope": "function"
+    }
+  },
+  "inputs": {
+    "packages": {},
+    "public": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "package": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "other_behavior": "54cffc981244db44fe16d6decaace0e99f44b2304990cdc2905b853da6af4941",
+    "api": "e4d9c32494409f4ef02dd9bc81064e3bb1805fd423d6376b899b80685798ab72",
+    "behavior": "4f1555338c19f4782d497bf8ea3e14b010db547cbe868be89e964121e0f471ff",
+    "examples": "82f7ef5be4aa3d6e19395ee1338e877dc046c3e7d30ea047bf7cdd68e0aaf299",
+    "target": "acb2055dd3e3111a8fbf65cf8bc418d9c82ca408d1cdbdcc4f4c9594773738ca",
+    "file_prompts": {
+      "generated/tidelock/javascript/battle.js": "a618b1718449232b45f9303a7dd18b8de1041b2beed35a19b756d6867718c6b6"
+    },
+    "checks": "d827049039f82a8b65a9b0f52e637cf3bc5d1e0dec7d6198edf901a5e3dcae7d"
+  },
+  "format": 6,
+  "validation": "source-only",
+  "target": "JavaScript",
+  "source": "battle.prompt",
+  "output": "battle.js",
+  "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
+  "output_sha256": "938650a64e58f5c13727f32d49505b4fe5170aa9d6e67a52bcada7426a2addb4",
+  "compiler_sha256": "9f03b587a2d1e76914fbd5cdaa32bb5257c35a96d45e5d3287e9c04c7b00e2eb",
+  "settings": {
+    "name": "JavaScript",
+    "extension": ".js",
+    "aliases": [
+      "js",
+      "mjs"
+    ],
+    "adapter": "node",
+    "check": [
+      "node",
+      "--check",
+      "{source}"
+    ],
+    "build": [],
+    "run": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import url from 'node:url'\nconst mod = await import(url.pathToFileURL(process.argv[2]).href)\nif (typeof mod.main === 'function') await mod.main(...process.argv.slice(3))",
+      "promptc",
+      "{source}"
+    ],
+    "test": [],
+    "output": "{source}",
+    "types": {
+      "integer": "number",
+      "real": "number",
+      "text": "string",
+      "boolean": "boolean",
+      "none": "void",
+      "List": "Array<{0}>",
+      "Map": "Record<{0}, {1}>",
+      "Pair": "[{0}, {1}]",
+      "Optional": "{0} | null",
+      "View": "ReadonlyArray<{0}>"
+    },
+    "guidance": "Use named ES module exports for the declared API and sibling imports ending in .js. Keep helpers local. Represent JSON records and maps as objects, tuples and lists as arrays. If the prompt declares main, export it and let the runner call it.",
+    "capabilities": null,
+    "protocol": "",
+    "slug": "javascript"
+  },
+  "contract_tests_sha256": null,
+  "example_count": 2,
+  "generation": {
+    "provider": "authored source",
+    "model": null
+  },
+  "project": "tidelock",
+  "instance": "javascript",
+  "instance_sha256": "c99f47821b35f14cc9772566679f7394cc0fa5593a07f3a189ce5d5ded200641"
+}

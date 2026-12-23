@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "instance": "web-rust",
+  "validation": "source-only",
+  "entry": "tidelock",
+  "engine": "battle",
+  "binding": {
+    "instance": "rust",
+    "via": "wasm",
+    "prompt": "specs/web/battle.rs.prompt"
+  },
+  "engine_lock_sha256": "6b3fce0863daeb452b47a196376f759d77a5bacf48df45bed36aaae735198210",
+  "inputs": {
+    "generated/tidelock/web-rust/instance.toml": "f19265e3a2e118499aa0e2e4bd88f6df558bf5944b7e1442e10f390969812058",
+    "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
+    "src/tidelock.template.html": "d3e39e44a18dc1a213bf1b4dab22039e0cf7c5cc6ce23c7751a46aeb2c6693ee",
+    "src/tidelock.js": "593ae14d4addad12f306d24e83f6def1c04ed498fd3e635e7cf4ceadf500d97c",
+    "src/tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed",
+    "web/battle.rs": "357f4a8673011cb4b5bea69ee8ed33f2475feb7574b6eeda4ff6ca1268654754",
+    "web/runtime.js": "822e41bbc33f3ae12714624bb33c2d6a131d67cff108dc7d332a8c6e1c2e33bc",
+    "specs/src/tidelock.template.html.prompt": "5d76dc63729469240f68b042db86e937d8075b918399be44eac1b07b4e2638bc",
+    "specs/src/tidelock.js.prompt": "5549da0c9ff04bcf57e980d514e006c1195c272ca0466f32665e8c9f2768b471",
+    "specs/src/tidelock.wgsl.prompt": "ccf7dca49c90c067a7314cbee856f8364046e943abc24da08f084cac7017e6cb",
+    "specs/web/battle.rs.prompt": "7056622b0da340f9c1a2d8f01cccc4d27d74c51ead477de15b6c6b995a584db6",
+    "specs/web/runtime.js.prompt": "283ff276c950f99e8abe7e28b2d50fd8c6050a9090517de3c5b76aa155dfe19e"
+  },
+  "packager": {
+    "promptc_browser.py": "c26e2571c52287d56a1ea035664318993662aacc5927c27b3f7085feeecc226a",
+    "promptc_web_engines.py": "5d672557eeded705f420d579014160081b26676c43a0f2b902c66359348c162b"
+  }
+}

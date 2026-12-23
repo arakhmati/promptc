@@ -1,0 +1,14 @@
+[instance]
+runtime = "browser"
+entry = "tidelock"
+
+[sources]
+html = "src/tidelock.template.html"
+javascript = "src/tidelock.js"
+wgsl = "src/tidelock.wgsl"
+
+[bindings.javascript]
+battle = { instance = "python", via = "pyodide", prompt = "specs/web/battle.py.prompt" }
+
+[settings]
+index_url = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"

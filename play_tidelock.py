@@ -5,9 +5,12 @@ from importlib.machinery import EXTENSION_SUFFIXES
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import webbrowser
+
+import promptc_browser
 
 ROOT = Path(__file__).resolve().parent
 RELAYS = ((12, 6), (24, 16), (35, 25))
@@ -15,18 +18,16 @@ NATIVE = ("rust", "cpp", "hybrid")
 
 
 def page():
-    src = ROOT / "src"
-    html = (src / "tidelock.template.html").read_text(encoding="utf-8")
-    script = (src / "tidelock.js").read_text(encoding="utf-8")
-    shader = (src / "tidelock.wgsl").read_text(encoding="utf-8")
-    tag = '<script src="tidelock.js"></script>'
-    if html.count(tag) != 1 or script.count("/*TIDELOCK_SHADER*/") != 1:
-        raise ValueError("Expected one script tag and one shader slot")
-    return html.replace(tag, "<script>" + script.replace("/*TIDELOCK_SHADER*/", shader) + "</script>").encode()
+    return promptc_browser.page(ROOT)
 
 
 def command(backend):
     folder = ROOT / "build" / "tidelock" / backend
+    if backend == "javascript":
+        node = shutil.which("node")
+        if not node:
+            raise RuntimeError("Install Node.js to run the JavaScript backend")
+        return [node, str(ROOT / "generated/tidelock/javascript/tidelock.js")]
     if backend == "python":
         folder = ROOT / "generated" / "tidelock" / backend
     if backend in ("python", "hybrid"):
@@ -142,7 +143,7 @@ def serve(port, backend):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--export", type=Path)
-    cli.add_argument("--backend", choices=("python", *NATIVE), default="python")
+    cli.add_argument("--backend", choices=("python", "javascript", *NATIVE), default="python")
     cli.add_argument("--build", nargs="+", choices=NATIVE, default=[])
     cli.add_argument("--port", type=int, default=0)
     cli.add_argument("--no-browser", action="store_true")

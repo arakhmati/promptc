@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 from promptc_language import contract_parts, strategy
-from promptc_project import SLUG
 from promptc_changes import other_behavior, select_functions, visible_api
 from promptc_packages import package_inputs
 
@@ -27,6 +26,10 @@ def file_prompts(project, files):
             spec = project.root / "specs" / (relative + ".prompt")
             if spec.is_file():
                 specs[relative] = digest(spec)
+                if b"\n  Import: " in spec.read_bytes():
+                    from promptc_contracts import resolve
+                    for section in resolve(project.root, spec)["dependencies"]:
+                        specs[section] = digest(project.root / section)
     return specs
 
 
@@ -114,17 +117,17 @@ def plan(root, project, host, model=None):
             child_project = child.project
             if child_project.name:
                 child_project = (selected if (child_project.name, child_project.root) ==
-                                 (selected.name, selected.root) else child_project.select_instance(SLUG[lang]))
+                                 (selected.name, selected.root) else child_project.select_instance(child_project.slug(lang)))
             children[name] = visit(child, child_project, lang)
         saved = json.loads(lock.read_bytes()) if lock.is_file() else {}
         old = saved.get("inputs", {})
         if selected.is_native(path.stem):
             rules, extras, assets = None, [path.with_name(f"{path.stem}_test.cpp")], []
         else:
-            rules, extras, assets = support_files(path, target, mod.tree)
+            rules, extras, assets = support_files(path, target, mod.tree, selected)
         now = inputs(mod, selected, target, output, rules, extras, assets)
         options = selected.options(target, mod.tree)
-        guidance, layers = strategy(path, mod.tree, SLUG[target], options)
+        guidance, layers = strategy(path, mod.tree, selected.slug(target), options)
         changed_api = now["public"] != old.get("public")
         changed_package = now["package"] != old.get("package")
         changed = [key for key in ("api", "behavior", "target", "file_prompts", "packages")

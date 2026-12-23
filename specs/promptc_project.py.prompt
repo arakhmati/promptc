@@ -1,5 +1,9 @@
 Script: promptc_project.py
   Behavior:
+    Honor a project-specific default instance before the workspace default.
+    Carry workspace language definitions into each selected instance
+    and resolve output paths and settings through its language profile.
+    Keep browser compositions separate from simulation implementations.
     A Rust module explicitly listed as private can expose its single
     entry through a C ABI edge to a C++ caller. Use .rs for both native
     objects and ordinary portable Rust modules.

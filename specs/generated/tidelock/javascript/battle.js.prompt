@@ -1,0 +1,22 @@
+Source: generated/tidelock/javascript/battle.js
+  Behavior:
+    Implement battle.prompt as a JavaScript ES module for browsers and Node.
+    Export only compute_influence and advance. Both accept plain arrays and
+    return fresh arrays synchronously, without changing the inputs or relying
+    on DOM, network or file access. Size the planes from the supplied terrain.
+    Reuse each rally's breadth-first distance field within one advance call.
+    Keep all movement, damage, respawn, capture and scoring in this module.
+  Examples:
+    Given:
+      terrain: [[0,1,0]]
+      units: [[1,0,0],[1,2,0]]
+    Expect:
+      result: [[[0,0,0]],[[6,3,6]]]
+    Given:
+      frame: []
+      orders: [3,24,16]
+      steps: 2
+    Expect:
+      length: 922
+      prefix: [2,-1,0,0]
+      player_rallies: [24,16,24,16,24,16]

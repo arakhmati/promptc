@@ -1,5 +1,7 @@
 Script: promptc_packages.py
   Behavior:
+    Resolve registered package language profiles and include their
+    chosen source extension and strategy when pinning each library.
     Create a runnable Python project or an importable library with new.
     Include a typed entry prompt, examples, instance settings, source,
     its own prompt, saved ASTs and a source snapshot. Supply a runnable
