@@ -67,7 +67,7 @@ Script: promptc.py
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
-    Report version 0.1.0. Resolve package visibility, aliases, types and
+    Report version 0.2.0. Resolve package visibility, aliases, types and
     selected implementation layers. Include the dedicated output prompt
     and applicable header prompts and performance goals with each
     generation request. Use
@@ -89,11 +89,18 @@ Script: promptc.py
     reports, --archive and --sha256 for verified references, and --output
     for pack or reconstruct. Fail unsupported combinations. Keep the compiler fingerprint
     current for every source snapshot, including the new parsing code.
+    Dispatch coverage to the installed workspace checker. Show the
+    command in help and accept an optional workspace and --json.
   Examples:
+    Given:
+      arguments: ["coverage","--json"]
+      files: ["build.py","specs/build.py.prompt"]
+    Expect:
+      mapping: {"build.py":"specs/build.py.prompt"}
     Given:
       arguments: ["--version"]
     Expect:
-      stdout: "promptc 0.1.0"
+      stdout: "promptc 0.2.0"
     Given:
       arguments: ["audit","contracts/payments.prompt","--json"]
     Expect:

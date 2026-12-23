@@ -21,7 +21,7 @@
   "output": "stl.py",
   "source_sha256": "4ac4079288420e544c2f8ddf70b8ff29dc40a36e73efd26cca014213fadeb817",
   "output_sha256": "ec333f1d590cd19d6965d94573d8006524c87f18f325fff5f1a15f5f22f0f3ca",
-  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
+  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -36,10 +36,10 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "linked_list": "017a612269949a4cc5ec24f2ab8582a2f229d268514a67bebd606ce942f01242",
-    "stack": "e2763b5175028b4f7252d69c48e151bb9d977830846f0d57d9d024e7d548b07c",
-    "deque": "2b1658f18134ca75d983c49081cfd9427a8f04aad6b34ded69554dc9d62f0ff6",
-    "queue": "156c3a3ee3d716b2409c4f260b0c1c5503f6d59ef1f02fd6c257331785c17dfe",
-    "binary_search_tree": "df2ae97183b7afe5b5c492891b115e5ddaa3ff97620c267d73701975efd264e4"
+    "linked_list": "cda81bcacf0f60ef47d54934c7744ddc08f1cf5a40e40202d44004c30885bc41",
+    "stack": "6066b1e534abf3112f1467afd68027022443fcd817349f227c423a06642f9abc",
+    "deque": "59f4b69a38f1f860c8b70740a3cc2a3b34a926c60baee424287c66ae64a2f4ce",
+    "queue": "3756be1c29a1c028a1c00e15b8b6713329dac56f754bd9f2b7ae59ed868d2de7",
+    "binary_search_tree": "0471831bc9e2273190cb8c4ae069e645f99a3a2b6f57a5ebcb7731e229b95d35"
   }
 }

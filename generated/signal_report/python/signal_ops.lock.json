@@ -31,7 +31,7 @@
   "output": "signal_ops.py",
   "source_sha256": "7dbcae7ed2cbe925d3b1c86fd7069eafe43f722d28bb44af090aefe4dd2958e4",
   "output_sha256": "841c3752f4aff4ef6d6c757aba7425ffd5ac7eb302d2059347dfcce0bb6287f4",
-  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
+  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

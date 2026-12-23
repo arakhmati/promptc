@@ -1,4 +1,4 @@
-# PromptC 0.1
+# PromptC 0.2
 
 Define a function in English, give it typed inputs and executable examples,
 then check its implementation against that contract. Write the code by hand
@@ -47,13 +47,22 @@ promptc build src/similarity.prompt --instance python
 python build/similarity/python/similarity.py 1,2 4,6
 ```
 
-Expect `promptc 0.1.0`, three passing examples and a final output of **`25`**.
+Expect `promptc 0.2.0`, three passing examples and a final output of **`25`**.
 The two coordinates differ by 3 and 4, so the squared distance is 3² + 4² = 25.
 
 `check` validates the contract. `verify` checks the saved files against
 their locks. `test` executes the examples. Run
 `promptc plan src/similarity.prompt --instance python` to see why both
 `vectors` and `similarity` can be reused in a fresh checkout.
+
+## Use PromptC in an existing project
+
+You can keep your current build and test tools. Describe source files
+in mirrored prompts such as `specs/src/layers.py.prompt`, then run
+`promptc coverage` from the project root. It checks the mapping without
+executing your project. Add an [application contract](docs/application-contracts.md)
+to test real outputs, including [numeric arrays](docs/application-contracts.md#compare-floating-point-results).
+See the [coverage guide](docs/guide.md#check-an-existing-workspace) for setup.
 
 ## Measure performance
 

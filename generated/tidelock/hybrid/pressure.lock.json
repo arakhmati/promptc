@@ -32,7 +32,7 @@
   "output": "pressure.S",
   "source_sha256": "d7b9ac8a77e82ac91f502ce2a15464e5e1232365cf1a9cb9b10072237fdd491f",
   "output_sha256": "5aa47da949ece82f519044f1aabc961bb73c9a8350b752a8e376150e43e057f1",
-  "compiler_sha256": "43a9bee52204a997e111095f03399b22812e04d27353905180e5a20dbb319560",
+  "compiler_sha256": "bdce54cf4bcca6d4d0791d9e378100c9401694b185bafa0bbd0b4b6151ccf9cf",
   "settings": {
     "language": "assembly",
     "arch": "x86_64",

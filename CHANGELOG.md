@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Run `promptc coverage` from an installed CLI to check source-to-prompt
+  mappings in an existing repository. Use `--json` for portable paths
+  and `workspace.exclude_directories` for exact vendor directories.
+- Compare scalar and tensor observations in application contracts with
+  `allclose`, explicit tolerances and indexed failure reports. The shape
+  must match. Ordinary JSON expectations retain exact comparisons.
+
 ## 0.1.0
 
 The first public release of PromptC includes the Python CLI and a set

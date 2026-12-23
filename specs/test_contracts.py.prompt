@@ -18,12 +18,23 @@ Test: test_contracts.py
     payment contract. Resolve a shared formula only once even if the
     contract and an imported scenario both reference it. Verify that a
     restored contract can find its workspace without the original checkout.
+    Exercise scalar and tensor allclose comparisons in real CLI
+    scenarios, including signed values, inclusive absolute and relative
+    limits, shape and element failures and malformed expectations.
+    Check mixed large integers and floats without losing a unit of
+    precision. Reject over-budget errors even if both sides overflow.
+    Verify exact array comparisons still distinguish nearby values.
   Examples:
     Given:
-      arguments: ["--version"]
-      package_version: "0.1.0"
+      expected: {"allclose":[-10,0],"rtol":0.1,"atol":0.01}
+      observed: [-11,0.01]
     Expect:
-      stdout: "promptc 0.1.0"
+      passed: true
+    Given:
+      arguments: ["--version"]
+      package_version: "0.2.0"
+    Expect:
+      stdout: "promptc 0.2.0"
       exit_status: 0
     Given:
       command: "audit"

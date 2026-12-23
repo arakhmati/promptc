@@ -85,7 +85,7 @@
   "output": "relay.py",
   "source_sha256": "40ff0c3bd0feca8d17412e059096a0ad4e7938559650917ec69e3b81242fd251",
   "output_sha256": "489fb3711a1a815f0970518b70cc44ca538aa836456e4e305c07de2ab14b30cb",
-  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
+  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -104,6 +104,6 @@
     "relay.js": "bc476ef08fa3357b57ffca9e961d71e4721c6752c1f727b57aed744a03f30181"
   },
   "dependency_locks_sha256": {
-    "ecs": "dc2b3e0351643cd7a8747b4e857cf8c696c2c884de891b7a6df6b357d5770006"
+    "ecs": "f230335fabf8605c8ef0c909c9f53912146b9d123327ff6f7949f693d6939b47"
   }
 }

@@ -61,7 +61,7 @@ BUDGET = """Contract: budget
 class ReleaseTests(unittest.TestCase):
     def test_cli_matches_pinned_package_version(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-        self.assertEqual(project["version"], "0.1.0")
+        self.assertEqual(project["version"], "0.2.0")
         version = subprocess.check_output(
             [sys.executable, "-B", ROOT / "promptc.py", "--version"], text=True, timeout=30
         )
@@ -167,6 +167,42 @@ class ContractTests(unittest.TestCase):
         self.write("game.prompt", GAME.replace("sent: true", 'players: [{"balance":true}]\n      absent: null'))
         self.write("adapter.py", ADAPTER.replace("2*coins", "1"))
         self.assertEqual(len(self.cli("scenarios", file, ok=False)["scenarios"][0]["failures"]), 3)
+
+    def test_allclose_tensors(self):
+        contract = """Contract: tensors
+  Adapter: ["{python}", "adapter.py"]
+  Scenario: forward
+    Given:
+      seed: 1
+    Expect:
+      output: """
+        def target(expected):
+            return self.write("case.prompt", contract + json.dumps(expected) + "\n")
+
+        def observe_output(actual):
+            self.write("adapter.py", f"print({json.dumps({'output': actual})!r})")
+
+        file = target({"allclose": [[-10, 0]], "rtol": 0.1, "atol": 0.01})
+        observe_output([[-11, 0.01]])
+        self.assertTrue(self.cli("scenarios", file)["passed"])
+        for actual, path in (([[-11, 0.02]], "output.0.1"), ([[-11]], "output.0"),
+                             ([[True, 0]], "output.0.0"), ([-11, 0], "output")):
+            with self.subTest(actual=actual):
+                observe_output(actual)
+                [failure] = self.cli("scenarios", file, ok=False)["scenarios"][0]["failures"]
+                self.assertEqual(failure["field"], path)
+        for a, b, rtol in ((2**53 + 1, float(2**53), 0), (1e308, -1e308, 1.8)):
+            observe_output(a)
+            self.assertFalse(self.cli("scenarios", target({"allclose": b, "rtol": rtol}), ok=False)["passed"])
+        observe_output(11)
+        self.assertTrue(self.cli("scenarios", target({"allclose": 10, "rtol": 0.1}))["passed"])
+        observe_output([[1.00001]])
+        self.assertFalse(self.cli("scenarios", target([[1]]), ok=False)["passed"])
+        for bad in ({"allclose": 1}, {"allclose": [True], "rtol": 1}, {"allclose": [], "atol": 0},
+                    {"allclose": [[1], [1, 2]], "atol": 0}, {"allclose": 1, "atol": -1},
+                    {"allclose": 1, "atol": True}, {"allclose": 1, "rtol": 1, "extra": 0}):
+            with self.subTest(bad=bad):
+                self.assertIn("allclose", self.cli("check", target(bad), ok=False))
 
     def test_budget_and_failures(self):
         file = self.write("budget.prompt", BUDGET)

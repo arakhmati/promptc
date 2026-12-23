@@ -41,7 +41,7 @@
   "output": "jobs.cpp",
   "source_sha256": "fdfe6874df683a874cc8b74c2a5b8d8de831434f6fcd004aca770deeb3dcd651",
   "output_sha256": "8f547e3b0d5b078e779e793d2fc055583536c2db7d189cca2ef91ab01f779aeb",
-  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
+  "compiler_sha256": "6ab6a374f8abea6b27c90c4613d753076e4777302d95aeb94fab1c0cf88e5b28",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -59,6 +59,6 @@
   "header": "jobs.hpp",
   "header_sha256": "c6157e90d89cabfff3aa8c405ddde0004f3a3b476d05ebe52039b510e7d1c61b",
   "dependency_locks_sha256": {
-    "stl": "c0bca5681845b11853114ea2371fc447e4cb4298953de2f1499545ea50ebff4f"
+    "stl": "5708b7f88e4d5ff7027782faf879fe7c9af50d06b35683f882371699ab919d00"
   }
 }

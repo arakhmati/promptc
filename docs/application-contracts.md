@@ -1,4 +1,4 @@
-# Audit an application with PromptC 0.1
+# Audit an application with PromptC 0.2
 
 An application contract checks results across modules, saved state and
 running processes. Keep the typed contracts and file specifications
@@ -262,3 +262,25 @@ and run `promptc drift contracts/payments.prompt --archive build/payments.zip
 changed observation outside the explicit expectations also fails the
 comparison. Keep timestamps, timing samples and other nondeterministic
 values out of scenario output.
+
+## Compare floating-point results
+
+Use an `allclose` expectation for a floating-point observation in a
+scenario or performance case. For example, a classifier can report two
+rows of probabilities.
+
+```text
+  Scenario: probabilities
+    Given:
+      inputs: [[0,0],[0,1]]
+    Expect:
+      output: {"allclose":[[0.5,0.5],[0.26894142,0.73105858]],"atol":1e-6,"rtol":1e-5}
+```
+
+For each element, PromptC checks
+`abs(actual - expected) <= atol + rtol * abs(expected)`. Give at least
+one finite nonnegative tolerance. The other defaults to zero. A scalar
+or nonempty rectangular numeric array is required, with exactly matching
+shape and no broadcasting. An error in the second row’s first value
+appears as `output.1.0`. Use plain JSON for exact comparisons, including
+shapes, counts and types. Drift against recorded observations remains exact.

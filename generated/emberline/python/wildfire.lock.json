@@ -31,7 +31,7 @@
   "output": "wildfire.py",
   "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
   "output_sha256": "201c704b5cdcd9777734cf6e037c8a8f19546957c8b8cb5ccf33996fc68d7be6",
-  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
+  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
   "settings": {
     "version": "3.12",
     "guidance": "Use nested lists for the public API. NumPy is optional for large forecasts."

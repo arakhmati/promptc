@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "promptc"
-version = "0.1.0"
+version = "0.2.0"
 description = "Typed English contracts and reviewable implementation snapshots"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -21,7 +21,7 @@ promptc = "promptc:main"
 
 [tool.setuptools]
 py-modules = [
-    "promptc_contracts", "promptc_audit", "promptc_formulas", "promptc_reconstruct",
+    "promptc_coverage", "promptc_contracts", "promptc_audit", "promptc_formulas", "promptc_reconstruct",
     "promptc_browser", "promptc_profiles", "promptc_targets", "promptc_web_engines",
     "promptc", "promptc_api", "promptc_bindings", "promptc_changes",
     "promptc_effects", "promptc_language", "promptc_native_api",

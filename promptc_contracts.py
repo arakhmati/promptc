@@ -198,6 +198,17 @@ def _walk(root, path, tree):
     yield from visit(path, tree)
 
 
+def _numeric_shape(value):
+    if number(value):
+        return ()
+    if not isinstance(value, list) or not value:
+        raise ValueError("Expected a number or a nonempty numeric array")
+    shapes = {_numeric_shape(item) for item in value}
+    if len(shapes) != 1:
+        raise ValueError("Expected a rectangular numeric array")
+    return (len(value), *shapes.pop())
+
+
 def resolve(root, path, tree=None):
     """Return the effective contract or a file specification with sections expanded."""
     from promptc import parse
@@ -240,7 +251,16 @@ def resolve(root, path, tree=None):
     for case in resolved["cases"]:
         for example in case["examples"]:
             for field, spec in example["expect"].items():
-                if isinstance(spec, dict) and "formula" in spec:
+                if isinstance(spec, dict) and "allclose" in spec:
+                    tolerances = set(spec) - {"allclose"}
+                    if (not tolerances or tolerances - {"atol", "rtol"} or
+                            any(not number(spec[k]) or spec[k] < 0 for k in tolerances)):
+                        raise ValueError(f"{case['source']}: invalid allclose tolerances for {field}")
+                    try:
+                        _numeric_shape(spec["allclose"])
+                    except ValueError as error:
+                        raise ValueError(f"{case['source']}: invalid allclose target for {field}: {error}") from error
+                elif isinstance(spec, dict) and "formula" in spec:
                     name, inputs = spec["formula"], spec.get("inputs")
                     tolerance = spec.get("tolerance", 0)
                     if (set(spec) - {"formula", "inputs", "tolerance"} or

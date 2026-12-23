@@ -31,7 +31,16 @@ Script: promptc_contracts.py
     order. Resolve a shared import only once. Preserve origins in resolved
     cases and report dependencies for coverage and planning. Keep raw
     parsing independent of the filesystem.
+    In scenario and performance expectations accept an allclose object
+    for a numeric scalar or a nonempty rectangular array of finite numbers.
+    Require at least one explicit nonnegative finite atol or rtol. Reject
+    booleans, ragged values, extra keys and invalid tolerances before
+    running the adapter. Preserve exact JSON comparisons otherwise.
   Examples:
+    Given:
+      expectation: {"allclose":[[1,2],[3]],"atol":0.001}
+    Expect:
+      valid: false
     Given:
       root: "contracts/payments.prompt"
       import: "payments/formulas.prompt"

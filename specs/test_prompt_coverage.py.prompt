@@ -14,12 +14,22 @@ Test: test_prompt_coverage.py
     name and an example with invalid JSON.
     Model a generated module with its contract, adjacent lock and
     dedicated Source prompt. A shared contract alone is insufficient.
+    Reject stale dedicated prompts when the lock records their hashes.
     Verify the mapping of relative paths, then change each recorded filename
     or digest separately and require a failure. Reject an incorrectly typed
     file prompt for the same generated module. Configure a Python binding in an instance
     and check that its wrapper maps to the prompt for that specific library.
     Use only local text fixtures. Never execute a candidate implementation.
+    Run coverage from the installed entry point or equivalent script
+    against a separate workspace. Check portable JSON paths, exact
+    optional dependency exclusions, unsafe path failures, missing roots
+    and missing prompts. Prove that scripts and adapters never execute.
   Examples:
+    Given:
+      exclude_directories: ["vendor/immer"]
+      files: ["vendor/immer/a.hpp","src/immer/a.hpp"]
+    Expect:
+      missing: ["src/immer/a.hpp"]
     Given:
       files: ["test_queue.py","specs/test_queue.py.prompt","build/old.py"]
       declared_source: "test_queue.py"

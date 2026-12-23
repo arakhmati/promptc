@@ -41,7 +41,7 @@
   "output": "battle.cpp",
   "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
   "output_sha256": "96f2053c17d27ca2db1f10a390da5615141e82d241b60af2210947f1a341a6c5",
-  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
+  "compiler_sha256": "6ab6a374f8abea6b27c90c4613d753076e4777302d95aeb94fab1c0cf88e5b28",
   "settings": {
     "standard": "c++20",
     "guidance": "",

@@ -10,7 +10,7 @@ the implementation yourself or generate it with a local model. Save the
 exact source, settings and lock files in Git so another checkout can verify
 the same revision offline.
 
-## Try PromptC 0.1
+## Try PromptC 0.2
 
 Use Python 3.12 or newer for the repository examples. The standalone
 driver also supports Python 3.11. In a virtual environment, install this
@@ -173,7 +173,7 @@ python3 -B check_all.py --list-sources
 python3 -B check_all.py --source-only
 ```
 
-In v0.1.0, `ast` shows the parsed program, `check` resolves names and
+In v0.2.0, `ast` shows the parsed program, `check` resolves names and
 types, and `verify` compares an instance against its saved locks. The
 repository-wide `--source-only` command also checks prompt coverage, saved
 ASTs, public interfaces and bindings. A lock labeled `source-only`
@@ -702,3 +702,44 @@ illustrates component queries that tolerate extra components.
 
 For 2048, use a desktop with Tkinter. Move with arrows or WASD. The
 Rust and C++ versions also use Python for display and input.
+
+## Check an existing workspace
+
+Run `promptc coverage` at the workspace root, or pass a directory as
+`promptc coverage path/to/workspace --json`. The JSON result maps each
+source to its companion prompt using forward slashes. Both forms exit
+with an error if the mapping is incomplete or inconsistent.
+
+For example, a project with a Python file at `src/scale.py` can start
+with this file at `specs/src/scale.py.prompt`.
+
+```text
+Script: src/scale.py
+  Behavior:
+    Multiply each element by the scale factor and preserve the input.
+  Examples:
+    Given:
+      values: [2, -3]
+      factor: 4
+    Expect:
+      result: [8, -12]
+```
+
+Use the whole filename, including compound extensions like
+`template.jinja.cpp`. Describe tests with `Test` and headers with
+`Header`. The scan includes uncommitted files, shebang scripts and
+registered source extensions. It skips build directories, common local
+environments and caches. To exclude optional vendor directories, add
+exact workspace-relative paths to `promptc.toml`.
+
+```toml
+[workspace]
+exclude_directories = ["vendor/third_party"]
+```
+
+Do not use globs, parent paths or file names in this list. For individual
+settings files with a source extension, use `configuration_files`.
+Coverage parses file prompts and application contracts and checks
+recorded module, output and file-prompt hashes. Use `verify` for the
+complete generated instance lock and `test` or `audit` to run examples.
+A file specification alone does not run its examples.

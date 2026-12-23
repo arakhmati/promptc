@@ -37,7 +37,22 @@ Script: promptc_audit.py
     Audit runs all declared checks, including output verification, without
     rewriting baselines or touching existing builds. Provide readable
     text and JSON reports with nonzero status on mismatches and errors.
+    Keep nested comparisons independent of installed tensor libraries.
+    Compare allclose results element by element with identical shapes
+    and no broadcasting. For each number require absolute error at most
+    atol plus rtol times the absolute expected value. Default omitted
+    tolerances to zero. Reject nonnumeric results including booleans.
+    Use exact numeric equality for zero tolerances. Avoid rounded large
+    integer differences and overflowing float comparisons.
+    Report the first differing index as a dotted field with its expected
+    and observed values. Keep drift comparisons against a baseline exact.
   Examples:
+    Given:
+      field: "prediction"
+      expectation: {"allclose":[[0.25,0.75]],"atol":0.00001}
+      observed: [[0.25,0.71]]
+    Expect:
+      failed_field: "prediction.0.1"
     Given:
       observed: {"country":{"income":101,"tribute":25}}
       expected: {"country.tribute":{"formula":"tribute","inputs":{"income":"country.income"}}}

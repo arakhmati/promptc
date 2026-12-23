@@ -38,6 +38,8 @@ Script: check_all.py
     .section.prompt files under specs as parts of their owning file
     specifications. Reject orphan sections and invalid contracts.
     Never count an imported section as a separate source.
+    Delegate source discovery and validation to promptc_coverage.
+    Supply the three standalone export exceptions only for this repository.
   Examples:
     Given:
       mirror: "specs/ledger.js.prompt"

@@ -1,0 +1,36 @@
+Script: promptc_coverage.py
+  Behavior:
+    Provide the installed coverage command and reusable check_files function
+    for a workspace directory. Scan the working tree including new files,
+    independent of Git. Match registered source extensions and shebangs to
+    one dedicated prompt each. Validate exact paths under specs, including
+    compound file extensions, headers, scripts and tests. Parse imported
+    sections and contracts without running candidate code. Detect missing,
+    duplicate, stale and orphan prompts. Match generated sources to module
+    locks and dedicated Source prompts. Verify source and output hashes and
+    check each recorded file prompt and imported section digest when
+    present. Continue to support older locks without those fields.
+    Check binding wrappers against instance settings. Require a module
+    owner for supplementary implementation, test and benchmark prompts.
+    Ignore caches, environments, staging copies and build directories.
+    Allow workspace.configuration_files for explicit existing settings files.
+    Permit workspace.exclude_directories for optional vendor trees. Prune
+    only exact workspace-relative directories, never siblings with the
+    same name. Reject empty, absolute, traversing, glob or file exclusions.
+    Never follow a symlink outside the workspace.
+    Accept an optional workspace path defaulting to the current directory.
+    Print a summary by default or a sorted JSON object mapping portable
+    source paths to prompt paths with --json. A missing or invalid workspace
+    must fail, even when no sources were found.
+  Examples:
+    Given:
+      files: ["src/add.py","specs/src/add.py.prompt","vendor/immer/map.hpp"]
+      exclude_directories: ["vendor/immer"]
+      arguments: ["coverage","--json"]
+    Expect:
+      mapping: {"src/add.py":"specs/src/add.py.prompt"}
+      executes_source: false
+    Given:
+      files: ["tests/add/template.jinja.cpp"]
+    Expect:
+      error_contains: "Missing prompt for tests/add/template.jinja.cpp"

@@ -3,6 +3,8 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -31,6 +33,35 @@ class PromptCoverageTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         return path
+
+    def test_coverage_command(self):
+        def run(*args):
+            return subprocess.run([sys.executable, "-B", ROOT / "promptc.py", "coverage", *args],
+                                  cwd=self.root, capture_output=True, text=True, timeout=30)
+
+        self.write("vendor/immer/map.hpp", "")
+        self.write("src/immer/sum.py", "raise AssertionError('never execute')")
+        self.write("src/demo/template.jinja.cpp", "")
+        self.write("promptc.toml", '[workspace]\nexclude_directories = ["vendor/immer", "vendor/optional"]')
+        failure = run()
+        self.assertEqual(failure.returncode, 1)
+        self.assertNotIn("map.hpp", failure.stderr)
+        paths = ["src/immer/sum.py", "src/demo/template.jinja.cpp"]
+        for path in paths:
+            self.assertIn(str(Path(path)), failure.stderr)
+            self.write(f"specs/{path}.prompt", SPEC.format(source=path))
+        result = run(self.root, "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {p: f"specs/{p}.prompt" for p in paths})
+        self.assertIn("Matched 2 source files", run().stdout)
+        self.assertNotEqual(run("nonexistent").returncode, 0)
+
+    def test_directory_exclusions_are_exact(self):
+        self.write("src/api.py", "")
+        for invalid in ("", ".", "/tmp", "../outside", "src/*", "src/api.py", "src//nested"):
+            self.write("promptc.toml", "[workspace]\nexclude_directories = " + json.dumps([invalid]))
+            with self.subTest(path=invalid), self.assertRaisesRegex(ValueError, "exclude_directories"):
+                check_files(self.root)
 
     def test_repository_sources_have_prompts(self):
         coverage = check_files(ROOT)
@@ -111,6 +142,15 @@ class PromptCoverageTests(unittest.TestCase):
         dedicated = Path(f"specs/{source.as_posix()}.prompt")
         self.write(dedicated, SPEC.replace("Test:", "Source:").format(source=source.as_posix()))
         self.assertEqual(check_files(self.root), {source: dedicated})
+        pins = {source.as_posix(): hashlib.sha256((self.root / dedicated).read_bytes()).hexdigest()}
+        lock.write_text(json.dumps({**record, "inputs": {"file_prompts": pins}}))
+        self.assertEqual(check_files(self.root), {source: dedicated})
+        spec_file = self.root / dedicated
+        original = spec_file.read_text()
+        spec_file.write_text(original.replace("queue", "list"))
+        with self.assertRaisesRegex(ValueError, "Stale file prompt"):
+            check_files(self.root)
+        spec_file.write_text(original)
         for field in ("source", "output", "source_sha256", "output_sha256"):
             with self.subTest(field=field):
                 lock.write_text(json.dumps({**record, field: "wrong"}))

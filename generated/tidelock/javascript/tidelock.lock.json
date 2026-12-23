@@ -31,7 +31,7 @@
   "output": "tidelock.js",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "33f929116d4e7df13072d1c2112d32eb6382b8dd0f8ab8cef4378540e8a664bb",
-  "compiler_sha256": "0d729947118826cd6f0ec62f6f22f0c0b5fbcb1aa4e3811851a93016e2383350",
+  "compiler_sha256": "6a3f722df14b51a62632e7febf1fdaecb07768bea5c4290ea92cb67805b8140f",
   "settings": {
     "name": "JavaScript",
     "extension": ".js",
@@ -83,6 +83,6 @@
   "instance": "javascript",
   "instance_sha256": "c99f47821b35f14cc9772566679f7394cc0fa5593a07f3a189ce5d5ded200641",
   "dependency_locks_sha256": {
-    "battle": "ea2016d6b69b72ffa081a92db2c5f4b2e30a493b2a4253f3708c9f3dc157252a"
+    "battle": "4290c91f11993b0a856fb857472ec246161ddf5a6e4f06ccfddb7536277647d3"
   }
 }

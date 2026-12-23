@@ -21,7 +21,7 @@
   "output": "binary_search_tree.hpp",
   "source_sha256": "0ec885b77302bec92f8cdbceedfceba4caaaed4cd9d25fe9a613ba5cd33d1344",
   "output_sha256": "23e9822485f5d5abb12031e217dc69ac05f3c90371523a87a2641c949c5253a9",
-  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
+  "compiler_sha256": "6ab6a374f8abea6b27c90c4613d753076e4777302d95aeb94fab1c0cf88e5b28",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

@@ -40,7 +40,7 @@
   "output": "emberline.py",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "cb8cd7026d6bb1b2e2f887df06d774432af406ce2105ee3c2f4757efb2ba4e71",
-  "compiler_sha256": "511e7e642cfb7612c014db1c48f300254954cc0930a5c5ffde966e65487ce71d",
+  "compiler_sha256": "a76f61557855e527f0a5ecc62787645f614dbf5809b37c2351f570925f15aac7",
   "settings": {
     "version": "3.12",
     "guidance": ""
@@ -59,7 +59,7 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "63f5920b7b120beb7c034ba8f7d28fdcb08c8631cb0cb577df974e7312044009"
+    "wildfire": "df80828bae0fd3c031c8cf44d773df114ded220f1da38a37d2470f9f3c486b75"
   },
   "bindings": {
     "wildfire": {

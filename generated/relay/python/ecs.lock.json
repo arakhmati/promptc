@@ -121,7 +121,7 @@
   "output": "ecs.py",
   "source_sha256": "1725449d7ca67855b5a68a95dc72c6cba79dfecf7d9559bc4a4f510cf4e7737b",
   "output_sha256": "72adaace32504e30272ac18a2493c9f5e3dec62d5f2cc8f502c6b68e863c1ed1",
-  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
+  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

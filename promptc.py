@@ -28,7 +28,7 @@ from promptc_api import check_python_api, interface, public_names, python_public
 from promptc_types import BUILTIN_ARITY, validate
 from promptc_language import import_line, imports_for, surface, strategy, parse_strategy
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 APPLICATION_ACTIONS = ("formulas", "scenarios", "performance", "drift", "pack", "reconstruct", "audit")
 
 INSTRUCTION = """Implement the AST as one Python standard-library module.
@@ -1049,6 +1049,9 @@ def run():
         _run_examples(json.load(sys.stdin.buffer), Path(sys.argv[2]))
         return
 
+    if sys.argv[1:2] == ["coverage"]:
+        from promptc_coverage import command
+        return command(sys.argv[2:])
     if sys.argv[1:2] and sys.argv[1] in APPLICATION_ACTIONS:
         from promptc_audit import command
         return command(sys.argv[1:])
@@ -1056,7 +1059,7 @@ def run():
     if package_command(sys.argv[1:]):
         return
     cli = argparse.ArgumentParser(description=__doc__,
-                                  epilog="Application contract actions: " + ", ".join(APPLICATION_ACTIONS))
+                                  epilog="Workspace check: coverage [directory] [--json]. Application contract actions: " + ", ".join(APPLICATION_ACTIONS))
     cli.add_argument("--version", action="version", version="promptc " + VERSION)
     cli.add_argument("action", choices=["targets", "add-target", "run", "new", "add", "install", "lock", "diff", "generate", "plan", "sync", "compare", "benchmark", "tune", "ast", "check", "bindings", "type", "build", "verify", "test", "snapshot", "regenerate", "accept-authored"])
     cli.add_argument("source", nargs="?", help="prompt path, or a type expression for type")

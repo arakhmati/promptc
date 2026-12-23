@@ -9,7 +9,7 @@
     "via": "wasm",
     "prompt": "specs/web/battle.cpp.prompt"
   },
-  "engine_lock_sha256": "3a1464c827d5452a38dd70619dfe88d953c552a35cc1cbf246921aba4ede3fc1",
+  "engine_lock_sha256": "f1481208f29ee4c2e9304717b1396c196e74a25aaf73befb20a2f4ab77468ed9",
   "inputs": {
     "generated/tidelock/web-cpp/instance.toml": "049ac83635f3c650224746856ebcb335b5c1426888ff7220ec25016107132b11",
     "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",

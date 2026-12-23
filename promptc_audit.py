@@ -92,12 +92,45 @@ def observe(folder, adapter, case, given):
     return observed
 
 
+def _first_difference(field, expected, actual, atol, rtol):
+    """Compare a validated numeric tensor without broadcasting."""
+    if isinstance(expected, list):
+        if not isinstance(actual, list) or len(actual) != len(expected):
+            return mismatch(field, expected, actual, "shape")
+        for index, (left, right) in enumerate(zip(expected, actual)):
+            failure = _first_difference(f"{field}.{index}", left, right, atol, rtol)
+            if failure:
+                return failure
+        return None
+    if number(actual):
+        if actual == expected:
+            return None
+        if atol or rtol:
+            # Huge integers can round to the same float. Subtracting two
+            # large floats can overflow even when the inputs are finite.
+            if any(abs(n) > 2**53 for n in (expected, actual, atol, rtol)):
+                from fractions import Fraction
+                error = abs(Fraction(actual) - Fraction(expected))
+                limit = Fraction(atol) + Fraction(rtol) * abs(Fraction(expected))
+            else:
+                error = abs(actual - expected)
+                limit = atol + rtol * abs(expected)
+            if error <= limit:
+                return None
+    return dict(mismatch(field, expected, actual, "allclose"), atol=atol, rtol=rtol)
+
+
 def compare(observed, expect, formulas, limits):
     for field, expected in expect.items():
         actual = lookup(observed, field)
         if field in limits:
             if actual > expected:
                 yield mismatch(field, expected, actual, "at most")
+        elif isinstance(expected, dict) and "allclose" in expected:
+            failure = _first_difference(field, expected["allclose"], actual,
+                                        expected.get("atol", 0), expected.get("rtol", 0))
+            if failure:
+                yield failure
         elif isinstance(expected, dict) and "formula" in expected:
             formula = expected["formula"]
             args = {arg: lookup(observed, path) for arg, path in expected["inputs"].items()}
