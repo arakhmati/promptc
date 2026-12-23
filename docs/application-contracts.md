@@ -1,4 +1,4 @@
-# Audit an application with PromptC 1.0
+# Audit an application with PromptC 0.1
 
 An application contract checks results across modules, saved state and
 running processes. Keep the typed contracts and file specifications
@@ -6,7 +6,7 @@ alongside it.
 
 ## Try the payments example
 
-Install the [PromptC CLI](../README.md#try-promptc-10). The following
+Install the [PromptC CLI](../README.md#five-minute-quickstart). The following
 example runs offline with Python 3.12. Run adapters and build commands
 only from sources you trust. They run as your user. A temporary directory
 isolates files but provides no security sandbox.

@@ -21,7 +21,7 @@
   "output": "queue.hpp",
   "source_sha256": "a1a9f7a6182b153152bc93706027cceb7257b7ee4988852bb42a0e29c2c155a0",
   "output_sha256": "bc61602d87486a8838c9fcd87e080905f86ccf5d83fd85c866146c4016ee1404",
-  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
+  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

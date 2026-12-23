@@ -1,7 +1,8 @@
 Test: test_contracts.py
   Behavior:
-    Check the PromptC 1.0 CLI, modular file prompts and application
-    contracts in temporary projects. Verify imported behavior and examples,
+    Check that the CLI reports the release pinned in pyproject.toml.
+    Exercise modular file prompts and application contracts in temporary
+    projects. Verify imported behavior and examples,
     relative resolution, diamond deduplication, coverage and transitive
     planning hashes. Check the AST includes the English domain of
     each documented formula. Reject unsafe, orphaned or cyclic sections, bad JSON,
@@ -18,6 +19,12 @@ Test: test_contracts.py
     contract and an imported scenario both reference it. Verify that a
     restored contract can find its workspace without the original checkout.
   Examples:
+    Given:
+      arguments: ["--version"]
+      package_version: "0.1.0"
+    Expect:
+      stdout: "promptc 0.1.0"
+      exit_status: 0
     Given:
       command: "audit"
       imports: ["formulas.prompt","payments.prompt"]

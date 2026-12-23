@@ -41,7 +41,7 @@
   "output": "lookup.cpp",
   "source_sha256": "018984d27ac1dc677ffd4049706f080ceeb71351b11b257d8d2b3209ce0c0456",
   "output_sha256": "8e2fdf76bf1a992d234b6768ceedfccbe4edf2c6334f76e6a808db9b591e89b6",
-  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
+  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

@@ -1,12 +1,20 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "promptc"
-version = "1.0.0"
+version = "0.1.0"
 description = "Typed English contracts and reviewable implementation snapshots"
 requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/arakhmati/promptc"
+Issues = "https://github.com/arakhmati/promptc/issues"
+Changelog = "https://github.com/arakhmati/promptc/blob/main/CHANGELOG.md"
 
 [project.scripts]
 promptc = "promptc:main"

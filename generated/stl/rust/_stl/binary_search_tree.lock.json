@@ -21,7 +21,7 @@
   "output": "binary_search_tree.rs",
   "source_sha256": "0ec885b77302bec92f8cdbceedfceba4caaaed4cd9d25fe9a613ba5cd33d1344",
   "output_sha256": "2f722b7024901c6f7d1093937acaec69c99c0a554792043d21a1d0d371126f97",
-  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
+  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

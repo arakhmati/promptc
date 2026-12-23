@@ -40,7 +40,7 @@
   "output": "emberline.rs",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "00ed9e09b1c8a652f5b64baa857c1e84815a6b00b3ac25eb21f5c53fd4c1a26c",
-  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
+  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
   "settings": {
     "edition": "2021",
     "guidance": ""
@@ -60,6 +60,6 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "6fa4f6153babf50c90af4143b35bb9100f69943863e3b16f4a32f70b17836ab3"
+    "wildfire": "d6f655a94cf3c1cdfc72b2ebe61adcc1b8e8dfcd22f9b1c7cea36169e45fe7eb"
   }
 }

@@ -28,7 +28,7 @@ from promptc_api import check_python_api, interface, public_names, python_public
 from promptc_types import BUILTIN_ARITY, validate
 from promptc_language import import_line, imports_for, surface, strategy, parse_strategy
 
-VERSION = "1.0.0"
+VERSION = "0.1.0"
 APPLICATION_ACTIONS = ("formulas", "scenarios", "performance", "drift", "pack", "reconstruct", "audit")
 
 INSTRUCTION = """Implement the AST as one Python standard-library module.

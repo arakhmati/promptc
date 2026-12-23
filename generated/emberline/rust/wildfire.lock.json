@@ -31,7 +31,7 @@
   "output": "wildfire.rs",
   "source_sha256": "af37b493d16ac559382b5c9380305df0fc730185044ec04bd4922c2f70c6b2e7",
   "output_sha256": "e55fe4417f65562c364bf92c85791174e0565a60d9d8cf310ef8bca8b11d8fdd",
-  "compiler_sha256": "095807a634229fc9b7f9c83d0148b26e4440bf01aeb6b8b4e37532015c57afd1",
+  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
   "settings": {
     "edition": "2021",
     "guidance": ""

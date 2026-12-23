@@ -1,10 +1,11 @@
-"""Exercise public PromptC 1.0 commands with real adapters and temporary inputs."""
+"""Exercise public PromptC commands with real adapters and temporary inputs."""
 from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import tomllib
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -55,6 +56,16 @@ BUDGET = """Contract: budget
       p95_ms: 2
       total_ms: 5
 """
+
+
+class ReleaseTests(unittest.TestCase):
+    def test_cli_matches_pinned_package_version(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertEqual(project["version"], "0.1.0")
+        version = subprocess.check_output(
+            [sys.executable, "-B", ROOT / "promptc.py", "--version"], text=True, timeout=30
+        )
+        self.assertEqual(version.strip(), f"promptc {project['version']}")
 
 
 class ContractTests(unittest.TestCase):

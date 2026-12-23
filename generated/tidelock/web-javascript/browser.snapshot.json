@@ -8,7 +8,7 @@
     "instance": "javascript",
     "via": "es-module"
   },
-  "engine_lock_sha256": "99974e6c8ed2cb86bf21b86d9fe6fd4cfa1568708a282490fb59f22c9e1cf45e",
+  "engine_lock_sha256": "64dcc47d6c91807378c0f5d54d8c8e58d680fe196b48aab2cd8dc3c595a23993",
   "inputs": {
     "generated/tidelock/web-javascript/instance.toml": "fa50fec7c8100969eaaee02f7829ef2536e74b67d52829d7de4b4afa4be8cde3",
     "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",

@@ -40,7 +40,7 @@
   "output": "battle.py",
   "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
   "output_sha256": "f11588a43b5bbf5abdd73ac8d8c9a624c713de7e551a67410634297fbbd1e62f",
-  "compiler_sha256": "8080a85d299b3c51e04e2167076fa2f63db1ac79852634132672b4e7775af3c1",
+  "compiler_sha256": "cdc242e7b845a77e7c567509a78f6fd3047578f9561ece8772a4ae09fab8209c",
   "settings": {
     "version": "3.11",
     "guidance": ""

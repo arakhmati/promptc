@@ -67,7 +67,7 @@ Script: promptc.py
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
-    Report version 1.0.0. Resolve package visibility, aliases, types and
+    Report version 0.1.0. Resolve package visibility, aliases, types and
     selected implementation layers. Include the dedicated output prompt
     and applicable header prompts and performance goals with each
     generation request. Use
@@ -93,7 +93,7 @@ Script: promptc.py
     Given:
       arguments: ["--version"]
     Expect:
-      stdout: "promptc 1.0.0"
+      stdout: "promptc 0.1.0"
     Given:
       arguments: ["audit","contracts/payments.prompt","--json"]
     Expect:
