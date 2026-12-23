@@ -21,7 +21,7 @@
   "output": "stack.py",
   "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "38f37ae0123cf942263f2ce437eb23877f261c5a1660b1d02a0315a89e0a6dee",
-  "compiler_sha256": "cdc242e7b845a77e7c567509a78f6fd3047578f9561ece8772a4ae09fab8209c",
+  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

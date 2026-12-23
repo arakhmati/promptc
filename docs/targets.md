@@ -53,7 +53,7 @@ checked by the actual tool when it runs.
 | Assembly (`asm`) | .S | Native object tools | Private C ABI modules |
 | CUDA (`cu`) | .cu | `nvcc` | Private C ABI modules |
 | JavaScript (`js`, `mjs`) | .js | `node --check` | Node runs ES modules and examples |
-| TypeScript (`ts`) | .ts | `tsc` emits ES2022 JavaScript | Same Node runner after compilation |
+| TypeScript (`ts`) | .ts | `tsc` 5+ emits ES2022 modules with bundler resolution | Same Node runner after compilation |
 | Go (`golang`) | .go | `go build` on one file | Run a main package. Configure a package build for multiple Go files |
 | Java | .java | `javac` | Run the unnamed-package class matching the file stem |
 | C# (`csharp`, `cs`) | .cs | `csc` builds a library | Override the build and run commands for an executable or SDK project |

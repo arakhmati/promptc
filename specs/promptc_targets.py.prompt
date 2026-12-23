@@ -22,7 +22,20 @@ Script: promptc_targets.py
     For a custom runner supply the tree as JSON on standard input. Require
     successful exit and a matching passed count. Never omit declared
     examples silently or treat a source-only target as a successful build.
+    Use ES2022 modules with bundler resolution in TypeScript 5 and
+    newer. Resolve relative .js specifiers against .ts siblings and
+    retain them for Node when emitting JavaScript.
   Examples:
+    Given:
+      language: "ts"
+      source: "math.ts"
+      imports: ["./add.js"]
+      sibling: "add.ts"
+      operands: [2,3]
+    Expect:
+      result: 5
+      output: "math.js"
+
     Given:
       language: "JS"
     Expect:

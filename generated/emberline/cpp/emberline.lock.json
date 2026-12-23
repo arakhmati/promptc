@@ -41,7 +41,7 @@
   "output": "emberline.cpp",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "14b6c84130469b102939a0a46592d0faaaf23cde4cd8c63890795deeeaf5c40d",
-  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
+  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -64,6 +64,6 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "07b401b9063350e4ffab666ece0de6579daf9776a103b742dc921780401fa4b1"
+    "wildfire": "6ab654cc0cf3d05b1da6a2af023f89207864541a8645070f9dbd1e87aed0198a"
   }
 }

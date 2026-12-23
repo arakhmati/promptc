@@ -59,7 +59,7 @@ _BUILTINS = {
                             run=["node", "--input-type=module", "-e", _NODE_RUN, "promptc", "{source}"]),
     "typescript": _language("TypeScript", ".ts", ["ts"], adapter="node", types=_JS, guidance=_ES,
                             build=["tsc", "--target", "ES2022", "--module", "ES2022",
-                                   "--moduleResolution", "node", "--noEmitOnError", "{source}"],
+                                   "--moduleResolution", "bundler", "--noEmitOnError", "{source}"],
                             output="{stem}.js", run=["node", "--input-type=module", "-e", _NODE_RUN, "promptc", "{output}"]),
     "go": _language("Go", ".go", ["golang"], types=_GO, guidance="Use exported Go identifiers for public names.",
                     build=["go", "build", "-o", "{output}", "{source}"], output="{stem}.bin", run=["{output}"]),

@@ -9,7 +9,19 @@ Test: test_targets.py
     protocol and send a request to a previously built program. Exercise JavaScript
     exports and examples with installed Node. Check real compiler or
     interpreter workflows conditionally when those tools are present.
+    Verify that TypeScript examples can import a relative ES module via
+    a .js specifier and call an exported function compiled from .ts.
   Examples:
+    Given:
+      language: "ts"
+      source: "math.ts"
+      imports: ["./add.js"]
+      sibling: "add.ts"
+      operands: [2,3]
+    Expect:
+      result: 5
+      output: "math.js"
+
     Given:
       expected_exports: ["sum"]
       source: "export function sum(a, b) { return a + b }"

@@ -77,7 +77,7 @@
   "output": "2048.cpp",
   "source_sha256": "95cb05f1599f77b8273dedc5118f0fe415c5bb7634fc4e7e9f83aec8340ee494",
   "output_sha256": "7963e6105cf37b974e8a5a9c8d704c272d788e0285bf56d388ba4d30b94f56f0",
-  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
+  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

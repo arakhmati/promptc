@@ -9,7 +9,7 @@
     "via": "wasm",
     "prompt": "specs/web/battle.rs.prompt"
   },
-  "engine_lock_sha256": "5192e9777ff9405fd71fddfc4565f5cbf14fd1dffeeb28c0319561f57e528fb1",
+  "engine_lock_sha256": "b8c9827dbf2b8ff36cf0616c083c1e12a687a76b302fa6770e1b2b2a15f89f07",
   "inputs": {
     "generated/tidelock/web-rust/instance.toml": "f19265e3a2e118499aa0e2e4bd88f6df558bf5944b7e1442e10f390969812058",
     "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",

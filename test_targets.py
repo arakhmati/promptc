@@ -206,7 +206,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) main('twice')
 
     @unittest.skipUnless(shutil.which("tsc") and shutil.which("node"), "TypeScript or Node unavailable")
     def test_typescript_examples(self):
-        source = self.source("math.ts", "export function sum(a:number,b:number):number {return a+b}")
+        self.source("add.ts", "export function add(a:number,b:number):number {return a+b}")
+        source = self.source("math.ts", 'import {add} from "./add.js";\n'
+                                       'export function sum(a:number,b:number):number {return add(a,b)}')
         targets.test(source, sample(), targets.profile("ts"))
 
     @unittest.skipUnless(shutil.which("perl"), "Perl unavailable")

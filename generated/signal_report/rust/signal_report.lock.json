@@ -40,7 +40,7 @@
   "output": "signal_report.rs",
   "source_sha256": "bb738027e21a61c6bd11cdcb048d304eb06bf25c3f4822a00c169caedb0cad84",
   "output_sha256": "945f324da397e46edededb41b7462ca11531d26d5abd1780ec5c3100cd70c16c",
-  "compiler_sha256": "0994350a4e3f85a2cad74b30b28ee90bb873eecc598c700f3555ab8f241bf691",
+  "compiler_sha256": "9d04462bb9df7bde6ac651ad340ee363da9c1b2d3b622d9a442d6d90e89a09f7",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."
@@ -55,6 +55,6 @@
   "instance": "rust",
   "instance_sha256": "282513c2233477e420a3dba123acc6b54e3070a2fd461095f2a7b79e958df026",
   "dependency_locks_sha256": {
-    "signal_ops": "39a6ae8487907559448fba4e588270ff877b71b3032c7533c895f6a2308c9237"
+    "signal_ops": "2668393dc53c7e568a7aeaa72bcdda652f6e111a436241e3bda8743cfa2a6a7f"
   }
 }

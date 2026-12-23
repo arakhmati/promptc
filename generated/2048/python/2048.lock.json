@@ -76,7 +76,7 @@
   "output": "2048.py",
   "source_sha256": "95cb05f1599f77b8273dedc5118f0fe415c5bb7634fc4e7e9f83aec8340ee494",
   "output_sha256": "54d26b941353a2af2c33425490227198a5fb0b7aff5a68021604405e88e016c4",
-  "compiler_sha256": "cdc242e7b845a77e7c567509a78f6fd3047578f9561ece8772a4ae09fab8209c",
+  "compiler_sha256": "9319ed7c499e426ef6ed32a71e7d6191bbacefa905a90f356f14077178d2d5c3",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library.",
