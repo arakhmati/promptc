@@ -67,7 +67,7 @@ Script: promptc.py
     when present. Publish a tested replacement only after it
     passes, writing the lock last and restoring prior files if a rename
     fails. Keep experimental language drafts outside accepted snapshots.
-    Report version 0.2.0. Resolve package visibility, aliases, types and
+    Report version 0.3.0. Resolve package visibility, aliases, types and
     selected implementation layers. Include the dedicated output prompt
     and applicable header prompts and performance goals with each
     generation request. Use
@@ -91,7 +91,20 @@ Script: promptc.py
     current for every source snapshot, including the new parsing code.
     Dispatch coverage to the installed workspace checker. Show the
     command in help and accept an optional workspace and --json.
+
+    Keep the 0.2 file grammar and AST for descriptive examples. Allow
+    workspace: imports in file specifications and sections, named shared
+    definitions and opt-in Run blocks, delegated to promptc_contracts.
+    File prompts still require Behavior and at least one descriptive or
+    runnable example. A section may consist of named declarations alone.
+    Dispatch examples and drift with --since (including --since=REV) to
+    the workspace CLI. Keep path-based drift with the application actions.
+    Advertise semantic checks and examples in help.
   Examples:
+    Given:
+      arguments: ["drift","--since","HEAD"]
+    Expect:
+      compares: "workspace"
     Given:
       arguments: ["coverage","--json"]
       files: ["build.py","specs/build.py.prompt"]
@@ -100,7 +113,7 @@ Script: promptc.py
     Given:
       arguments: ["--version"]
     Expect:
-      stdout: "promptc 0.2.0"
+      stdout: "promptc 0.3.0"
     Given:
       arguments: ["audit","contracts/payments.prompt","--json"]
     Expect:

@@ -32,9 +32,9 @@ Test: test_contracts.py
       passed: true
     Given:
       arguments: ["--version"]
-      package_version: "0.2.0"
+      package_version: "0.3.0"
     Expect:
-      stdout: "promptc 0.2.0"
+      stdout: "promptc 0.3.0"
       exit_status: 0
     Given:
       command: "audit"

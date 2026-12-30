@@ -1,4 +1,5 @@
 Script: promptc_contracts.py
+  Import: comparison.section.prompt
   Behavior:
     Parse application contracts without running adapters. Start with
     Contract and a simple name. At indentation two allow repeated Import
@@ -32,11 +33,41 @@ Script: promptc_contracts.py
     cases and report dependencies for coverage and planning. Keep raw
     parsing independent of the filesystem.
     In scenario and performance expectations accept an allclose object
-    for a numeric scalar or a nonempty rectangular array of finite numbers.
-    Require at least one explicit nonnegative finite atol or rtol. Reject
+    for a NumericTensor subject to tolerances. Reject
     booleans, ragged values, extra keys and invalid tolerances before
     running the adapter. Preserve exact JSON comparisons otherwise.
+
+    Extend file and section imports with workspace:specs/ paths rooted
+    at the project, retaining all traversal and symlink checks. Keep
+    contracts on relative imports. Parse named Type, Formula, Invariant,
+    Requirement and Constraint blocks at indentation two after imports
+    and before Behavior. Require a simple name and nonempty four-space
+    body. For Formula use a single Expression line and validate it through
+    promptc_formulas.variables. Preserve names, kinds, text and origins,
+    adding them to effective behavior for downstream consumers. Reject
+    duplicate definition or Run names with origin paths in one expansion.
+    Deduplicate diamonds by path. Keep dependencies in preorder.
+    Allow Run blocks after descriptive Examples or directly after Behavior.
+    Use one simple scenario name per Run, one or more strict JSON
+    Given/Expect pairs as in Contract and scenario expectation validation
+    including allclose and formula bindings against the effective graph.
+    Share the validation code with Contract. Keep Run records separate
+    from prose examples. A section can provide named definitions, examples
+    or runs without a local Behavior. A file cannot omit its own behavior
+    and examples. Never evaluate prompt text as a command.
   Examples:
+    Given:
+      imports: ["workspace:specs/prices.section.prompt"]
+      run: "checkout"
+      expect: {"total":{"formula":"subtotal","inputs":{"n":"quantity","p":"price"}}}
+      subtotal: "n * p"
+    Expect:
+      dependencies: ["specs/prices.section.prompt"]
+      valid: true
+    Given:
+      definitions: ["Invariant: positive","Type: positive"]
+    Expect:
+      error_contains: "duplicate"
     Given:
       expectation: {"allclose":[[1,2],[3]],"atol":0.001}
     Expect:

@@ -1,0 +1,32 @@
+Test: test_workspace.py
+  Behavior:
+    Exercise the workspace CLI in temporary directories. Use a Git fixture
+    with a tracked Python function and a dedicated descriptive file prompt.
+    Verify adequate and missing symbol, parameter, calculation, error,
+    validation, invariant and example evidence, method locations and
+    unsupported analysis. Check strict status and JSON. Test changed
+    signatures, constants, constraints, errors, stale references and
+    examples, unchanged files, reviewed edits, invalid revisions and
+    shared dependency fanout. Reject cycles, duplicate names, unsafe imports
+    and invalid formulas or tolerances. Prove diamond reuse and named
+    definitions reach the resolved AST. Run a trusted test adapter with
+    exact structured, tolerant and formula expectations, mismatches,
+    missing settings, ignored descriptive examples and invalid commands.
+    Confirm prompt text is data and that failed examples identify their
+    source and index. Exercise real PromptC adapters in the checkout.
+  Examples:
+    Given:
+      source_edit: "return amount * 3"
+      changed_prompt: false
+    Expect:
+      code: "unreviewed-source"
+    Given:
+      expected: {"allclose":[3],"atol":0.1}
+      observed: [4]
+    Expect:
+      failed_field: "result.0"
+    Given:
+      shared_inputs: ["left","right"]
+      same_leaf: true
+    Expect:
+      expansions: 1

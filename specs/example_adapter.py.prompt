@@ -1,0 +1,19 @@
+Script: example_adapter.py
+  Behavior:
+    Read one scenario request from standard input for the PromptC
+    workspace. For rounding, use promptc_formulas.evaluate on the fixed
+    expression round(value) with the given inputs. For limit, evaluate
+    the numeric comparison budget for a given expected value and absolute
+    and relative tolerances. Return the inputs and observed result as
+    finite JSON. Reject other names and kinds. Never receive expectations
+    or evaluate an expression supplied by the request.
+  Examples:
+    Given:
+      name: "rounding"
+      value: -2.5
+    Expect:
+      result: -2
+    Given:
+      name: "unknown"
+    Expect:
+      success: false

@@ -1,4 +1,5 @@
 Script: promptc_audit.py
+  Import: comparison.section.prompt
   Behavior:
     Resolve application contracts relative to the nearest promptc.toml
     or the contract directory. Run formula examples without an adapter.
@@ -39,13 +40,15 @@ Script: promptc_audit.py
     text and JSON reports with nonzero status on mismatches and errors.
     Keep nested comparisons independent of installed tensor libraries.
     Compare allclose results element by element with identical shapes
-    and no broadcasting. For each number require absolute error at most
-    atol plus rtol times the absolute expected value. Default omitted
-    tolerances to zero. Reject nonnumeric results including booleans.
+    and no broadcasting. Use error_limit and inclusive on each
+    NumericTensor element. Reject nonnumeric results including booleans.
     Use exact numeric equality for zero tolerances. Avoid rounded large
     integer differences and overflowing float comparisons.
     Report the first differing index as a dotted field with its expected
     and observed values. Keep drift comparisons against a baseline exact.
+    Use the shared numeric comparison contract when evaluating adapter
+    observations. Allow the file runner to reuse check_case with the
+    scenario protocol and the same formula and tensor comparison rules.
   Examples:
     Given:
       field: "prediction"
@@ -79,3 +82,11 @@ Script: promptc_audit.py
     Expect:
       changed_path: "rate"
       exit_status: 1
+  Run: limit
+    Given:
+      expected: -10
+      atol: 0.5
+      rtol: 0.25
+    Expect:
+      result: {"formula":"error_limit","inputs":{"atol":"atol","rtol":"rtol","expected":"expected"}}
+      expected: {"allclose":-10,"atol":0}

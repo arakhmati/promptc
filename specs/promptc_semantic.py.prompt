@@ -1,0 +1,35 @@
+Script: promptc_semantic.py
+  Behavior:
+    Analyze a workspace source path, code text and resolved file specification
+    without executing or importing the project. Return a stable list of findings
+    with category, code, one-based source line, actionable message and, where
+    applicable, qualified symbol. Report unsupported-language or syntax-error
+    under unsupported for non-Python files or unparseable Python respectively.
+    Inspect Python public functions, classes and methods including async defs.
+    Exclude private names, implicit receivers and local helpers. Match exact
+    identifiers in Behavior and Given/Expect evidence, including imported sections.
+    Report deterministic missing-symbol and missing-parameter when a name is
+    absent. Flag possible gaps as heuristic findings, never proof of equivalence.
+    Look for missing-return on value returns, missing-calculation on arithmetic,
+    missing-validation on guards, missing-error on raises or handlers,
+    missing-edge-case on boundary checks and missing-invariant on assertions.
+    Require relevant evidence for the symbol. Flag missing-example if no concrete
+    Given/Expect pair appears to exercise its behavior. Keep diagnostics focused
+    on the first relevant line per rule and symbol.
+  Examples:
+    Given:
+      code: "def rate(amount): return amount / 2"
+      behavior: "Return a number."
+    Expect:
+      includes: ["missing-symbol", "missing-parameter", "missing-calculation"]
+    Given:
+      code: "def rate(amount): return amount / 2"
+      behavior: "The rate function returns amount divided by two."
+      examples: [{"given":{"amount":6},"expect":{"result":3}}]
+    Expect:
+      findings: []
+    Given:
+      source: "rate.cpp"
+    Expect:
+      category: "unsupported"
+      code: "unsupported-language"

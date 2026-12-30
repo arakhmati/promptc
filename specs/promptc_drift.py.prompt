@@ -1,0 +1,40 @@
+Script: promptc_drift.py
+  Behavior:
+    In analyze(root, revision, files), use the validated coverage mapping to
+    compare the working tree to a Git commit. Resolve a nonempty revision as
+    one commit without allowing option injection. Keep Git reads local, never
+    check out a ref, run an adapter or import candidate code. Include staged,
+    unstaged and new files. Handle nested workspaces and renamed or removed
+    source and mirror pairs. Reject invalid revisions and failed Git reads.
+    Return deterministic ordering of diagnostic records with workspace-relative
+    source and prompt, one-based line, category, code and actionable message.
+    For a changed implementation without a changed mirror or resolved shared
+    section emit deterministic unreviewed-source, the default CI failure.
+    Report source-added, source-removed and shared-changed for affected mirrors,
+    including transitive consumers of a shared section even on prompt-only edits.
+    For changed Python sources compare normalized AST details across revisions.
+    Identify signature-changed for public classes, functions and methods,
+    calculation-changed for arithmetic, constant-changed for literals,
+    constraint-changed for guards and error-changed for exception handling.
+    Report stale-reference heuristically when a removed public identifier is
+    still mentioned in a specification and stale-example for unchanged examples
+    after relevant edits. Keep these review hints visible after prompt edits.
+    Flag unsupported analysis for other languages or unparseable Python without
+    hiding file-level drift. Do not claim behavioral equivalence.
+  Examples:
+    Given:
+      before: "def cost(n): return n * 2"
+      after: "def cost(n, fee=0): return n * 3 + fee"
+      changed_prompts: []
+    Expect:
+      includes: ["unreviewed-source", "signature-changed", "calculation-changed", "constant-changed", "stale-example"]
+    Given:
+      changed: ["specs/rates.section.prompt"]
+      consumers: ["cart.py", "invoice.py"]
+    Expect:
+      shared_changed: ["cart.py", "invoice.py"]
+      unreviewed: []
+    Given:
+      revision: "--help"
+    Expect:
+      accepted: false
