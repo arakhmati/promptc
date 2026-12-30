@@ -61,7 +61,7 @@ BUDGET = """Contract: budget
 class ReleaseTests(unittest.TestCase):
     def test_cli_matches_pinned_package_version(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-        self.assertEqual(project["version"], "0.2.0")
+        self.assertEqual(project["version"], "0.3.0")
         version = subprocess.check_output(
             [sys.executable, "-B", ROOT / "promptc.py", "--version"], text=True, timeout=30
         )

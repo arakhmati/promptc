@@ -21,7 +21,7 @@
   "output": "deque.py",
   "source_sha256": "705091ec5a814068110621239daef630649bdc161f4f2025278ce573c9899d61",
   "output_sha256": "8ce59b15813a48220cfdd71a0bc6a1535d184e69e4600b128ecaee6e28807a6b",
-  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
+  "compiler_sha256": "6930814d7516caa70a56ae7081ebb452677e9ace92c19f8360356fff69421395",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

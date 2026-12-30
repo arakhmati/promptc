@@ -192,7 +192,15 @@ def command(argv):
     cli = argparse.ArgumentParser(prog="promptc coverage", description=__doc__)
     cli.add_argument("workspace", nargs="?", default=".", help="workspace directory")
     cli.add_argument("--json", action="store_true", help="print the source-to-prompt mapping")
+    cli.add_argument("--semantic", action="store_true", help="review Python source against resolved specifications")
+    cli.add_argument("--strict", action="store_true", help="fail on semantic findings except unsupported analysis")
+    cli.set_defaults(action="coverage")
     args = cli.parse_args(argv)
+    if args.semantic:
+        from promptc_workspace import report
+        return report(args)
+    if args.strict:
+        cli.error("--strict requires --semantic")
     files = check_files(args.workspace)
     if args.json:
         print(json.dumps({k.as_posix(): v.as_posix() for k, v in files.items()}, sort_keys=True))
