@@ -58,7 +58,7 @@
   "output": "quine_mccluskey.py",
   "source_sha256": "f6a8455f8e63debac8545ee70baaeaf8cc2d9930bae2fa612aa3862067bedfaa",
   "output_sha256": "98b6ec47ba599cc5c7734e642f559cc544633b79fb766864b95257a0d89c6999",
-  "compiler_sha256": "6930814d7516caa70a56ae7081ebb452677e9ace92c19f8360356fff69421395",
+  "compiler_sha256": "478fc9c202d26ec575c41f7ba41d203dc0720071ac2db36b4ea7a5ba484684ac",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

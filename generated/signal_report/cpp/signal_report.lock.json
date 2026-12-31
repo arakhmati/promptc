@@ -41,7 +41,7 @@
   "output": "signal_report.cpp",
   "source_sha256": "bb738027e21a61c6bd11cdcb048d304eb06bf25c3f4822a00c169caedb0cad84",
   "output_sha256": "df74e7312257282748aaa2c2914ce43086861431bb25aa4bb09a2f06f1be49bf",
-  "compiler_sha256": "9d31be6dbe18c7ed3bbc039368bd0ce4299fb5b5752dbab0403fc666c8872505",
+  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",
@@ -59,6 +59,6 @@
   "header": "signal_report.hpp",
   "header_sha256": "a6d54fe0de3006a11b243139c79263d8bef8c4359e8eb543873a7b58ea7d538e",
   "dependency_locks_sha256": {
-    "signal_ops": "5314d8e840f6904e643dd3c76e2dbb52f426c023a467db89a99c573845c4c656"
+    "signal_ops": "19fec8b9e4f4197705828d217ac9575a99983f25f4feac10a0e67858fa94a2a5"
   }
 }

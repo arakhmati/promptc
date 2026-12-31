@@ -1,4 +1,4 @@
-# PromptC 0.2
+# PromptC 0.3
 
 Define a function in English, give it typed inputs and executable examples,
 then check its implementation against that contract. Write the code by hand
@@ -47,7 +47,7 @@ promptc build src/similarity.prompt --instance python
 python build/similarity/python/similarity.py 1,2 4,6
 ```
 
-Expect `promptc 0.2.0`, three passing examples and a final output of **`25`**.
+Expect `promptc 0.3.0`, three passing examples and a final output of **`25`**.
 The two coordinates differ by 3 and 4, so the squared distance is 3² + 4² = 25.
 
 `check` validates the contract. `verify` checks the saved files against
@@ -63,6 +63,24 @@ in mirrored prompts such as `specs/src/layers.py.prompt`, then run
 executing your project. Add an [application contract](docs/application-contracts.md)
 to test real outputs, including [numeric arrays](docs/application-contracts.md#compare-floating-point-results).
 See the [coverage guide](docs/guide.md#check-an-existing-workspace) for setup.
+
+### Review and exercise file specifications
+
+Run these from this checkout. For drift, choose a commit you have locally.
+
+```sh
+promptc coverage --semantic --json
+promptc examples --all
+promptc drift --since HEAD
+promptc ast specs/promptc_audit.py.prompt
+```
+
+The first command checks Python identifiers and suggests gaps in behavior
+and examples. The second runs four checks of rounding and numeric tolerances.
+The third reviews edits since the chosen commit. The AST shows how the
+[shared comparison rules](specs/comparison.section.prompt) reach the audit
+prompt. See the [file specification guide](docs/file-specifications.md) for
+the adapter protocol, exit statuses and limits of static analysis.
 
 ## Measure performance
 

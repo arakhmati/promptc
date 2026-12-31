@@ -40,7 +40,7 @@
   "output": "lookup.py",
   "source_sha256": "018984d27ac1dc677ffd4049706f080ceeb71351b11b257d8d2b3209ce0c0456",
   "output_sha256": "3cf2a5b2838607881a0efb3c0da227f0fecbe7d95e3dcd98a9b7ef90d1c7872a",
-  "compiler_sha256": "6930814d7516caa70a56ae7081ebb452677e9ace92c19f8360356fff69421395",
+  "compiler_sha256": "478fc9c202d26ec575c41f7ba41d203dc0720071ac2db36b4ea7a5ba484684ac",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."

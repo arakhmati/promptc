@@ -1,4 +1,4 @@
-# Audit an application with PromptC 0.2
+# Audit an application with PromptC 0.3
 
 An application contract checks results across modules, saved state and
 running processes. Keep the typed contracts and file specifications
@@ -175,10 +175,18 @@ Section: fees
 
 The CLI expands local text first, then follows imports in written order,
 depth first. A shared child contributes once. Sections can import more
-sections. Keep them below the importing folder. Cycles, traversal, links,
+sections. Relative imports stay below the importing folder. In a file
+prompt or section, use `Import: workspace:specs/fees.section.prompt`
+to share definitions across folders. See the [file grammar](file-specifications.md)
+for typed descriptions, shared formulas and executable `Run` blocks.
+Cycles, traversal, links,
 missing files and unused sections fail validation. A changed section
 invalidates dependent source and browser snapshots. The typed module
 `Uses` syntax still controls code dependencies and visibility.
+
+Use `promptc drift --since main` for a static Git review. The contract
+command `promptc drift contracts/payments.prompt` below executes scenarios
+and can compare the observations with a trusted archive.
 
 ## Write an executable case
 

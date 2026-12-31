@@ -65,6 +65,8 @@ def _pair(lines, pos, *, descriptive=False):
             try:
                 result[key] = json.loads(raw) if descriptive else read_json(raw)
             except ValueError as exc:
+                if descriptive:
+                    raise error(f"Example value for {key} must be JSON ({exc})") from exc
                 raise error(str(exc)) from exc
             pos += 1
         if not result and not (descriptive and header == "Given"):

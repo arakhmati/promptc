@@ -282,7 +282,30 @@ def old_rate(amount):
     def test_checkout_examples(self):
         report = self.report("examples", "--all", cwd=DRIVER.parent)
         self.assertEqual(sorted(row["name"] for row in report["examples"] if row["status"] == "passed"),
-                         ["limit", "rounding", "rounding"])
+                         ["limit", "limit", "rounding", "rounding"])
+
+    def test_real_rounding_regression(self):
+        for name in ("promptc.toml", "example_adapter.py", "promptc_formulas.py",
+                     "specs/example_adapter.py.prompt", "specs/promptc_formulas.py.prompt"):
+            self.write(name, (DRIVER.parent / name).read_text(encoding="utf-8"))
+        self.commit()
+        path = self.root / "promptc_formulas.py"
+        original = path.read_text(encoding="utf-8")
+        broken = original.replace("def evaluate(expression, inputs):",
+                                  "def evaluate(expression, inputs, undocumented_mode=None):")
+        path.write_text(broken.replace("value - lower >= 0.5", "value - lower > 0.5"), encoding="utf-8")
+        findings = self.report("coverage", "--semantic")["diagnostics"]
+        self.assertTrue(any(row["code"] == "missing-parameter" and "undocumented_mode" in row["message"]
+                            for row in findings))
+        drift = self.report("drift", "--since", "HEAD", status=1)["diagnostics"]
+        self.assertIn("unreviewed-source", {row["code"] for row in drift})
+        rows = self.report("examples", "--all", status=1)["examples"]
+        failed, = [row for row in rows if row["status"] == "failed"]
+        self.assertEqual((failed["name"], failed["example"], failed["observed"]["result"]),
+                         ("rounding", 1, -3))
+        path.write_text(original, encoding="utf-8")
+        self.assertEqual(self.report("drift", "--since", "HEAD")["diagnostics"], [])
+        self.assertEqual(self.report("examples", "--all")["counts"]["passed"], 2)
 
 
 if __name__ == "__main__":
