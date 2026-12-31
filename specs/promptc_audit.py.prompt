@@ -84,9 +84,19 @@ Script: promptc_audit.py
       exit_status: 1
   Run: limit
     Given:
+      actual: -7
       expected: -10
       atol: 0.5
       rtol: 0.25
     Expect:
       result: {"formula":"error_limit","inputs":{"atol":"atol","rtol":"rtol","expected":"expected"}}
+      accepted: true
       expected: {"allclose":-10,"atol":0}
+    Given:
+      actual: -6.99
+      expected: -10
+      atol: 0.5
+      rtol: 0.25
+    Expect:
+      result: {"allclose":3.01,"atol":1e-12}
+      accepted: false

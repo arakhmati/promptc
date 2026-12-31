@@ -14,7 +14,18 @@ Test: test_workspace.py
     missing settings, ignored descriptive examples and invalid commands.
     Confirm prompt text is data and that failed examples identify their
     source and index. Exercise real PromptC adapters in the checkout.
+    Verify both signs of the inclusive tolerance boundary. In a disposable
+    Git fixture copy the actual rounding adapter, evaluator, configuration
+    and prompts. Introduce a wrong tie rule and an undocumented argument.
+    Require a semantic finding, Git drift and a failed example. Restore
+    the evaluator and require clean drift and passing examples.
   Examples:
+    Given:
+      tie_rule: "floor"
+      value: -2.5
+    Expect:
+      incorrect: -3
+      corrected: -2
     Given:
       source_edit: "return amount * 3"
       changed_prompt: false
