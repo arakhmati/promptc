@@ -45,3 +45,12 @@ Script: promptc_formulas.py
       inputs: {"collateral":-1}
     Expect:
       accepted: false
+  Run: rounding
+    Given:
+      value: -2.5
+    Expect:
+      result: -2
+    Given:
+      value: 0.49999999999999994
+    Expect:
+      result: 0

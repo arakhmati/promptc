@@ -31,7 +31,7 @@
   "output": "tidelock.py",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "ad44279fd4481fc850273adfcd0740d278b8c651801849fdbe78ccca51cec340",
-  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
+  "compiler_sha256": "e5a933911ff5b5802fb2704e4e602ef12da61ce344a5226de332ae6ec1bcf20d",
   "settings": {
     "version": "3.11",
     "guidance": ""
@@ -51,6 +51,6 @@
     "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
   },
   "dependency_locks_sha256": {
-    "battle": "c819d771c2314535231d38f9feafb882cdeae3cd17cd9b98d481e6a1ddc59cb2"
+    "battle": "82d67af2ab47dc0874051bb7a4783d3ccd68a3b2e0ce2a32982bd32863be9854"
   }
 }

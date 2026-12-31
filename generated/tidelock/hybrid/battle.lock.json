@@ -42,7 +42,7 @@
   "output": "battle.cpp",
   "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
   "output_sha256": "f9e6c48e10998ac33e47b2232999b4b84d6e467499896589fa1e7f82d8cb6577",
-  "compiler_sha256": "736f9fcb84f352a6025e41b475a4c0d8780e7df6479092cf37188d9f4a7d8a39",
+  "compiler_sha256": "0b2470cc8d11a30e452118c2065bb96db5dc8ff84fd9e2592dadab7d3bd1b69c",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -80,8 +80,8 @@
     "battle.rules.py": "da052b0c2d81351caa09839506d490d647764f0e4f289b5144f926bf8f833c81"
   },
   "dependency_locks_sha256": {
-    "damage": "e596d5d5a2719c669baf8e60aa282579eb5a3c8f672488e9b207d505161ca76a",
-    "pack_unit": "88951e837277f3c996d4c390d14136ebf27ab4d461e3c5a5ac62a3ffeb25ab04",
-    "pressure": "35f8a0a66c680a186efbfcf5dbaed58bfcd955bb6a2375b4f876db4625ad2614"
+    "damage": "bbafb13ffafea784b0b5ee6c1d6cecef4f93fd0a43d8a6f3267dc5ffb9401da8",
+    "pack_unit": "a04328baab7936be94454067dd6de922a30260e329f4193ea6746c9301f843fa",
+    "pressure": "db941b18f0901f39d1a8f87672fb91b75fc6427782894a8635c126f05190d9e2"
   }
 }

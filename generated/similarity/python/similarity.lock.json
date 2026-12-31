@@ -40,7 +40,7 @@
   "output": "similarity.py",
   "source_sha256": "c31171a1d9b324c88fe30a97f7c669fe15d1293a61dfc6cb8a81793ecb9ef8a8",
   "output_sha256": "22beeef52c9c3a8c48ac8b00623b4fc251e9023a7827221fc0cd6aa0477c8a82",
-  "compiler_sha256": "eb787d6ce3969c18673940b0e007259dfb35ede89088867c0f2c457a544b5cd7",
+  "compiler_sha256": "e5a933911ff5b5802fb2704e4e602ef12da61ce344a5226de332ae6ec1bcf20d",
   "settings": {
     "version": "3.12",
     "guidance": "Use dataclasses, type annotations and the standard library."
@@ -55,6 +55,6 @@
   "instance": "python",
   "instance_sha256": "203083765bc8008500911141eb432b6fd0712af8f3a0cec4516ce5d3ce1f0b60",
   "dependency_locks_sha256": {
-    "vectors": "67cd980737dcb0829a6c6fcd9f86670140efefb335f31f9f0b00ae53fb9a0fe3"
+    "vectors": "a7e4f1534fb456b46aef945fb6ec5f617af8500c24186e9a388b25466166a5a8"
   }
 }

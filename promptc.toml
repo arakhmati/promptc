@@ -33,3 +33,7 @@ private = ["fire_grid"]
 [projects.tidelock]
 modules = ["battle", "tidelock"]
 private = ["damage", "pack_unit", "pressure"]
+
+[examples.adapters]
+rounding = ["{python}", "-B", "example_adapter.py"]
+limit = ["{python}", "-B", "example_adapter.py"]

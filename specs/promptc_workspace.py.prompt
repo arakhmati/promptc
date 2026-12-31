@@ -1,0 +1,38 @@
+Script: promptc_workspace.py
+  Behavior:
+    Implement examples --all and drift --since REV with an optional
+    workspace directory, plus reporting for coverage --semantic. Start
+    with check_files for every operation. Support --json with action,
+    passed and diagnostics or example rows plus counts. Report invalid
+    workspaces and usage-independent check errors as JSON when requested.
+    Print locations and suggestions in text mode. Exit nonzero on invalid
+    workspaces, unreviewed-source, failed or unsupported runs and strict
+    semantic findings other than unsupported analysis. Keep semantic review
+    advisory by default. Include prompt, source, line and category with each
+    finding. Process resolved file prompts in sorted source order, skipping
+    binding declarations for examples and reporting them as unsupported
+    in semantic analysis. Include Run evidence and shared definitions.
+    Only execute Run examples via exact names in [examples.adapters] in
+    promptc.toml. Require nonempty command arrays of nonempty strings.
+    Never execute descriptive examples, shared text or a command supplied
+    by the example. Reuse promptc_audit.check_case as a scenario, passing
+    formulas from the resolved graph. Keep the owning prompt, the origin
+    of each Run, scenario name and one-based index in reports. Count
+    descriptive cases as skipped and missing adapters as unsupported.
+    Keep running after a mismatch. Include failed fields and observations.
+    For skipped examples from sections report the declaring section as
+    source and number the example locally, retaining the consuming prompt.
+  Examples:
+    Given:
+      runs: ["rate","unknown"]
+      configured: ["rate"]
+      descriptive: 2
+      rate_matches: true
+    Expect:
+      counts: {"passed":1,"failed":0,"skipped":2,"unsupported":1}
+      exit: 1
+    Given:
+      command: "coverage --semantic --strict"
+      categories: ["unsupported"]
+    Expect:
+      exit: 0

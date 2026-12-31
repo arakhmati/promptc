@@ -9,7 +9,7 @@
     "via": "pyodide",
     "prompt": "specs/web/battle.py.prompt"
   },
-  "engine_lock_sha256": "c819d771c2314535231d38f9feafb882cdeae3cd17cd9b98d481e6a1ddc59cb2",
+  "engine_lock_sha256": "82d67af2ab47dc0874051bb7a4783d3ccd68a3b2e0ce2a32982bd32863be9854",
   "inputs": {
     "generated/tidelock/web-python/instance.toml": "fc56bb1140326db1d8454729c494a7265588391a2ed19c97c077eca8d3c899d3",
     "src/tidelock.prompt": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",

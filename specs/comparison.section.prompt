@@ -1,0 +1,19 @@
+Section: comparison
+  Type: NumericTensor
+    A finite JSON number or a nonempty rectangular array of such numbers.
+    Booleans are not numbers. Never change shape to fit an expectation.
+  Formula: error_limit
+    Expression: atol + rtol * abs(expected)
+  Constraint: tolerances
+    Supply at least one nonnegative finite atol or rtol for allclose.
+    Missing tolerances default to zero.
+  Invariant: inclusive
+    Accept an element exactly at error_limit. Reject any larger error.
+  Requirement: comparison_path
+    Report the first differing element by its dotted array index.
+  Examples:
+    Given:
+      actual: [3,5]
+      expected: {"allclose":[3,4],"atol":1}
+    Expect:
+      passed: true

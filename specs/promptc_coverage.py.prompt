@@ -22,7 +22,17 @@ Script: promptc_coverage.py
     Print a summary by default or a sorted JSON object mapping portable
     source paths to prompt paths with --json. A missing or invalid workspace
     must fail, even when no sources were found.
+    With --semantic run static analysis over the validated inventory,
+    including resolved shared evidence. Keep plain coverage unchanged.
+    Support --strict for an opt-in semantic gate. Route the new checks to
+    the workspace reporting layer without executing example adapters.
   Examples:
+    Given:
+      arguments: ["coverage","--semantic","--json"]
+      undocumented: "class Account"
+    Expect:
+      includes: "missing-symbol"
+      executes_source: false
     Given:
       files: ["src/add.py","specs/src/add.py.prompt","vendor/immer/map.hpp"]
       exclude_directories: ["vendor/immer"]

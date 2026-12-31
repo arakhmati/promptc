@@ -10,7 +10,7 @@ the implementation yourself or generate it with a local model. Save the
 exact source, settings and lock files in Git so another checkout can verify
 the same revision offline.
 
-## Try PromptC 0.2
+## Try PromptC 0.3
 
 Use Python 3.12 or newer for the repository examples. The standalone
 driver also supports Python 3.11. In a virtual environment, install this
@@ -173,7 +173,7 @@ python3 -B check_all.py --list-sources
 python3 -B check_all.py --source-only
 ```
 
-In v0.2.0, `ast` shows the parsed program, `check` resolves names and
+In v0.3.0, `ast` shows the parsed program, `check` resolves names and
 types, and `verify` compares an instance against its saved locks. The
 repository-wide `--source-only` command also checks prompt coverage, saved
 ASTs, public interfaces and bindings. A lock labeled `source-only`
@@ -704,6 +704,10 @@ For 2048, use a desktop with Tkinter. Move with arrows or WASD. The
 Rust and C++ versions also use Python for display and input.
 
 ## Check an existing workspace
+
+[File specifications](file-specifications.md) covers shared definitions,
+semantic checks, executable examples and Git drift. Start with the existing
+mapping check below, then enable only the additional checks you need.
 
 Run `promptc coverage` at the workspace root, or pass a directory as
 `promptc coverage path/to/workspace --json`. The JSON result maps each

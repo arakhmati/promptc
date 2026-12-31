@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0
+
+- Review a Python implementation and its resolved file prompt with
+  `coverage --semantic`. Separate missing names, heuristic findings and
+  unsupported analysis. Add `--strict` to gate on review findings.
+- Run file-level `Run` blocks with `examples --all` and explicit adapter
+  configuration. Reuse contract comparisons, including formulas and tensors.
+- Use `drift --since REV` to check working-tree changes and see which
+  consumers import a changed specification. Path-based contract drift remains available.
+- Share named types, formulas, invariants, constraints, requirements and
+  example groups through section imports. Inspect their origins with `ast`.
+
+See [file specifications](docs/file-specifications.md) for migration
+and executable examples. The compiler fingerprint changed. Review and
+refresh generated locks before verifying them with the new compiler.
+
 ## 0.2.0
 
 - Run `promptc coverage` from an installed CLI to check source-to-prompt
