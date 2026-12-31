@@ -56,6 +56,9 @@ Script: promptc_contracts.py
     from prose examples. A section can provide named definitions, examples
     or runs without a local Behavior. A file cannot omit its own behavior
     and examples. Never evaluate prompt text as a command.
+    Let the example runner request source paths and one-based local
+    indices for descriptive examples too. Preserve the ordinary AST
+    and the raw Given/Expect objects for other callers.
   Examples:
     Given:
       invalid_value: "size: not-json"

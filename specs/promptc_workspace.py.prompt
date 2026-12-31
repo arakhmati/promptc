@@ -20,6 +20,8 @@ Script: promptc_workspace.py
     of each Run, scenario name and one-based index in reports. Count
     descriptive cases as skipped and missing adapters as unsupported.
     Keep running after a mismatch. Include failed fields and observations.
+    For skipped examples from sections report the declaring section as
+    source and number the example locally, retaining the consuming prompt.
   Examples:
     Given:
       runs: ["rate","unknown"]
