@@ -32,7 +32,7 @@
   "output": "tidelock.cpp",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "173a833b9b32b1f059ea23915414c5309bb48d4b898938862070b27c1e7e5b4b",
-  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
+  "compiler_sha256": "cba9b81afc3786ef945486ffe3a0a3497a787d47e57be2a96672c8e9b41e1a11",
   "settings": {
     "standard": "c++20",
     "guidance": "",
@@ -55,6 +55,6 @@
     "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
   },
   "dependency_locks_sha256": {
-    "battle": "a81a0b6f675e399c9d43fa948fea0179a0f508d0602c16a153a79bafad5282af"
+    "battle": "7740a5dbc8b8eaf63923934331db7c5ee2b9059109665a1f4e546bcebd2bd6b8"
   }
 }

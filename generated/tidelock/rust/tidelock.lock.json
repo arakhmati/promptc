@@ -31,7 +31,7 @@
   "output": "tidelock.rs",
   "source_sha256": "612bf8f237b1f796538032eca82dbd697188140cbf68bf20e7aba320db06ffc8",
   "output_sha256": "21d09578d461e97950a83e443edc57e94df37d1663c0680ea6665f33c86f7ce3",
-  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
+  "compiler_sha256": "cba9b81afc3786ef945486ffe3a0a3497a787d47e57be2a96672c8e9b41e1a11",
   "settings": {
     "edition": "2021",
     "guidance": ""
@@ -51,6 +51,6 @@
     "tidelock.wgsl": "75f54f2e4cf9d9df81527133726c9154b5c1ce98529bc255f39b3577251f78ed"
   },
   "dependency_locks_sha256": {
-    "battle": "c1bfc4989ef5b20ec3e4964cdd9de0547a753af5c05a35bbe38daf3d4dc86783"
+    "battle": "3e2a012c068dee7c0f3ae5e2ac764b2c0cb0d8e2190eda4f0681e5a616c3d1cc"
   }
 }

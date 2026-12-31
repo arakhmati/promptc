@@ -40,7 +40,7 @@
   "output": "battle.js",
   "source_sha256": "3b6df5a765d68aa3452c9e13104e8473bfec3dc1fa709a97a8436a35fc4ec1a7",
   "output_sha256": "938650a64e58f5c13727f32d49505b4fe5170aa9d6e67a52bcada7426a2addb4",
-  "compiler_sha256": "3c8586d7b737f3edf687f6bba2514e7276a96ee551d58f02bf98891b6b38ac65",
+  "compiler_sha256": "56c0a09ab59f70488288b478e4a6b6881f7c92aa0ca042b72d97f541127724b1",
   "settings": {
     "name": "JavaScript",
     "extension": ".js",

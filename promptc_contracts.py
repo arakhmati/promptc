@@ -296,7 +296,7 @@ def _numeric_shape(value):
     return (len(value), *shapes.pop())
 
 
-def resolve(root, path, tree=None):
+def resolve(root, path, tree=None, *, example_origins=False):
     """Return the effective contract or a file specification with sections expanded."""
     from promptc import parse
     root, path = Path(root).resolve(), Path(path).absolute()
@@ -310,6 +310,11 @@ def resolve(root, path, tree=None):
     entries = list(_walk(root, path, tree))
     resolved = dict(tree, dependencies=[p for p, _ in entries[1:]])
     if tree["kind"] != "contract":
+        if example_origins:
+            resolved["example_origins"] = [
+                (origin, index) for origin, part in entries
+                for index in range(1, len(part["examples"]) + 1)
+            ]
         return _expand_sections(resolved, entries)
 
     from promptc_formulas import variables

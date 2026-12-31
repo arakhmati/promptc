@@ -21,7 +21,7 @@
   "output": "linked_list.hpp",
   "source_sha256": "24246b071e2abe61260b3330cf5c7b17f0f499677f0941d2dd5147a9309c9796",
   "output_sha256": "7edca046c10034c3d25d9661419e35d0a4dc10aff005d735ab61fc33ada5a7dd",
-  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
+  "compiler_sha256": "cba9b81afc3786ef945486ffe3a0a3497a787d47e57be2a96672c8e9b41e1a11",
   "settings": {
     "standard": "c++23",
     "guidance": "Prefer RAII, value semantics and standard library containers.",

@@ -21,7 +21,7 @@
   "output": "stack.rs",
   "source_sha256": "a2def147f6267db7c9f1c42c9f3b53149496ffb264e483be6e050f5ec2cf1d92",
   "output_sha256": "03a507705372326c213eb2b44cb1e9b38ac71d43a28d97dfb0bdfe168deb68a6",
-  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
+  "compiler_sha256": "cba9b81afc3786ef945486ffe3a0a3497a787d47e57be2a96672c8e9b41e1a11",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

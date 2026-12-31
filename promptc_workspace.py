@@ -53,10 +53,13 @@ def _examples(root, files):
     for source, prompt in sorted(files.items()):
         if prompt.parts[0] != "specs":
             continue
-        tree = resolve(root, root / prompt)
+        tree = resolve(root, root / prompt, example_origins=True)
         owner = dict(prompt=prompt.as_posix(), implementation=source.as_posix())
-        for index, _ in enumerate(tree["examples"], 1):
-            yield dict(owner, source=owner["prompt"], name="Examples", example=index,
+        origins = tree.get("example_origins")
+        if origins is None:
+            origins = [(owner["prompt"], i) for i in range(1, len(tree["examples"]) + 1)]
+        for origin, index in origins:
+            yield dict(owner, source=origin, name="Examples", example=index,
                        status="skipped", failures=[])
         formulas = {d["name"]: d["text"] for d in tree.get("definitions", []) if d["kind"] == "formula"}
         for run in tree.get("runs", []):

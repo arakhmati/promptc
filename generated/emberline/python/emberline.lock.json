@@ -40,7 +40,7 @@
   "output": "emberline.py",
   "source_sha256": "372d96fa6db4adb59674d9de31ebcb13f3cd0926f7886f2fce712295abeab7de",
   "output_sha256": "cb8cd7026d6bb1b2e2f887df06d774432af406ce2105ee3c2f4757efb2ba4e71",
-  "compiler_sha256": "478fc9c202d26ec575c41f7ba41d203dc0720071ac2db36b4ea7a5ba484684ac",
+  "compiler_sha256": "e5a933911ff5b5802fb2704e4e602ef12da61ce344a5226de332ae6ec1bcf20d",
   "settings": {
     "version": "3.12",
     "guidance": "Use nested lists for the public API. NumPy is optional for large forecasts."
@@ -59,6 +59,6 @@
     "emberline.js": "dfea4f1e09a47882a139291af1fe50eb47f840c8aa757753bb3f21a9d67a19da"
   },
   "dependency_locks_sha256": {
-    "wildfire": "f16dc06e36239afbc1930e82b796bfcc05b7ac26cfdb43096c7cd956c80dafa2"
+    "wildfire": "4ca7dad06c4b509fb12b2a634174ef2a452ff9152d6063b71ae154409933511c"
   }
 }

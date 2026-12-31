@@ -32,7 +32,7 @@
   "output": "damage.rs",
   "source_sha256": "ebe1ca1f06939ce567439be828922481bb0e0db9318e89126eb4783a4e9a9ee4",
   "output_sha256": "ca7fdbbf644778759c7bc771d745fc371329e6dd5d1b4f3edfff775f37fef4a6",
-  "compiler_sha256": "7a739c29680a7ecd24b7b6e4f3926505a02e19db8f4c922f69d9a8db177e7353",
+  "compiler_sha256": "0b2470cc8d11a30e452118c2065bb96db5dc8ff84fd9e2592dadab7d3bd1b69c",
   "settings": {
     "language": "rust",
     "edition": "2021",

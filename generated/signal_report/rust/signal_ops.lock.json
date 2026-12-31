@@ -31,7 +31,7 @@
   "output": "signal_ops.rs",
   "source_sha256": "7dbcae7ed2cbe925d3b1c86fd7069eafe43f722d28bb44af090aefe4dd2958e4",
   "output_sha256": "bd66f7e24dc752486a59d66124f0f8ae405b88a4561030184c17c074b6d5f7f4",
-  "compiler_sha256": "2a5aec851bafcccfed54ef7ff1f23dcb1bfddd93270323bd5349779fdfab7aba",
+  "compiler_sha256": "cba9b81afc3786ef945486ffe3a0a3497a787d47e57be2a96672c8e9b41e1a11",
   "settings": {
     "edition": "2024",
     "guidance": "Prefer safe Rust, borrowing inputs and owning results."

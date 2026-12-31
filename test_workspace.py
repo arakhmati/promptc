@@ -225,6 +225,16 @@ def old_rate(amount):
                          [("rate", LEAF, 3)])
         self.assertEqual(self.report("coverage", "--semantic", "--strict")["diagnostics"], [])
 
+    def test_shared_descriptions_keep_local_indices(self):
+        self.write(LEAF, MATH + SPEC[SPEC.index("  Examples:"):])
+        self.write(MIRROR, imported("math.section.prompt"))
+        rows = self.report("examples", "--all")["examples"]
+        self.assertEqual([(r["prompt"], r["source"], r["example"], r["status"]) for r in rows],
+                         [(MIRROR, MIRROR, 1, "skipped"), (MIRROR, LEAF, 1, "skipped")])
+        tree = json.loads(self.cli("ast", MIRROR))
+        self.assertNotIn("example_origins", tree)
+        self.assertEqual(tree["examples"][0], tree["examples"][1])
+
     def test_invalid_shared_inputs(self):
         self.write(LEAF, MATH)
         self.write(MIRROR, imported("workspace:specs/../specs/math.section.prompt"))
